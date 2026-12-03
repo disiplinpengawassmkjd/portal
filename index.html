@@ -485,7 +485,7 @@ label.kotakSemak input{width:18px;height:18px;margin:0;accent-color:var(--navy)}
   </div>
   <div id="bingkaiWrap">
     <div id="pMuat" class="tutup">
-      <img class="logoSek" alt="">
+      <img class="logoSek" src="logo.png" alt="">
       <div class="nm" id="pMuatNama"></div>
       <div class="pusing"></div>
       <div class="st" id="pMuatSt">Menyemak akses&#8230;</div>
@@ -503,7 +503,7 @@ label.kotakSemak input{width:18px;height:18px;margin:0;accent-color:var(--navy)}
    KONFIGURASI -- tukar URL ini kepada URL /exec backend portal (Portal_Code_GS)
    ===================================================================== */
 const PORTAL_API = 'https://script.google.com/macros/s/AKfycbxJuHntahTVeEcZ1gKbI-sGISZMLl88uIEXSC9Em1hODtUgPw7ZmHiigR6E1uTSnew/exec';
-const VERSI_PORTAL = '1.7.1';
+const VERSI_PORTAL = '1.7.2';
 const LOGO_GANTI = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 4 8 12v18c0 15 10 26 24 30 14-4 24-15 24-30V12z" fill="#1e3a8a"/><path d="M32 4v56c14-4 24-15 24-30V12z" fill="#e8b84b"/></svg>');
 
 const $ = s => document.querySelector(s);
@@ -911,6 +911,10 @@ function mampatGambarSegi(fail, saiz) {
    Tambah entri baharu di ATAS setiap kali portal dikemas kini (versi mesti sama dengan VERSI_PORTAL).
    admin: true = dipaparkan kepada pentadbir sahaja. Pengguna melihatnya sekali selepas kemas kini (semua peranti). */
 const APA_BAHARU = [
+  { versi: '1.7.2', tarikh: 'Disember 2026', perkara: [
+    { t: '**Semakan sebelum Portal sahaja:** apabila menukar sistem ke Portal sahaja, portal memaparkan akaun yang akan terkunci (belum dipautkan atau akaun portal tidak aktif) dan siapa yang masih masuk terus.', admin: true },
+    { t: '**Laporan log masuk terus** dalam tab Pemantauan: pengguna yang masih masuk terus ke setiap sistem dalam 30 hari, dengan muat turun CSV.', admin: true },
+    { t: 'Logo sekolah kini sentiasa dipaparkan pada skrin pembukaan SPP dan Sistem Perekodan.' }] },
   { versi: '1.7.1', tarikh: 'Disember 2026', perkara: [
     { t: '**Pengesahan 2 langkah kini pilihan bagi semua pengguna, termasuk pentadbir.** Fungsi pentadbir tidak lagi disekat jika belum diaktifkan, tetapi pengaktifan masih disyorkan.', admin: true }] },
   { versi: '1.7', tarikh: 'Disember 2026', perkara: [
@@ -1281,6 +1285,7 @@ function skrinMuat(s, teks) {
   const a = typeof nilaiGelap_ === 'function' ? nilaiGelap_('latarLoginGelap', 45) : .45;
   el.style.backgroundImage = `linear-gradient(rgba(15,29,77,${Math.max(a, .55)}),rgba(15,29,77,${Math.max(a, .55)})), url("${GAMBAR.LOGIN || (typeof LATAR_LALAI !== 'undefined' ? LATAR_LALAI : '')}")`;
   $('#pMuatNama').textContent = s.nama;
+  const lg = el.querySelector('.logoSek'); if (lg && !lg.getAttribute('src')) lg.src = GAMBAR.LOGO || 'logo.png';
   $('#pMuatSt').textContent = teks;
   if (el.classList.contains('tutup')) {
     el.classList.remove('tutup'); $('#pMuatLambat').classList.add('hidden');
@@ -1436,6 +1441,61 @@ function statusPantau(p) {
   return `<span class="statusTitik gagal" title="${esc(p.ralat || '')}">Gagal dihubungi</span><br><small>${esc(p.ralat || '')}</small>`;
 }
 const MOD_LABEL = { BUKA: 'Dibenarkan', TUTUP: 'Portal sahaja', PENTADBIR: 'Kecemasan (pentadbir)' };
+const JENIS_LABEL = j => j === 'M' ? 'Murid / pengawas' : 'Guru / staf';
+function masaRingkas(iso) { if (!iso) return '-'; try { const d = new Date(iso); return isNaN(d) ? String(iso).slice(0, 16) : d.toLocaleString('ms-MY', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return String(iso).slice(0, 16); } }
+function jadualLogTerus(L, maks) {
+  const B = maks ? L.slice(0, maks) : L;
+  return `<div class="skrol" style="box-shadow:none;max-height:300px"><table class="jadual"><tr><th>Nama</th><th>ID log masuk</th><th>Jenis</th><th>Hari</th><th>Terakhir</th><th>Akaun portal</th></tr>${B.map(x => `<tr><td>${esc(x.nama)}</td><td>${esc(x.login)}</td><td><small>${JENIS_LABEL(x.jenis)}</small></td><td><b>${x.hari}</b></td><td><small>${esc(masaRingkas(x.terakhir))}</small></td><td>${x.dipaut ? `<small>${esc(x.namaPortal)}</small>` : '<span class="lencana kuning">Belum dipautkan</span>'}</td></tr>`).join('')}</table></div>${maks && L.length > maks ? `<p style="margin:6px 0 0;font-size:13px;color:var(--muted)">dan ${L.length - maks} lagi.</p>` : ''}`;
+}
+/** 82: Sebelum menukar ke "Portal sahaja": papar akaun yang akan terkunci dan siapa yang masih masuk terus. */
+async function sahkanSediaPortal(s) {
+  bukaModal('Tukar ' + s.Nama + ' ke Portal sahaja', '<div class="kosong">Menyemak akaun dalam sistem ini…</div>', [{ t: 'Batal', c: 'sek' }]);
+  $('#modal .isi').classList.add('lebar');
+  let r;
+  try { r = await api('semakSediaPortal', { ID: s.ID }); if ($('#modal').classList.contains('hidden')) return false; }
+  catch (e) { $('#mBadan').innerHTML = `<div class="ralat">${esc(e.message)}</div><p style="font-size:14px">Semakan tidak dapat dibuat, jadi anda tidak tahu berapa akaun akan terkunci. Tekan Batal dan cuba lagi, atau uji sambungan sistem dahulu.</p>`; return new Promise(ok => { $('#mKaki').innerHTML = ''; const b1 = document.createElement('button'); b1.className = 'btn sek'; b1.textContent = 'Batal'; b1.onclick = () => { tutupModal(); ok(false); }; $('#mKaki').appendChild(b1); }); }
+  const kunci = r.belumPaut.length + r.pautRosak.length, LT = r.logTerus || [];
+  const csv = () => muatTurunCsv('belum-sedia-' + s.Nama.replace(/\W+/g, '-').toLowerCase() + '.csv', [['Masalah', 'Nama', 'ID log masuk', 'Jenis', 'Butiran']]
+    .concat(r.belumPaut.map(x => ['Belum dipautkan', x.nama, x.login, JENIS_LABEL(x.jenis), x.peranan]))
+    .concat(r.pautRosak.map(x => ['Pautan bermasalah', x.nama, x.login, JENIS_LABEL(x.jenis), x.sebab]))
+    .concat(LT.map(x => ['Masih log masuk terus', x.nama, x.login, JENIS_LABEL(x.jenis), x.hari + ' hari dalam 30 hari; ' + (x.dipaut ? 'dipautkan' : 'belum dipautkan')])));
+  $('#mBadan').innerHTML = `
+    <div class="angka" style="margin-bottom:14px"><div><b>${r.jumlahAktif}</b><span>akaun aktif dalam sistem</span></div>
+      <div><b style="color:${kunci ? 'var(--merah)' : 'var(--hijau)'}">${kunci}</b><span>akan terkunci</span></div>
+      <div><b>${r.logTerus ? LT.length : '?'}</b><span>masih log masuk terus (30 hari)</span></div></div>
+    ${kunci ? `<p style="margin:0 0 8px;font-size:14px">Akaun berikut <b>tidak akan dapat masuk</b> ke ${esc(s.Nama)} selepas ditukar, kerana tiada akaun portal aktif yang dipautkan:</p>
+      <div class="skrol" style="box-shadow:none;max-height:240px"><table class="jadual"><tr><th>Nama</th><th>ID log masuk</th><th>Jenis</th><th>Sebab</th></tr>
+      ${r.belumPaut.map(x => `<tr><td>${esc(x.nama)}</td><td>${esc(x.login)}</td><td><small>${JENIS_LABEL(x.jenis)}</small></td><td><span class="lencana kuning">Belum dipautkan</span></td></tr>`).join('')}
+      ${r.pautRosak.map(x => `<tr><td>${esc(x.nama)}</td><td>${esc(x.login)}</td><td><small>${JENIS_LABEL(x.jenis)}</small></td><td><small>${esc(x.sebab)}</small></td></tr>`).join('')}</table></div>
+      <div class="nota">Pautkan akaun ini dahulu melalui <b>Pengguna &gt; Import dari sistem</b>, atau aktifkan akaun portal mereka.</div>`
+      : `<div class="notis" style="background:#eaf6ef;border-color:#bfe3cc;color:#1d5e36">Semua ${r.jumlahAktif} akaun aktif sudah dipautkan kepada akaun portal yang aktif.</div>`}
+    ${r.logTerus === null ? `<p style="margin:12px 0 0;font-size:13px;color:var(--muted)">Laporan log masuk terus tidak tersedia: ${esc(r.ralatLog)}. Kemas kini sistem ini kepada versi terkini.</p>`
+      : LT.length ? `<p style="margin:14px 0 8px;font-size:14px"><b>${LT.length} pengguna</b> masih log masuk terus dalam 30 hari terakhir. Mereka perlu menggunakan portal selepas ini:</p>${jadualLogTerus(LT, 8)}` : ''}`;
+  return new Promise(ok0 => {
+    let selesai = false; const ok = v => { if (selesai) return; selesai = true; clearInterval(jaga); ok0(v); };
+    const jaga = setInterval(() => { if ($('#modal').classList.contains('hidden')) ok(false); }, 300);   // ditutup dengan X / Esc
+    const kaki = $('#mKaki'); kaki.innerHTML = '';
+    const btn = (t, c, fn) => { const b = document.createElement('button'); b.className = 'btn' + (c ? ' ' + c : ''); b.textContent = t; b.onclick = fn; kaki.appendChild(b); return b; };
+    if (kunci || LT.length) btn('Muat turun senarai (CSV)', 'sek', csv);
+    btn('Batal', 'sek', () => { tutupModal(); ok(false); });
+    btn(kunci ? 'Tukar juga (' + kunci + ' terkunci)' : 'Tukar ke Portal sahaja', kunci ? 'merah' : '', () => { tutupModal(); ok(true); });
+  });
+}
+/** 85: Laporan log masuk terus (30 hari) dalam tab Pemantauan. */
+async function muatLogTerus() {
+  const el = $('#ptLogTerus'); if (!el) return;
+  el.innerHTML = '<p style="margin:0;color:var(--muted);font-size:14px">Memuatkan…</p>';
+  let R; try { R = await api('laporanLogTerus', {}, { senyap: true }); } catch (e) { el.innerHTML = `<p style="margin:0;font-size:14px;color:var(--merah)">${esc(e.message)}</p>`; return; }
+  if (!R.length) { el.innerHTML = '<p style="margin:0;color:var(--muted);font-size:14px">Tiada sistem log masuk bersama.</p>'; return; }
+  el.innerHTML = R.map((x, i) => `<div style="margin-top:${i ? 18 : 6}px"><h4 style="margin:0 0 6px;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">${esc(x.nama)} <span class="lencana ${x.mod === 'TUTUP' ? '' : x.mod === 'PENTADBIR' ? 'merah' : 'kelabu'}">${MOD_LABEL[x.mod] || x.mod}</span></h4>
+    ${!x.ok ? `<p style="margin:0;font-size:13.5px;color:var(--muted)">Tidak tersedia: ${esc(x.ralat)}. Kemas kini sistem ini kepada versi terkini.</p>`
+      : x.senarai.length ? `<p style="margin:0 0 8px;font-size:14px"><b>${x.senarai.length}</b> pengguna log masuk terus (${x.senarai.filter(y => !y.dipaut).length} belum dipautkan ke portal).</p>${jadualLogTerus(x.senarai)}
+        <button class="btn sek kecil" data-ltcsv="${i}" style="margin-top:10px">Muat turun (CSV)</button>`
+      : '<p style="margin:0;font-size:14px;color:var(--hijau)">Tiada log masuk terus dalam 30 hari. Semua pengguna menggunakan portal.</p>'}</div>`).join('');
+  el.querySelectorAll('[data-ltcsv]').forEach(b => b.onclick = () => { const x = R[+b.dataset.ltcsv];
+    muatTurunCsv('log-masuk-terus-' + x.nama.replace(/\W+/g, '-').toLowerCase() + '.csv', [['Nama', 'ID log masuk', 'Jenis', 'Hari log masuk terus (30 hari)', 'Terakhir', 'Akaun portal']]
+      .concat(x.senarai.map(y => [y.nama, y.login, JENIS_LABEL(y.jenis), y.hari, masaRingkas(y.terakhir), y.dipaut ? y.namaPortal : 'Belum dipautkan']))); });
+}
 function lukisSistem() {
   $('#jSistem').innerHTML = '<tr><th>#</th><th>Sistem</th><th>Jenis</th><th>Log masuk terus</th><th>Status</th><th>Tindakan</th></tr>' + (SIS.length ? SIS.map(s => `<tr>
     <td>${esc(s.Susunan)}</td>
@@ -1453,9 +1513,11 @@ function lukisSistem() {
   J.querySelectorAll('[data-k]').forEach(b => b.onclick = () => urusKunci(SIS.find(x => x.ID === b.dataset.k)));
   J.querySelectorAll('[data-mod]').forEach(sel => sel.onchange = async () => {
     const s = SIS.find(x => x.ID === sel.dataset.mod), mod = sel.value, lama = s.ModLogMasuk || 'BUKA';
-    const pesan = mod === 'TUTUP' ? `Tutup log masuk terus ke <b>${esc(s.Nama)}</b>? Semua pengguna perlu masuk melalui portal. Pastikan semua akaun telah dipautkan (Pengguna &gt; Import dari sistem).`
-      : mod === 'PENTADBIR' ? `Mod kecemasan untuk <b>${esc(s.Nama)}</b>: hanya pentadbir sistem itu boleh log masuk terus.` : `Benarkan semula log masuk terus ke <b>${esc(s.Nama)}</b>?`;
-    if (!await tanya(pesan, 'Tetapkan')) { sel.value = lama; return; }
+    if (mod === 'TUTUP') { if (!await sahkanSediaPortal(s)) { sel.value = lama; return; } }
+    else {
+      const pesan = mod === 'PENTADBIR' ? `Mod kecemasan untuk <b>${esc(s.Nama)}</b>: hanya pentadbir sistem itu boleh log masuk terus.` : `Benarkan semula log masuk terus ke <b>${esc(s.Nama)}</b>?`;
+      if (!await tanya(pesan, 'Tetapkan')) { sel.value = lama; return; }
+    }
     try { SIS = await api('modSistem', { ID: s.ID, mod, portalUrl: URL_PORTAL }); lukisSistem(); toast(s.Nama + ': ' + MOD_LABEL[mod] + '.'); }
     catch (e) { sel.value = lama; toast(e.message, 'err'); }
   });
@@ -1845,6 +1907,8 @@ function lukisPantau(m) {
   ex.innerHTML = `
     <div class="kadTetapan"><h3>Ujian pantas</h3><p style="margin:4px 0 12px;color:var(--muted);font-size:14px">Semak fungsi utama portal dan sambungan ke setiap sistem dalam satu klik. Jalankan selepas setiap kemas kini kod.</p>
       <div id="ptUjianHasil"></div><button class="btn kecil" id="ptUjian">Jalankan ujian pantas</button></div>
+    <div class="kadTetapan"><h3>Log masuk terus (30 hari)</h3><p style="margin:4px 0 0;color:var(--muted);font-size:14px">Pengguna yang masih masuk terus ke sistem tanpa melalui portal. Susuli mereka sebelum menukar sistem itu ke Portal sahaja.</p>
+      <div id="ptLogTerus"></div></div>
     <div class="kadTetapan"><h3>Laporan masalah daripada pengguna</h3><div id="ptAduan"><p style="margin:0;color:var(--muted);font-size:14px">Memuatkan…</p></div></div>
     <div class="kadTetapan"><h3>Masa henti sistem (30 hari)</h3>
       ${(m.ringkasanHenti || []).length ? `<div class="angka" style="margin-top:10px">${m.ringkasanHenti.map(x => `<div><b>${x.minit} min</b><span>${esc(x.sistem)}, ${x.kejadian} kejadian</span></div>`).join('')}</div>` : '<p style="margin:4px 0 0;color:var(--muted);font-size:14px">Tiada masa henti direkod dalam 30 hari.</p>'}
@@ -1875,6 +1939,7 @@ function lukisPantau(m) {
     } catch (e) { toast(e.message, 'err'); }
   };
   muatAduan();
+  muatLogTerus();
 }
 async function muatAduan() {
   try {
