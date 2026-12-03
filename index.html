@@ -63,8 +63,8 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0 4px}
 .skrin .foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,31,64,0) 35%,rgba(14,31,64,var(--gelap,.75)) 100%)}
 .skrin .fotoTeks{position:absolute;left:48px;right:48px;bottom:44px;z-index:1;color:#fff;display:flex;align-items:flex-end;gap:18px}
 .skrin .fotoTeks img{width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(0,0,0,.35))}
-.skrin .namaSekolah{font-size:30px;font-weight:700;line-height:1.15;letter-spacing:-.01em;margin:0}
-.skrin .namaPortal{font-size:15px;opacity:.88;margin:6px 0 0}
+.skrin .namaSekolah{font-size:calc(30px*var(--skala,1));font-weight:700;line-height:1.15;letter-spacing:-.01em;margin:0}
+.skrin .namaPortal{font-size:calc(15px*var(--skala,1));opacity:.88;margin:6px 0 0}
 .skrin .panel{display:flex;align-items:center;justify-content:center;padding:48px 32px}
 .skrin .borang{width:100%;max-width:380px}
 .skrin .borang.lebar{max-width:520px}
@@ -77,8 +77,8 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0 4px}
   .skrin .foto{min-height:220px}
   .skrin .fotoTeks{left:20px;right:20px;bottom:18px;gap:12px}
   .skrin .fotoTeks img{width:52px;height:52px}
-  .skrin .namaSekolah{font-size:21px}
-  .skrin .namaPortal{font-size:13.5px;margin-top:2px}
+  .skrin .namaSekolah{font-size:calc(21px*var(--skala,1))}
+  .skrin .namaPortal{font-size:calc(13.5px*var(--skala,1));margin-top:2px}
   .skrin .panel{align-items:flex-start;padding:28px 20px 40px}
 }
 
@@ -201,8 +201,8 @@ main > .kosong,#aSistem .kosong{background:var(--putih);border:1px dashed #cfd5d
 #splash{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(120% 90% at 50% 38%,#24467f 0%,#16305f 48%,#0c1f45 100%);color:#fff;transition:opacity .45s ease .05s,visibility 0s linear .5s}
 #splash .sIsi{display:flex;flex-direction:column;align-items:center;text-align:center}
 #splashLogo{width:132px;height:132px;object-fit:contain;filter:drop-shadow(0 14px 30px rgba(0,0,0,.45));animation:logoMasuk .75s cubic-bezier(.2,.85,.25,1) both,logoNafas 2.6s ease-in-out .75s infinite}
-#splash .sNama{margin:22px 0 2px;font-size:20px;font-weight:700;letter-spacing:.01em;animation:teksMasuk .6s ease .25s both}
-#splash .sPortal{margin:0;font-size:14px;color:rgba(255,255,255,.75);animation:teksMasuk .6s ease .35s both}
+#splash .sNama{margin:22px 0 2px;font-size:calc(20px*var(--skala,1));font-weight:700;letter-spacing:.01em;animation:teksMasuk .6s ease .25s both}
+#splash .sPortal{margin:0;font-size:calc(14px*var(--skala,1));color:rgba(255,255,255,.75);animation:teksMasuk .6s ease .35s both}
 #splash .sBar{position:relative;width:132px;height:3px;margin-top:26px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden;animation:teksMasuk .6s ease .45s both}
 #splash .sBar i{position:absolute;top:0;bottom:0;width:40%;border-radius:3px;background:#c99a2e;animation:barGerak 1.3s ease-in-out infinite}
 #splash .sSt{min-height:20px;margin:14px 0 0;font-size:13px;color:rgba(255,255,255,.7);max-width:320px;transition:opacity .3s}
@@ -226,6 +226,23 @@ main > .kosong,#aSistem .kosong{background:var(--putih);border:1px dashed #cfd5d
 .gambarPratonton .ket{flex:1;min-width:200px}
 .gambarPratonton .ket b{display:block;font-weight:600}
 .gambarPratonton .ket small{color:var(--muted);font-size:13.5px}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 0}
+.album .kp{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--putih);display:flex;flex-direction:column}
+.album .kp.kini{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}
+.album .kpG{aspect-ratio:16/10;background:var(--line2) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12.5px}
+.album .kpK{padding:8px 10px;font-size:13px;display:flex;flex-direction:column;gap:6px}
+.album .kpK .bt{display:flex;gap:4px}.album .kpK .bt .btn{height:30px;padding:0 9px;font-size:13px}
+.prGaya{position:relative;border-radius:10px;overflow:hidden;min-height:170px;background:#16305f center/cover no-repeat;margin:12px 0 4px}
+.prGaya::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,31,64,0) 20%,rgba(14,31,64,.8) 100%)}
+.prGaya .fotoTeks{position:absolute;left:24px;right:24px;bottom:22px;z-index:1;color:#fff;display:flex;align-items:flex-end;gap:14px}
+.prGaya .fotoTeks img{width:56px;height:56px;object-fit:contain}
+.prGaya .namaSekolah{font-size:calc(26px*var(--skala,1));font-weight:700;line-height:1.15;margin:0}
+.prGaya .namaPortal{font-size:calc(14px*var(--skala,1));opacity:.88;margin:4px 0 0}
+.gayaGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:14px}
+.gayaGrid fieldset{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0}
+.gayaGrid legend{font-weight:600;padding:0 6px;font-size:14px}
+.gayaGrid .bg{display:grid;grid-template-columns:110px 1fr;gap:8px 10px;align-items:center;font-size:13.5px}
+.gayaGrid .bg label{margin:0;font-weight:500}
 .julat{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13.5px}
 .julat label{margin:0;font-weight:500}
 .kadTetapan{background:var(--putih);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:var(--bayang)}
@@ -329,8 +346,19 @@ label.kotakSemak input{width:18px;height:18px;margin:0;accent-color:var(--navy)}
   <div class="sBar"><i></i></div><p class="sSt" id="splashSt"></p>
 </div></div>
 <script>/* Logo & nama sekolah dari peranti dipasang sebelum skrin pertama dilukis */
+/** Gaya tulisan (nama sekolah / tulisan portal): satu fungsi untuk skrin pembukaan, skrin log masuk dan pratonton tetapan. */
+window.pasangGayaTeks = function (el, x) {
+  if (!el) return; x = x || {};
+  el.style.textTransform = { besar: 'uppercase', kecil: 'lowercase', tajuk: 'capitalize' }[x.huruf] || '';
+  el.style.setProperty('--skala', String((Number(x.saiz) || 100) / 100));
+  el.style.fontWeight = x.tebal ? String(x.tebal) : '';
+  el.style.fontStyle = x.condong ? 'italic' : '';
+  el.style.letterSpacing = { rapat: '-.03em', renggang: '.08em', luas: '.16em' }[x.jarak] || '';
+  el.style.fontFamily = x.jenis === 'serif' ? 'Georgia,"Times New Roman",serif' : '';
+};
 try { var _l = localStorage.getItem('portal_logo'); if (_l && /^data:image\//.test(_l)) document.getElementById('splashLogo').src = _l;
-  var _j = JSON.parse(localStorage.getItem('portal_jenama') || 'null'); if (_j) { if (_j.s) document.getElementById('splashSek').textContent = _j.s; if (_j.p) document.getElementById('splashPortal').textContent = _j.p; } } catch (e) {}
+  var _j = JSON.parse(localStorage.getItem('portal_jenama') || 'null'); if (_j) { if (_j.s) document.getElementById('splashSek').textContent = _j.s; if (_j.p) document.getElementById('splashPortal').textContent = _j.p;
+    if (_j.g) { pasangGayaTeks(document.getElementById('splashSek'), _j.g.sekolah); pasangGayaTeks(document.getElementById('splashPortal'), _j.g.portal); } } } catch (e) {}
 document.getElementById('splashLogo').onerror = function () { this.onerror = null; this.style.visibility = 'hidden'; };
 </script>
 <div id="muat"></div>
@@ -490,7 +518,20 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
             <div><label for="tsNama">Nama portal</label><input id="tsNama" maxlength="80"></div>
             <div><label for="tsSek">Nama sekolah</label><input id="tsSek" maxlength="120"></div>
           </div>
+          <div style="margin-top:12px"><label for="tsTeksPortal">Tulisan di bawah nama sekolah</label><input id="tsTeksPortal" maxlength="80" placeholder="Kosong = automatik (Portal sistem sekolah)"></div>
           <button class="btn kecil" id="tsSimpanNama" style="margin-top:16px">Simpan nama</button>
+        </div>
+        <div class="kadTetapan">
+          <h3>Gaya tulisan skrin log masuk</h3>
+          <div class="nota" style="margin-top:0">Tukar rupa nama sekolah dan tulisan di bawahnya. Pratonton dikemas kini serta-merta; tekan Simpan gaya untuk menggunakannya pada skrin log masuk dan skrin pembukaan.</div>
+          <div class="prGaya" id="prGaya"><div class="fotoTeks"><img class="logoSek" src="logo.png" alt=""><div><p class="namaSekolah" id="prSek"></p><p class="namaPortal" id="prPortal"></p></div></div></div>
+          <div class="gayaGrid" id="tsGaya"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn kecil" id="tsSimpanGaya">Simpan gaya</button><button class="btn sek kecil" id="tsGayaAsal">Tetapkan semula</button></div>
+        </div>
+        <div class="kadTetapan">
+          <h3>Album gambar log masuk</h3>
+          <div class="nota" style="margin-top:0">Gambar latar skrin log masuk bertukar setiap hari mengikut susunan di bawah, kemudian berulang dari awal. Semua peranti memaparkan gambar yang sama pada hari yang sama. Maksimum 20 gambar.</div>
+          <div id="tsAlbum"></div>
         </div>
         <div class="kadTetapan">
           <h3>Logo dan gambar</h3>
@@ -530,7 +571,7 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
    KONFIGURASI -- tukar URL ini kepada URL /exec backend portal (Portal_Code_GS)
    ===================================================================== */
 const PORTAL_API = 'https://script.google.com/macros/s/AKfycbxJuHntahTVeEcZ1gKbI-sGISZMLl88uIEXSC9Em1hODtUgPw7ZmHiigR6E1uTSnew/exec';
-const VERSI_PORTAL = '1.7.4';
+const VERSI_PORTAL = '1.8';
 const LOGO_GANTI = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 4 8 12v18c0 15 10 26 24 30 14-4 24-15 24-30V12z" fill="#1e3a8a"/><path d="M32 4v56c14-4 24-15 24-30V12z" fill="#e8b84b"/></svg>');
 
 const $ = s => document.querySelector(s);
@@ -977,6 +1018,10 @@ function mampatGambarSegi(fail, saiz) {
    Tambah entri baharu di ATAS setiap kali portal dikemas kini (versi mesti sama dengan VERSI_PORTAL).
    admin: true = dipaparkan kepada pentadbir sahaja. Pengguna melihatnya sekali selepas kemas kini (semua peranti). */
 const APA_BAHARU = [
+  { versi: '1.8', tarikh: 'Disember 2026', perkara: [
+    { t: '**Gambar skrin log masuk bertukar setiap hari** daripada album gambar sekolah.', en: '**The sign-in picture now changes every day** from the school photo album.' },
+    { t: '**Album gambar log masuk** dalam Pentadbir > Tetapan: tambah beberapa gambar sekali gus (hingga 20), susun giliran dan lihat gambar bagi hari ini dan hari-hari akan datang.', admin: true },
+    { t: '**Gaya tulisan skrin log masuk:** huruf besar/kecil, saiz, ketebalan, jarak huruf, jenis tulisan dan italik bagi nama sekolah dan tulisan di bawahnya, dengan pratonton serta-merta. Tulisan di bawah nama sekolah kini boleh ditukar.', admin: true }] },
   { versi: '1.7.4', tarikh: 'Disember 2026', perkara: [
     { t: 'Penambahbaikan dalaman supaya portal dan sistem sekolah lebih stabil.', en: 'Internal improvements for a more stable portal and school systems.' },
     { t: 'Jika satu sistem tidak dapat dihubungi, semakan dan tindakan portal ke sistem lain tidak lagi terjejas.', admin: true },
@@ -2172,14 +2217,26 @@ function pasangLatarApp() {
   el.style.setProperty('--pudar', String(nilaiGelap_('latarAppGelap', 85)));
   el.classList.toggle('hidden', $('#vApp').classList.contains('hidden'));
 }
+/** Tulisan di bawah nama sekolah: tetapan TeksPortal, atau automatik daripada nama portal. */
+function labelPortal(I) {
+  I = I || {};
+  if (I.teksPortal) return I.teksPortal;
+  const nama = I.nama || 'Portal SMK Jalan Damai', sek = I.sekolah || 'SMK Jalan Damai';
+  return nama.toLowerCase().includes(sek.toLowerCase()) ? 'Portal sistem sekolah' : nama;
+}
 function pasangJenama() {
   const nama = (S.info && S.info.nama) || 'Portal SMK Jalan Damai';
   $('#hNama').textContent = nama; document.title = nama;
   const sek = (S.info && S.info.sekolah) || 'SMK Jalan Damai';
   document.querySelectorAll('.namaSekolah').forEach(el => { el.textContent = sek; });
-  const label = nama.toLowerCase().includes(sek.toLowerCase()) ? 'Portal sistem sekolah' : nama;
+  const label = labelPortal(S.info);
   document.querySelectorAll('.namaPortal').forEach(el => { el.textContent = label; });
-  try { SIMPAN.jenama.set(JSON.stringify({ s: sek, p: label })); } catch (e) {}
+  const gaya = (S.info && S.info.gayaTeks) || null;
+  if (gaya) {
+    document.querySelectorAll('.skrin .namaSekolah').forEach(el => pasangGayaTeks(el, gaya.sekolah));
+    document.querySelectorAll('.skrin .namaPortal').forEach(el => pasangGayaTeks(el, gaya.portal));
+  }
+  try { SIMPAN.jenama.set(JSON.stringify({ s: sek, p: label, g: gaya })); } catch (e) {}
 }
 async function muatPaparan() {
   pasangJenama();
@@ -2210,8 +2267,9 @@ function mampatGambar(fail, maks, mime) {
 }
 function lukisTetapan() {
   const I = S.info || {};
-  $('#tsNama').value = I.nama || ''; $('#tsSek').value = I.sekolah || '';
-  $('#tsGambar').innerHTML = Object.keys(JENIS_GAMBAR).map(j => {
+  $('#tsNama').value = I.nama || ''; $('#tsSek').value = I.sekolah || ''; $('#tsTeksPortal').value = I.teksPortal || '';
+  lukisGaya(); lukisAlbum();
+  $('#tsGambar').innerHTML = Object.keys(JENIS_GAMBAR).filter(j => j !== 'LOGIN').map(j => {
     const J = JENIS_GAMBAR[j], ada = !!GAMBAR[j];
     return `<div class="gambarPratonton">
       <div class="pr${j === 'LOGO' ? ' logoPr' : ''}" style="${ada ? `background-image:url('${GAMBAR[j]}')` : ''}">${ada ? '' : 'Tiada'}</div>
@@ -2240,14 +2298,129 @@ function lukisTetapan() {
     try { S.info = await api('buangGambar', { jenis: j }); GAMBAR[j] = ''; SIMPAN[J.ls].del(); SIMPAN[J.ls + 'Id'].del(); pasangLogo(); pasangLatarLogin(); pasangLatarApp(); lukisTetapan(); toast(J.label + ' dibuang.'); }
     catch (e) { toast(e.message, 'err'); }
   });
-  Object.keys(JENIS_GAMBAR).filter(j => JENIS_GAMBAR[j].gelap).forEach(j => {
+  Object.keys(JENIS_GAMBAR).filter(j => JENIS_GAMBAR[j].gelap && j !== 'LOGIN').forEach(j => {
     const J = JENIS_GAMBAR[j], r = $('#g_' + j);
     r.oninput = () => { $('#gv_' + j).textContent = r.value + '%'; S.info[J.gelap] = Number(r.value); if (j === 'APP') pasangLatarApp(); else pasangLatarLogin(); };
     r.onchange = async () => { try { const o = {}; o[j === 'APP' ? 'LatarAppGelap' : 'LatarLoginGelap'] = r.value; S.info = await api('simpanTetapan', o, { senyap: true }); toast('Tetapan disimpan.'); } catch (e) { toast(e.message, 'err'); } };
   });
 }
+/* ---------- Gaya tulisan ---------- */
+const GAYA_LALAI = { sekolah: { huruf: 'asal', saiz: 100, tebal: 700, condong: false, jarak: 'biasa', jenis: 'lalai' },
+                     portal:  { huruf: 'asal', saiz: 100, tebal: 400, condong: false, jarak: 'biasa', jenis: 'lalai' } };
+let GAYA_DRAF = null;
+const PILIHAN_GAYA = {
+  huruf: [['asal', 'Seperti ditaip'], ['besar', 'HURUF BESAR'], ['kecil', 'huruf kecil'], ['tajuk', 'Huruf Pertama Besar']],
+  tebal: [[300, 'Nipis'], [400, 'Biasa'], [500, 'Sederhana'], [600, 'Separa tebal'], [700, 'Tebal'], [800, 'Sangat tebal']],
+  jarak: [['rapat', 'Rapat'], ['biasa', 'Biasa'], ['renggang', 'Renggang'], ['luas', 'Sangat renggang']],
+  jenis: [['lalai', 'Moden (lalai)'], ['serif', 'Klasik (serif)']]
+};
+function pratontonGaya() {
+  const I = S.info || {}, g = GAYA_DRAF || I.gayaTeks || GAYA_LALAI;
+  const pr = $('#prGaya'); if (!pr) return;
+  pr.style.backgroundImage = `url("${GAMBAR.LOGIN || LATAR_LALAI}")`;
+  $('#prSek').textContent = $('#tsSek').value.trim() || I.sekolah || 'SMK Jalan Damai';
+  $('#prPortal').textContent = labelPortal(Object.assign({}, I, { teksPortal: $('#tsTeksPortal').value.trim(), sekolah: $('#prSek').textContent, nama: $('#tsNama').value.trim() || I.nama }));
+  pasangGayaTeks($('#prSek'), g.sekolah); pasangGayaTeks($('#prPortal'), g.portal);
+  pr.querySelectorAll('.logoSek').forEach(i => { i.src = GAMBAR.LOGO || 'logo.png'; });
+}
+function lukisGaya(asal) {
+  GAYA_DRAF = JSON.parse(JSON.stringify((!asal && S.info && S.info.gayaTeks) || GAYA_LALAI));
+  const pilih = (k, b, n) => `<select data-g="${k}" data-b="${b}">${PILIHAN_GAYA[b].map(([v, t]) => `<option value="${v}"${String(GAYA_DRAF[k][b]) === String(v) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  $('#tsGaya').innerHTML = [['sekolah', 'Nama sekolah'], ['portal', 'Tulisan di bawahnya']].map(([k, t]) => `<fieldset><legend>${t}</legend><div class="bg">
+    <label>Huruf</label>${pilih(k, 'huruf')}
+    <label>Saiz</label><div class="julat" style="margin:0"><input type="range" min="60" max="160" step="5" data-g="${k}" data-b="saiz" value="${GAYA_DRAF[k].saiz}"><span data-sv="${k}">${GAYA_DRAF[k].saiz}%</span></div>
+    <label>Ketebalan</label>${pilih(k, 'tebal')}
+    <label>Jarak huruf</label>${pilih(k, 'jarak')}
+    <label>Jenis tulisan</label>${pilih(k, 'jenis')}
+    <label>Condong</label><label style="display:flex;gap:8px;align-items:center;justify-content:flex-start;font-weight:400"><input type="checkbox" style="width:18px;height:18px;margin:0;flex:none" data-g="${k}" data-b="condong"${GAYA_DRAF[k].condong ? ' checked' : ''}><i>Italik</i></label>
+  </div></fieldset>`).join('');
+  $('#tsGaya').querySelectorAll('[data-g]').forEach(el => {
+    el.oninput = el.onchange = () => {
+      const k = el.dataset.g, b = el.dataset.b;
+      GAYA_DRAF[k][b] = b === 'condong' ? el.checked : (b === 'saiz' || b === 'tebal') ? Number(el.value) : el.value;
+      if (b === 'saiz') $(`[data-sv="${k}"]`).textContent = el.value + '%';
+      pratontonGaya();
+    };
+  });
+  ['#tsSek', '#tsNama', '#tsTeksPortal'].forEach(id => { $(id).oninput = pratontonGaya; });
+  pratontonGaya();
+}
+$('#tsSimpanGaya').onclick = async () => {
+  try { S.info = await api('simpanTetapan', { GayaTeks: GAYA_DRAF }); pasangJenama(); lukisGaya(); toast('Gaya tulisan disimpan.'); }
+  catch (e) { toast(e.message, 'err'); }
+};
+$('#tsGayaAsal').onclick = () => { lukisGaya(true); toast('Gaya asal dipaparkan. Tekan Simpan gaya untuk menggunakannya.'); };
+
+/* ---------- Album gambar log masuk ---------- */
+let ALBUM = null;                 // { senarai: [id], hariIni, maks }
+const ALBUM_PR = {};              // id -> data URL (pratonton dalam sesi ini)
+function tarikhLabel(hari) {
+  if (hari === 0) return 'Hari ini';
+  if (hari === 1) return 'Esok';
+  const d = new Date(Date.now() + hari * 86400000);
+  return d.toLocaleDateString(BAHASA === 'en' ? 'en-GB' : 'ms-MY', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+async function lukisAlbum(muatSemula) {
+  const el = $('#tsAlbum'); if (!el) return;
+  if (!ALBUM || muatSemula) {
+    el.innerHTML = '<div class="rangka"></div>';
+    try { ALBUM = await api('albumLogin', {}, { senyap: true }); } catch (e) { el.innerHTML = `<div class="nota">${esc(e.message)}</div>`; return; }
+  }
+  const A = ALBUM, n = A.senarai.length, I = S.info || {};
+  el.innerHTML = `${n ? `<div class="album">${A.senarai.map((id, i) => {
+      const hari = (i - A.hariIni + n) % n;
+      return `<div class="kp${hari === 0 ? ' kini' : ''}"><div class="kpG" data-pr="${esc(id)}"${ALBUM_PR[id] ? ` style="background-image:url('${ALBUM_PR[id]}')"` : ''}>${ALBUM_PR[id] ? '' : 'Memuatkan…'}</div>
+        <div class="kpK"><div><b>Gambar ${i + 1}</b> · <span class="${hari === 0 ? 'lencana' : 'lencana kelabu'}" style="font-size:12px;padding:2px 8px">${esc(tarikhLabel(hari))}</span></div>
+        <div class="bt"><button class="btn sek" data-ke="${i}" data-arah="-1" ${i === 0 ? 'disabled' : ''} aria-label="Ke kiri">‹</button><button class="btn sek" data-ke="${i}" data-arah="1" ${i === n - 1 ? 'disabled' : ''} aria-label="Ke kanan">›</button><button class="btn merah" data-buangA="${esc(id)}">Buang</button></div></div></div>`;
+    }).join('')}</div>` : '<div class="nota">Tiada gambar dalam album. Gambar lalai (latar.jpg) dipaparkan.</div>'}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
+      <label class="btn kecil" style="margin:0;text-transform:none;letter-spacing:0;color:#fff;font-size:13px">Tambah gambar<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple id="albumUp" class="hidden"></label>
+      <small style="color:var(--muted)">${n} / ${A.maks} gambar. Boleh pilih beberapa gambar sekali gus.</small>
+    </div>
+    <div class="julat"><label for="g_LOGIN" style="margin:0;white-space:nowrap">Kegelapan lapisan biru</label><input type="range" id="g_LOGIN" min="0" max="90" step="5" value="${Number(I.latarLoginGelap) || 0}"><span id="gv_LOGIN">${Number(I.latarLoginGelap) || 0}%</span></div>`;
+  const r = $('#g_LOGIN');
+  r.oninput = () => { $('#gv_LOGIN').textContent = r.value + '%'; S.info.latarLoginGelap = Number(r.value); pasangLatarLogin(); };
+  r.onchange = async () => { try { S.info = await api('simpanTetapan', { LatarLoginGelap: r.value }, { senyap: true }); toast('Tetapan disimpan.'); } catch (e) { toast(e.message, 'err'); } };
+  const kemas = async (res, mesej) => {
+    ALBUM = res.album; S.info = Object.assign({}, S.info, res); delete S.info.album; delete S.info.idBaharu;
+    await ambilGambar('LOGIN'); pasangLatarLogin(); pratontonGaya(); lukisAlbum(); if (mesej) toast(mesej);
+  };
+  $('#albumUp').onchange = async e => {
+    const fail = [...(e.target.files || [])]; e.target.value = '';
+    if (!fail.length) return;
+    if (n + fail.length > A.maks) { toast(`Album hanya boleh memuatkan ${A.maks} gambar. Buang gambar lama dahulu.`, 'err'); return; }
+    let ok = 0;
+    for (const f of fail) {
+      try {
+        toast(`Memuat naik gambar ${ok + 1} daripada ${fail.length}…`);
+        const dataUrl = await mampatGambar(f, 1920, 'image/jpeg');
+        const res = await api('tambahAlbumLogin', { dataUrl });
+        ALBUM_PR[res.idBaharu] = dataUrl; ALBUM = res.album; S.info = Object.assign({}, S.info, res); delete S.info.album; delete S.info.idBaharu;
+        ok++;
+      } catch (x) { toast(f.name + ': ' + x.message, 'err'); break; }
+    }
+    if (ok) { await ambilGambar('LOGIN'); pasangLatarLogin(); pratontonGaya(); lukisAlbum(); toast(ok + ' gambar ditambah ke album.'); }
+  };
+  el.querySelectorAll('[data-ke]').forEach(b => b.onclick = async () => {
+    const i = Number(b.dataset.ke), j = i + Number(b.dataset.arah), ids = [...A.senarai];
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    try { await kemas(await api('susunAlbumLogin', { ids }), 'Susunan album disimpan.'); } catch (x) { toast(x.message, 'err'); }
+  });
+  el.querySelectorAll('[data-buangA]').forEach(b => b.onclick = async () => {
+    if (!await tanya('Buang gambar ini daripada album?', 'Buang')) return;
+    try { await kemas(await api('buangAlbumLogin', { id: b.dataset.buanga }), 'Gambar dibuang.'); } catch (x) { toast(x.message, 'err'); }
+  });
+  // pratonton dimuat satu demi satu
+  for (const d of el.querySelectorAll('[data-pr]')) {
+    const id = d.dataset.pr; if (ALBUM_PR[id]) continue;
+    if (id === I.latarLoginId && GAMBAR.LOGIN) ALBUM_PR[id] = GAMBAR.LOGIN;
+    else { try { ALBUM_PR[id] = (await api('gambarAlbum', { id }, { senyap: true })).data; } catch (x) { d.textContent = 'Gagal dimuatkan'; continue; } }
+    if (!document.body.contains(d)) return;
+    d.style.backgroundImage = `url('${ALBUM_PR[id]}')`; d.textContent = '';
+  }
+}
 $('#tsSimpanNama').onclick = async () => {
-  try { S.info = await api('simpanTetapan', { NamaPortal: $('#tsNama').value, NamaSekolah: $('#tsSek').value }); pasangJenama(); toast('Nama disimpan.'); }
+  try { S.info = await api('simpanTetapan', { NamaPortal: $('#tsNama').value, NamaSekolah: $('#tsSek').value, TeksPortal: $('#tsTeksPortal').value }); pasangJenama(); pratontonGaya(); toast('Nama disimpan.'); }
   catch (e) { toast(e.message, 'err'); }
 };
 
@@ -2284,6 +2457,10 @@ async function bukaDariTabBaharu_() {
 
 (async function mula() {
   // Paparkan logo & latar dari peranti serta-merta (jika pernah dimuat), kemudian semak dengan pelayan.
+  // Nama & gaya tulisan dari peranti (elak tulisan bertukar rupa selepas pelayan menjawab)
+  try { const jn = SIMPAN.jenama.json(null); if (jn) {
+    document.querySelectorAll('.skrin .namaSekolah').forEach(el => { if (jn.s) el.textContent = jn.s; if (jn.g) pasangGayaTeks(el, jn.g.sekolah); });
+    document.querySelectorAll('.skrin .namaPortal').forEach(el => { if (jn.p) el.textContent = jn.p; if (jn.g) pasangGayaTeks(el, jn.g.portal); }); } } catch (e) {}
   ['LOGO', 'LOGIN', 'APP'].forEach(j => { const v = SIMPAN[JENIS_GAMBAR[j].ls].get(); if (gambarSah(v)) GAMBAR[j] = v; else { GAMBAR[j] = ''; if (v) { SIMPAN[JENIS_GAMBAR[j].ls].del(); SIMPAN[JENIS_GAMBAR[j].ls + 'Id'].del(); } } });
   pasangLogo(); pasangLatarLogin();
   if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {}); } catch (e) {} }
