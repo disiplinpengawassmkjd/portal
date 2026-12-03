@@ -665,7 +665,7 @@ function notifAktif() { return LS.get('portal_notif') === '1' && 'Notification' 
 async function paparNotifikasi(tajuk, isi, tag) {
   try {
     const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
-    if (reg) reg.showNotification(tajuk, { body: isi, icon: 'ikon-192.png', badge: 'favicon.png', tag: tag || 'portal' });
+    if (reg) reg.showNotification(tajuk, { body: isi, icon: 'ikon-192.png', badge: 'favicon.png', tag: tag || 'portal', data: { url: '' } });
     else new Notification(tajuk, { body: isi, icon: 'ikon-192.png' });
   } catch (e) {}
 }
@@ -1797,7 +1797,7 @@ async function bukaDariTabBaharu_() {
   // Paparkan logo & latar dari peranti serta-merta (jika pernah dimuat), kemudian semak dengan pelayan.
   ['LOGO', 'LOGIN', 'APP'].forEach(j => { GAMBAR[j] = LS.get(JENIS_GAMBAR[j].ls) || ''; });
   pasangLogo(); pasangLatarLogin();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {}); } catch (e) {} }
   if (await bukaDariTabBaharu_()) return;
   // Buka segera: jika ada sesi dan salinan pengguna dalam peranti, papar halaman utama tanpa menunggu pelayan.
   let pantas = false;
