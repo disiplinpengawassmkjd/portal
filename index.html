@@ -126,6 +126,7 @@ h2.seksyen{font-size:16px;font-weight:700;margin:36px 0 4px}
 .senarai > .kosong{border:0}
 main > .kosong,#aSistem .kosong{background:var(--putih);border:1px dashed #cfd5de;border-radius:12px}
 .kakiUtama{margin-top:20px;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.baharuV{margin:0 0 18px}.baharuV:last-child{margin-bottom:0}.baharuV h4{margin:0 0 8px;font-size:15px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.baharuV h4 small{font-weight:500;color:var(--muted);font-size:13px}.baharuV ul{margin:0;padding-left:20px;font-size:14px;line-height:1.55}.baharuV li{margin-bottom:6px}.baharuV li b{font-weight:600}.baharuV .lencana{font-size:11px;vertical-align:1px;margin-left:4px}
 .kakiUtama button{border:0;background:none;padding:0;color:var(--navy);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:640px){
   header.atas .dalam{height:58px;padding:0 12px;gap:10px}
@@ -180,6 +181,10 @@ main > .kosong,#aSistem .kosong{background:var(--putih);border:1px dashed #cfd5d
 .alat{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .alat input{max-width:300px}
 .alat .btn{height:44px}
+.atauGaris{display:flex;align-items:center;gap:12px;margin:14px 0 12px;color:var(--muted);font-size:13px}.atauGaris::before,.atauGaris::after{content:'';flex:1;height:1px;background:var(--line)}
+.qrMasuk{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.qrMasuk #qrLogin{width:236px;height:236px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;flex:none}.qrMasuk ol{margin:0;padding-left:18px;font-size:14px;line-height:1.6;flex:1;min-width:200px}
+.barPukal{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#eef2f9;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px;position:sticky;top:70px;z-index:5}.barPukal select{max-width:240px;height:38px}.jadual td.tanda,.jadual th.tanda{width:34px;padding-right:0}.jadual input[type=checkbox]{width:18px;height:18px}
+@media(prefers-color-scheme:dark){.barPukal{background:#1c2638}}
 
 /* ---------- Modal, notifikasi, bar pemuatan ---------- */
 #modal{position:fixed;inset:0;background:rgba(14,31,64,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;animation:pudar .15s ease-out}
@@ -325,10 +330,13 @@ label.kotakSemak input{width:18px;height:18px;margin:0;accent-color:var(--navy)}
       <input id="lgId" autocomplete="username" autocapitalize="off" spellcheck="false" required>
       <label for="lgKl">Kata laluan</label>
       <div class="medanKl"><input id="lgKl" type="password" autocomplete="current-password" required><button type="button" data-tunjuk="lgKl">Tunjuk</button></div>
-      <div id="wKod" class="hidden"><label for="lgKod">Kod pengesahan</label><input id="lgKod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digit daripada aplikasi pengesah"></div>
+      <div id="wKod" class="hidden"><label for="lgKod">Kod pengesahan</label><input id="lgKod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digit daripada aplikasi pengesah">
+        <div class="pautanKecil" style="margin-top:6px"><button type="button" id="lgPulih">Telefon tiada? Guna kod pemulihan</button></div></div>
       <div class="pilihan"><label class="kotakSemak"><input type="checkbox" id="lgIngat" checked> Ingat peranti ini</label><a href="#" id="keLupa">Lupa kata laluan?</a></div>
       <button class="btn penuh" id="lgBtn">Log masuk</button>
       <div class="ralat" id="lgErr" role="alert"></div>
+      <div class="atauGaris"><span>atau</span></div>
+      <button type="button" class="btn sek penuh" id="lgQr">Log masuk dengan telefon (kod QR)</button>
     </form>
     <div class="kakiBorang">Belum ada akaun portal? <a href="#" id="keDaftar">Daftar dengan akaun sistem sedia ada</a></div>
     <div class="pautanKecil"><button type="button" id="keStatus">Status sistem</button><button type="button" class="tukarBahasa">English</button></div>
@@ -400,7 +408,7 @@ label.kotakSemak input{width:18px;height:18px;margin:0;accent-color:var(--navy)}
       <h1 class="salam" id="salam"></h1>
       <p class="tarikh" id="tarikh"></p>
       <div id="bannerLatihan" class="amaran hidden"><span>Mod latihan: semua sistem di bawah ialah contoh. Tiada data sebenar digunakan.</span></div>
-      <div id="amaranTotp" class="amaran hidden"><span>Aktifkan pengesahan 2 langkah untuk menggunakan fungsi pentadbir portal.</span><button class="btn kecil" id="keTotp">Aktifkan sekarang</button></div>
+      <div id="amaranTotp" class="amaran hidden"><span>Disyorkan: aktifkan pengesahan 2 langkah untuk melindungi akaun pentadbir anda.</span><span style="display:flex;gap:8px"><button class="btn kecil" id="keTotp">Aktifkan sekarang</button><button class="btn sek kecil" id="totpNanti">Nanti</button></span></div>
       <div id="pengumuman"></div>
       <div id="gridSistem" class="senarai"></div>
       <div id="seksyenLain" class="hidden">
@@ -410,6 +418,7 @@ label.kotakSemak input{width:18px;height:18px;margin:0;accent-color:var(--navy)}
       </div>
       <p class="kakiUtama">Sistem yang anda perlukan tiada dalam senarai? <button id="segarMenu">Semak akses semula</button></p>
       <p class="kakiUtama" style="margin-top:6px">Ada masalah? <button id="keLapor">Laporkan masalah</button></p>
+      <p class="kakiUtama" style="margin-top:6px"><button id="keBaharu">Apa yang baharu</button><span id="versiKaki"></span></p>
     </section>
 
     <section id="vAdmin" class="hidden">
@@ -432,7 +441,10 @@ label.kotakSemak input{width:18px;height:18px;margin:0;accent-color:var(--navy)}
       <div id="aPengguna" class="hidden">
         <div id="panelDaftar"></div>
         <div id="panelReset"></div>
-        <div class="alat"><input id="cariP" placeholder="Cari nama atau ID" type="search"><button class="btn" id="importSistem">Import dari sistem</button><button class="btn sek" id="tambahPengguna">Tambah pengguna</button><button class="btn sek" id="eksportP">Eksport ke Excel (CSV)</button></div>
+        <div class="alat"><input id="cariP" placeholder="Cari nama atau ID" type="search"><select id="tapisP" aria-label="Tapis pengguna" style="max-width:190px"><option value="">Semua pengguna</option><option value="aktif">Aktif</option><option value="tidak">Tidak aktif</option><option value="menunggu">Menunggu kelulusan</option><option value="G">Guru / staf</option><option value="M">Murid / pengawas</option><option value="baru">Belum pernah log masuk</option><option value="tamat">Ada tarikh tamat</option></select><button class="btn" id="importSistem">Import dari sistem</button><button class="btn sek" id="tambahPengguna">Tambah pengguna</button><button class="btn sek" id="eksportP">Eksport ke Excel (CSV)</button></div>
+        <div id="barPukal" class="barPukal hidden"><b id="bilPukal"></b>
+          <select id="pilihPukal" aria-label="Tindakan untuk pengguna yang ditanda"><option value="">Pilih tindakan…</option><option value="NYAHAKTIF">Nyahaktifkan</option><option value="AKTIF">Aktifkan</option><option value="TAMAT">Tetapkan tarikh tamat</option><option value="RESET">Tetapkan semula kata laluan</option><option value="PADAM">Padam akaun</option></select>
+          <button class="btn kecil" id="jalanPukal">Laksanakan</button><button class="btn sek kecil" id="batalPukal">Buang tanda</button></div>
         <div class="skrol"><table class="jadual" id="jPengguna"></table></div>
       </div>
       <div id="aUmum" class="hidden">
@@ -491,7 +503,7 @@ label.kotakSemak input{width:18px;height:18px;margin:0;accent-color:var(--navy)}
    KONFIGURASI -- tukar URL ini kepada URL /exec backend portal (Portal_Code_GS)
    ===================================================================== */
 const PORTAL_API = 'https://script.google.com/macros/s/AKfycbxJuHntahTVeEcZ1gKbI-sGISZMLl88uIEXSC9Em1hODtUgPw7ZmHiigR6E1uTSnew/exec';
-const VERSI_PORTAL = '1.6';
+const VERSI_PORTAL = '1.7.1';
 const LOGO_GANTI = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 4 8 12v18c0 15 10 26 24 30 14-4 24-15 24-30V12z" fill="#1e3a8a"/><path d="M32 4v56c14-4 24-15 24-30V12z" fill="#e8b84b"/></svg>');
 
 const $ = s => document.querySelector(s);
@@ -500,6 +512,9 @@ const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&a
 const S = { token: LS.get('portal_token') || '', user: null, info: null, menu: [], semasa: null, autoBuka: true };
 /** Alamat portal ini (dihantar kepada sistem supaya butang "Buka Portal" di sistem tahu ke mana). */
 const URL_PORTAL = location.origin + location.pathname;
+// Log masuk kod QR: telefon dibuka dengan #qr=<kod> selepas mengimbas kod di komputer lain
+let QR_TUNGGU = '';
+(function () { const m = /[#&]qr=([0-9a-f]{32})/.exec(location.hash || ''); if (m) { QR_TUNGGU = m[1]; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } })();
 function perantiIni() { const u = navigator.userAgent; const os = /Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iOS' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : 'Peranti'; const b = /Edg\//.test(u) ? 'Edge' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : ''; return (b ? b + ', ' : '') + os; }
 function ingat() { return LS.get('portal_ingat') !== '0'; }
 
@@ -554,6 +569,7 @@ const EN = {
   'Kata laluan semasa': 'Current password', 'Kata laluan baharu': 'New password', 'Ulang kata laluan baharu': 'Repeat new password', 'Simpan kata laluan': 'Save password',
   'Log keluar': 'Log out', 'Utama': 'Home', 'Pentadbir': 'Admin', 'Akaun saya': 'My account',
   'Sistem lain': 'Other systems', 'Ada akaun dalam sistem ini? Pautkan sekali dengan ID dan kata laluan sistem tersebut.': 'Have an account in these systems? Link it once with that system\'s ID and password.',
+  'Apa yang baharu': "What's new", 'Versi': 'Version', 'Faham': 'Got it',
   'Sistem yang anda perlukan tiada dalam senarai?': 'A system you need is missing?', 'Semak akses semula': 'Check access again', 'Ada masalah?': 'Having a problem?', 'Laporkan masalah': 'Report a problem',
   'Pautkan akaun': 'Link account', 'Laman luar': 'External site', 'Tidak dapat dibuka': 'Unavailable', 'Portal': 'Portal', 'Buka dalam tab baharu': 'Open in new tab', 'Lapor masalah': 'Report problem',
   'Menyemak akses…': 'Checking access…', 'Pelayan sistem sedang dimulakan. Ini biasanya mengambil beberapa saat pada pembukaan pertama hari ini.': 'The system server is starting. This usually takes a few seconds on the first visit of the day.',
@@ -613,7 +629,7 @@ function sahSemula() {
     const lukis = () => {
       $('#m2Tajuk').textContent = t('Sahkan identiti anda');
       $('#m2Badan').innerHTML = `<p style="margin:0 0 4px;font-size:14px;color:var(--muted)">Tindakan ini memerlukan pengesahan semula. Sah selama 5 minit.</p>
-        ${cara === 'kod' ? '<label for="rsV">Kod pengesahan</label><input id="rsV" inputmode="numeric" maxlength="6" autocomplete="one-time-code">'
+        ${cara === 'kod' ? '<label for="rsV">Kod pengesahan</label><input id="rsV" maxlength="9" autocomplete="one-time-code" placeholder="6 digit, atau kod pemulihan">'
           : cara === 'pin' ? '<label for="rsV">PIN</label><input id="rsV" type="password" inputmode="numeric" maxlength="6">'
           : '<label for="rsV">Kata laluan</label><input id="rsV" type="password" autocomplete="current-password">'}
         <div class="ralat" id="rsE"></div>
@@ -791,7 +807,12 @@ document.querySelectorAll('[data-tunjuk]').forEach(b => b.onclick = () => {
   i.type = lihat ? 'text' : 'password'; b.textContent = lihat ? 'Sorok' : 'Tunjuk'; i.focus();
 });
 $('#tKeluar').onclick = e => { e.preventDefault(); keluar(); };
-async function keluar() { try { await api('logout', {}, { senyap: true }); } catch (e) {} tamatSesi(); }
+/* Log keluar: skrin ditutup serta-merta; pelayan menamatkan sesi portal dan sesi sistem yang dibuka daripadanya (di latar belakang). */
+async function keluar() {
+  const tk = S.token;
+  if (tk) { try { fetch(PORTAL_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'logout', data: {}, token: tk }), keepalive: true }).catch(() => {}); } catch (e) {} }
+  tamatSesi();
+}
 $('#mKeluar').onclick = keluar;
 function bukaTukarKL() {
   bukaModal('Tukar kata laluan', `
@@ -821,8 +842,10 @@ async function bukaAkaun() {
     <div class="bahagian"><h4>${t('PIN')}</h4><p>PIN 4 hingga 6 digit untuk mengesahkan identiti dengan cepat sebelum tindakan penting, tanpa menaip kata laluan penuh.</p>
       <button class="btn sek kecil" id="akPin">${a.adaPin ? t('Tukar PIN') : t('Tetapkan PIN')}</button> ${a.adaPin ? `<button class="btn sek kecil" id="akPinBuang">${t('Buang PIN')}</button>` : ''}</div>
     <div class="bahagian"><h4>${t('Pengesahan 2 langkah')}</h4>
-      <p>${a.totp ? 'Aktif. Setiap log masuk memerlukan kod daripada aplikasi pengesah di telefon anda.' : u.Pentadbir ? 'Belum aktif. Wajib bagi pentadbir sebelum fungsi pentadbir boleh digunakan.' : 'Pilihan. Lindungi akaun anda dengan kod daripada aplikasi pengesah di telefon.'}</p>
-      ${a.totp ? (u.Pentadbir ? `<span class="lencana">${t('Aktif')}</span>` : `<button class="btn sek kecil" id="akTotpOff">${t('Matikan')}</button>`) : `<button class="btn kecil" id="akTotp">${t('Aktifkan')}</button>`}</div>`}
+      <p>${a.totp ? 'Aktif. Setiap log masuk memerlukan kod daripada aplikasi pengesah di telefon anda.' : u.Pentadbir ? 'Belum aktif. Pilihan, tetapi sangat disyorkan bagi pentadbir kerana akaun ini boleh mengubah semua pengguna dan sistem.' : 'Pilihan. Lindungi akaun anda dengan kod daripada aplikasi pengesah di telefon.'}</p>
+      ${a.totp ? `<button class="btn sek kecil" id="akTotpOff">${t('Matikan')}</button>` : `<button class="btn kecil" id="akTotp">${t('Aktifkan')}</button>`}
+      ${a.totp ? `<p style="margin:12px 0 6px">${t('Kod pemulihan')}: <b>${a.bakiPemulihan || 0}</b> ${t('berbaki')}. ${a.bakiPemulihan ? 'Gunakan satu kod untuk log masuk jika telefon hilang.' : '<span style="color:var(--merah)">Jana kod baharu dan simpan di tempat selamat.</span>'}</p>
+        <button class="btn sek kecil" id="akPulih">${t('Jana kod pemulihan baharu')}</button>` : ''}</div>`}
     <div class="bahagian"><h4>${t('Peranti')}</h4><p>Peranti yang diingat kekal log masuk selama 30 hari.</p>
       <div id="akPeranti">${a.senaraiPeranti.length ? a.senaraiPeranti.map(x => `<div class="peranti"><span><b>${esc(x.peranti)}</b>${x.semasa ? ' <span class="lencana">' + t('Peranti ini') + '</span>' : ''}<small>Terakhir digunakan ${esc(String(x.terakhir).slice(0, 16))}</small></span>${x.semasa ? '' : `<button class="btn merah kecil" data-pr="${esc(x.id)}">${t('Buang')}</button>`}</div>`).join('') : '<p style="margin:0">Tiada peranti diingat.</p>'}</div>
       <button class="btn merah kecil" id="akKeluar" style="margin-top:10px">${t('Log keluar semua peranti lain')}</button></div>
@@ -832,7 +855,11 @@ async function bukaAkaun() {
   const sambung = (id, fn) => { const el = $('#' + id); if (el) el.onclick = fn; };
   sambung('akKl', bukaTukarKL);
   sambung('akTotp', mulaTotp);
-  sambung('akTotpOff', () => bukaModal('Matikan pengesahan 2 langkah', '<label for="toK">Kod 6 digit daripada aplikasi</label><input id="toK" inputmode="numeric" maxlength="6">', [
+  sambung('akPulih', async () => {
+    if (!await tanya('Jana 8 kod pemulihan baharu? Kod lama tidak lagi boleh digunakan.', 'Jana')) return;
+    try { const r = await api('janaKodPemulihan'); paparKodPemulihan(r.kodPemulihan, () => bukaAkaun()); } catch (e) { toast(e.message, 'err'); }
+  });
+  sambung('akTotpOff', () => bukaModal('Matikan pengesahan 2 langkah', '<label for="toK">Kod 6 digit daripada aplikasi, atau kod pemulihan</label><input id="toK" maxlength="9">', [
     { t: t('Batal'), c: 'sek' }, { t: t('Matikan'), c: 'merah', fn: async () => { await api('totpMatikan', { kod: $('#toK').value.trim() }); S.user.totp = false; simpanPengguna_(); toast('Pengesahan 2 langkah dimatikan.'); } }]));
   sambung('akPin', () => bukaModal(a.adaPin ? t('Tukar PIN') : t('Tetapkan PIN'), `
     <label for="pnB">PIN baharu (4 hingga 6 digit)</label><input id="pnB" type="password" inputmode="numeric" maxlength="6">
@@ -879,6 +906,72 @@ function mampatGambarSegi(fail, saiz) {
       img.src = rd.result; };
     rd.readAsDataURL(fail);
   });
+}
+/* ---------- Apa yang baharu ----------
+   Tambah entri baharu di ATAS setiap kali portal dikemas kini (versi mesti sama dengan VERSI_PORTAL).
+   admin: true = dipaparkan kepada pentadbir sahaja. Pengguna melihatnya sekali selepas kemas kini (semua peranti). */
+const APA_BAHARU = [
+  { versi: '1.7.1', tarikh: 'Disember 2026', perkara: [
+    { t: '**Pengesahan 2 langkah kini pilihan bagi semua pengguna, termasuk pentadbir.** Fungsi pentadbir tidak lagi disekat jika belum diaktifkan, tetapi pengaktifan masih disyorkan.', admin: true }] },
+  { versi: '1.7', tarikh: 'Disember 2026', perkara: [
+    { t: '**Log masuk dengan telefon.** Di komputer bersama, tekan "Log masuk dengan telefon (kod QR)", imbas dengan telefon yang sudah log masuk, kemudian Benarkan. Tidak perlu menaip kata laluan.',
+      en: '**Sign in with your phone.** On a shared computer, choose "Log masuk dengan telefon (kod QR)", scan it with your signed-in phone, then tap Benarkan. No password typing needed.' },
+    { t: '**Kod pemulihan.** Jika anda menggunakan pengesahan 2 langkah, simpan kod pemulihan daripada Akaun saya. Gunakannya untuk log masuk jika telefon hilang.',
+      en: '**Recovery codes.** If you use 2-step verification, keep the recovery codes from My account. Use one to sign in if you lose your phone.' },
+    { t: '**Log keluar sekali.** Log keluar portal kini turut log keluar sistem yang dibuka melalui portal pada peranti itu.',
+      en: '**One sign-out.** Signing out of the portal now also signs you out of systems opened from it on this device.' },
+    { t: '**Tindakan pukal** dalam tab Pengguna: tanda beberapa pengguna untuk nyahaktif, tetapkan tarikh tamat, tetapkan semula kata laluan atau padam.', admin: true },
+    { t: '**Semakan versi** dalam tab Sistem: lencana "Semak versi" jika backend belum di-Deploy sebagai New version.', admin: true },
+    { t: 'Akaun yang dinyahaktifkan, tamat tempoh atau dipadam kini dikeluarkan daripada SPP dan Sistem Perekodan serta-merta.', admin: true }] },
+  { versi: '1.6', tarikh: 'Disember 2026', perkara: [
+    { t: '**Sistem kegemaran:** tekan bintang untuk meletakkan sistem di atas senarai.', en: '**Favourites:** tap the star to keep a system at the top.' },
+    { t: '**Gambar profil, PIN dan pengesahan 2 langkah** dalam Akaun saya.', en: '**Profile picture, PIN and 2-step verification** in My account.' },
+    { t: '**Mod gelap** mengikut tetapan peranti, dan paparan **Bahasa Inggeris** (butang EN).', en: '**Dark mode** follows your device, plus an **English** view (EN button).' },
+    { t: '**Laporkan masalah** dan **Status sistem** tanpa perlu menghubungi pentadbir.', en: '**Report a problem** and **System status** without contacting the admin.' },
+    { t: 'Tab **Statistik** dan **Keselamatan**, logo sistem, mod penyelenggaraan, kelulusan pendaftaran dan akaun latihan.', admin: true }] }
+];
+function bandingVersi(a, b) {
+  const x = String(a || '0').split('.').map(Number), y = String(b || '0').split('.').map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0 ? 1 : -1; }
+  return 0;
+}
+function teksBaharu(p) {
+  const s = esc(BAHASA === 'en' && p.en ? p.en : p.t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  return s + (p.admin ? ' <span class="lencana kelabu">Pentadbir</span>' : '');
+}
+/** semua = paparan daripada pautan "Apa yang baharu"; jika tidak, hanya versi yang belum dilihat. */
+function bukaApaBaharu(semua) {
+  const admin = !!(S.user && S.user.Pentadbir), dilihat = (S.user && S.user.versiDilihat) || '';
+  let V = APA_BAHARU.filter(v => semua || !dilihat ? true : bandingVersi(v.versi, dilihat) > 0);
+  if (!semua && !dilihat) V = V.slice(0, 1);
+  V = V.map(v => ({ ...v, perkara: v.perkara.filter(p => admin || !p.admin) })).filter(v => v.perkara.length);
+  if (!V.length) return false;
+  bukaModal(t('Apa yang baharu'), V.map(v => `<div class="baharuV"><h4>${t('Versi')} ${esc(v.versi)} <small>${esc(BAHASA === 'en' ? v.tarikh.replace('Disember', 'December') : v.tarikh)}</small></h4>
+    <ul>${v.perkara.map(p => `<li>${teksBaharu(p)}</li>`).join('')}</ul></div>`).join(''), [{ t: t('Faham') }]);
+  return true;
+}
+/** Dipanggil selepas log masuk: papar sekali bagi setiap versi baharu, apabila halaman utama sedang dipaparkan. */
+let pemasaBaharu = null;
+function semakApaBaharu() {
+  clearTimeout(pemasaBaharu);
+  if (!S.user || !S.token) return;
+  const dilihat = S.user.versiDilihat || '';
+  if (dilihat && bandingVersi(VERSI_PORTAL, dilihat) <= 0) return;
+  const sibuk = !$('#modal').classList.contains('hidden') || !$('#vPaparan').classList.contains('hidden') || $('#vApp').classList.contains('hidden');
+  if (sibuk) { pemasaBaharu = setTimeout(semakApaBaharu, 8000); return; }
+  bukaApaBaharu(false);
+  S.user.versiDilihat = VERSI_PORTAL; simpanPengguna_();
+  api('tandaBaharu', { versi: VERSI_PORTAL }, { senyap: true }).catch(() => {});
+}
+/** Papar kod pemulihan sekali sahaja, dengan pilihan salin dan muat turun. */
+function paparKodPemulihan(kod, selepas) {
+  const teks = 'Kod pemulihan Portal SMKJD (' + ((S.user && S.user.Login) || '') + ')\nSetiap kod hanya boleh digunakan sekali.\n\n' + kod.join('\n') + '\n';
+  bukaModal(t('Kod pemulihan'), `<p style="margin:0 0 10px;font-size:14px">Simpan kod ini di tempat selamat (cetak, atau simpan di luar telefon). Jika telefon anda hilang, masukkan satu kod di ruang kod pengesahan semasa log masuk. Setiap kod hanya boleh digunakan sekali.</p>
+    <div class="rahsia" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;font-size:16px;letter-spacing:.06em">${kod.map(k => `<span>${esc(k)}</span>`).join('')}</div>
+    <div class="nota">Kod ini tidak akan dipaparkan lagi. Jika hilang, jana kod baharu dalam Akaun saya.</div>`, [
+    { t: t('Muat turun'), c: 'sek', fn: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([teks], { type: 'text/plain' })); a.download = 'kod-pemulihan-portal-smkjd.txt'; a.click(); return false; } },
+    { t: t('Salin'), c: 'sek', fn: async () => { try { await navigator.clipboard.writeText(teks); toast('Kod disalin.'); } catch (e) { toast('Salin secara manual.', 'err'); } return false; } },
+    { t: t('Saya sudah simpan'), fn: () => { if (selepas) setTimeout(selepas, 30); } }]);
 }
 /* URI pengesah ringkas dan standard (issuer:akaun, tanpa parameter lalai) supaya kod QR kurang padat
    dan diterima oleh Microsoft Authenticator, Google Authenticator dan aplikasi lain. */
@@ -973,7 +1066,8 @@ async function mulaTotp() {
     <label for="tKod">Kod 6 digit daripada aplikasi</label><input id="tKod" inputmode="numeric" maxlength="6" autocomplete="one-time-code">`, [
     { t: 'Batal', c: 'sek' },
     { t: 'Sahkan dan aktifkan', fn: async () => {
-        await api('totpSah', { kod: $('#tKod').value.trim() });
+        const rs = await api('totpSah', { kod: $('#tKod').value.trim() });
+        if (rs && rs.kodPemulihan) setTimeout(() => paparKodPemulihan(rs.kodPemulihan), 60);
         if (S.user) { S.user.perluTotp = false; S.user.totp = true; simpanPengguna_(); }
         $('#amaranTotp').classList.add('hidden');
         toast('Pengesahan 2 langkah diaktifkan.');
@@ -986,9 +1080,62 @@ async function mulaTotp() {
 }
 $('#mKl').onclick = bukaAkaun;
 $('#keStatus').onclick = bukaStatus;
+$('#keBaharu').onclick = () => bukaApaBaharu(true);
+/* ---------- Log masuk dengan kod QR (di komputer bersama) ---------- */
+let qrPemasa = null, qrSesi = null;
+function hentiQr() { clearTimeout(qrPemasa); qrPemasa = null; qrSesi = null; }
+async function bukaQrLogin() {
+  hentiQr();
+  bukaModal('Log masuk dengan telefon', '<div class="kosong">Menjana kod QR…</div>', [{ t: 'Tutup', c: 'sek', fn: hentiQr }]);
+  let r;
+  try { r = await apiAsas('qrMula', { peranti: perantiIni() }, { senyap: true }); } catch (e) { $('#mBadan').innerHTML = `<div class="ralat">${esc(e.message)}</div>`; return; }
+  const sesi = qrSesi = { kod: r.kod, rahsia: r.rahsia, tamat: Date.now() + r.saat * 1000 };
+  $('#mBadan').innerHTML = `<div class="qrMasuk"><div id="qrLogin">${svgQr(URL_PORTAL + '#qr=' + r.kod)}</div>
+    <ol><li>Pastikan anda sudah log masuk ke portal di telefon.</li><li>Buka kamera telefon dan imbas kod ini.</li><li>Tekan <b>Benarkan</b> di telefon.</li></ol></div>
+    <p id="qrMasa" style="margin:12px 0 0;font-size:13px;color:var(--muted)"></p>
+    <div class="nota">Komputer ini tidak akan mengingati log masuk anda. Tekan Log keluar apabila selesai.</div>`;
+  const ulang = async () => {
+    if (qrSesi !== sesi || $('#modal').classList.contains('hidden')) { if (qrSesi === sesi) hentiQr(); return; }
+    const baki = Math.round((sesi.tamat - Date.now()) / 1000);
+    if (baki <= 0) { $('#qrLogin').style.opacity = '.15'; $('#qrMasa').innerHTML = 'Kod tamat tempoh. <button type="button" class="pautan" id="qrBaru" style="background:none;border:0;padding:0;color:var(--navy);font-weight:600;text-decoration:underline;cursor:pointer">Jana kod baharu</button>'; $('#qrBaru').onclick = bukaQrLogin; hentiQr(); return; }
+    $('#qrMasa').textContent = 'Kod sah selama ' + Math.floor(baki / 60) + ':' + String(baki % 60).padStart(2, '0') + ' lagi.';
+    try {
+      const st = await apiAsas('qrStatus', { kod: sesi.kod, rahsia: sesi.rahsia }, { senyap: true });
+      if (qrSesi !== sesi) return;
+      if (st.status === 'LULUS') { hentiQr(); tutupModal(); LS.set('portal_ingat', '0'); masukSesi(st); return; }
+      if (st.status === 'TOLAK') { hentiQr(); $('#mBadan').innerHTML = '<div class="ralat">Log masuk ditolak di telefon.</div>'; return; }
+      if (st.status === 'TAMAT') { sesi.tamat = 0; }
+    } catch (e) { /* cuba lagi */ }
+    qrPemasa = setTimeout(ulang, 3000);
+  };
+  qrPemasa = setTimeout(ulang, 1500);
+}
+$('#lgQr').onclick = bukaQrLogin;
+/** Telefon: sahkan permintaan log masuk daripada komputer lain. */
+async function prosesQrTunggu() {
+  const kod = QR_TUNGGU; if (!kod) return;
+  if (!S.token) return;   // diproses selepas log masuk (bukaApp)
+  QR_TUNGGU = '';
+  let i;
+  try { i = await api('qrInfo', { kod }, { senyap: true }); } catch (e) { toast(e.message, 'err'); return; }
+  bukaModal('Log masuk di komputer lain?', `<p style="margin:0 0 10px;font-size:14px">Satu peranti meminta untuk log masuk ke portal sebagai <b>${esc(S.user.Nama)}</b>.</p>
+    <table class="jadual" style="border:1px solid var(--line);border-radius:8px"><tr><td>Peranti</td><td><b>${esc(i.peranti)}</b></td></tr><tr><td>Diminta</td><td>${esc(String(i.masa).slice(11, 16))}</td></tr></table>
+    <div class="nota">Benarkan hanya jika anda sendiri yang mengimbas kod QR ini di komputer di hadapan anda.</div>`, [
+    { t: 'Tolak', c: 'sek', fn: async () => { try { await api('qrLulus', { kod, lulus: false }, { senyap: true }); } catch (e) {} } },
+    { t: 'Benarkan', fn: async () => { await api('qrLulus', { kod, lulus: true }); toast('Log masuk diluluskan. Komputer itu akan masuk sebentar lagi.'); } }]);
+}
+$('#lgPulih').onclick = () => {
+  const k = $('#lgKod'), pulih = k.maxLength !== 9;
+  k.maxLength = pulih ? 9 : 6; k.inputMode = pulih ? 'text' : 'numeric'; k.value = '';
+  k.placeholder = pulih ? 'Kod pemulihan, cth. ABCD-EFGH' : '6 digit daripada aplikasi pengesah';
+  $('#lgPulih').textContent = pulih ? 'Guna kod daripada aplikasi' : 'Telefon tiada? Guna kod pemulihan';
+  k.focus();
+};
 $('#keLapor').onclick = () => bukaLapor('Portal');
 $('#pLapor').onclick = () => bukaLapor(S.semasa ? S.semasa.nama : 'Portal');
 $('#keTotp').onclick = mulaTotp;
+function SS_get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+$('#totpNanti').onclick = () => { try { sessionStorage.setItem('portal_totp_nanti', '1'); } catch (e) {} $('#amaranTotp').classList.add('hidden'); };
 
 /* ---------- Utama ---------- */
 function salam() { const j = new Date().getHours(); return j < 12 ? 'Selamat pagi' : j < 15 ? 'Selamat tengah hari' : j < 19 ? 'Selamat petang' : 'Selamat malam'; }
@@ -1001,7 +1148,7 @@ function bukaApp() {
   $('#salam').textContent = t(salam()) + ', ' + u.Nama;
   tarikhHariIni();
   $('#mAdmin').classList.toggle('hidden', !u.Pentadbir);
-  $('#amaranTotp').classList.toggle('hidden', !(u.Pentadbir && u.perluTotp));
+  $('#amaranTotp').classList.toggle('hidden', !(u.Pentadbir && !u.totp && !SS_get('portal_totp_nanti')));
   $('#bannerLatihan').classList.toggle('hidden', !u.latihan);
   pasangAvatar(); terjemah(); setRehat(); mulaNotif();
   paparSeksyen('utama');
@@ -1009,6 +1156,9 @@ function bukaApp() {
   try { lukisPengumuman(JSON.parse(LS.get('portal_umum') || '[]')); } catch (e) {}
   muatMenu(false);
   muatPengumuman();
+  if (QR_TUNGGU) { S.autoBuka = false; setTimeout(prosesQrTunggu, 300); }
+  else { clearTimeout(pemasaBaharu); pemasaBaharu = setTimeout(semakApaBaharu, 1500); }
+  $('#versiKaki').textContent = ' ' + t('Versi') + ' ' + VERSI_PORTAL;
 }
 async function muatPengumuman() {
   try { const L = await api('pengumuman', {}, { senyap: true }); LS.set('portal_umum', JSON.stringify(L)); lukisPengumuman(L); } catch (e) {}
@@ -1023,11 +1173,6 @@ function paparSeksyen(n) {
   $('#mUtama').classList.toggle('on', n === 'utama'); $('#mAdmin').classList.toggle('on', n === 'admin');
   window.scrollTo(0, 0);
   if (n === 'admin') {
-    if (S.user && S.user.perluTotp) {
-      bukaModal('Pengesahan 2 langkah diperlukan', '<p style="margin:0;font-size:14.5px">Fungsi pentadbir portal memerlukan pengesahan 2 langkah. Aktifkan sekarang menggunakan aplikasi pengesah di telefon anda (kira-kira satu minit).</p>',
-        [{ t: 'Kemudian', c: 'sek', fn: () => paparSeksyen('utama') }, { t: 'Aktifkan', fn: () => { setTimeout(mulaTotp, 30); } }]);
-      return;
-    }
     tabAdmin('sistem');
   }
 }
@@ -1279,9 +1424,15 @@ let SIS = [];
 async function muatSistem() {
   try { SIS = await api('senaraiSistem'); lukisSistem(); } catch (e) { toast(e.message, 'err'); }
 }
+function versiPantau(p) {
+  if (!p || (!p.versiBackend && !p.versiAmaran)) return '';
+  return p.versiAmaran ? `<br><span class="lencana kuning" title="${esc(p.versiAmaran)}" style="margin-top:4px;cursor:help">Semak versi</span><br><small style="color:var(--kuning)">${p.versiBackend ? 'Backend ' + esc(p.versiBackend) + (p.versiLaman ? ', laman ' + esc(p.versiLaman) : '') : 'Backend versi lama'}</small>`
+    : `<br><small>Versi ${esc(p.versiBackend)}</small>`;
+}
 function statusPantau(p) {
   if (!p) return '<span class="statusTitik tiada" style="color:var(--muted)">Belum disemak</span>';
-  if (p.ok) return `<span class="statusTitik" style="color:var(--hijau)">Berfungsi</span><br><small>Disemak ${esc(String(p.masa || '').slice(11, 16))}</small>`;
+  if (p.ok === undefined) return '<span class="statusTitik tiada" style="color:var(--muted)">Belum disemak</span>' + versiPantau(p);
+  if (p.ok) return `<span class="statusTitik" style="color:var(--hijau)">Berfungsi</span><br><small>Disemak ${esc(String(p.masa || '').slice(11, 16))}</small>` + versiPantau(p);
   return `<span class="statusTitik gagal" title="${esc(p.ralat || '')}">Gagal dihubungi</span><br><small>${esc(p.ralat || '')}</small>`;
 }
 const MOD_LABEL = { BUKA: 'Dibenarkan', TUTUP: 'Portal sahaja', PENTADBIR: 'Kecemasan (pentadbir)' };
@@ -1298,7 +1449,7 @@ function lukisSistem() {
   const J = $('#jSistem');
   muatLogoSistem(SIS.map(x => ({ id: x.ID, logoVersi: x.LogoVersi })), lukisSistem);
   J.querySelectorAll('[data-e]').forEach(b => b.onclick = () => borangSistem(SIS.find(x => x.ID === b.dataset.e)));
-  J.querySelectorAll('[data-u]').forEach(b => b.onclick = async () => { try { const r = await api('ujiSistem', { ID: b.dataset.u }); toast(r.mesej); } catch (e) { toast(e.message, 'err'); } });
+  J.querySelectorAll('[data-u]').forEach(b => b.onclick = async () => { try { const r = await api('ujiSistem', { ID: b.dataset.u }); toast(r.mesej, r.amaran ? 'err' : ''); muatSistem(); } catch (e) { toast(e.message, 'err'); } });
   J.querySelectorAll('[data-k]').forEach(b => b.onclick = () => urusKunci(SIS.find(x => x.ID === b.dataset.k)));
   J.querySelectorAll('[data-mod]').forEach(sel => sel.onchange = async () => {
     const s = SIS.find(x => x.ID === sel.dataset.mod), mod = sel.value, lama = s.ModLogMasuk || 'BUKA';
@@ -1487,16 +1638,66 @@ function hasilImport(nama, h, kl) {
     (baru.length ? [{ t: 'Muat turun senarai (CSV)', c: 'sek', fn: async () => { csv(); return false; } }] : []).concat([{ t: 'Selesai' }]));
 }
 $('#cariP').oninput = () => lukisPengguna();
+$('#tapisP').onchange = () => lukisPengguna();
+let PG_TANDA = {}, PG_PAPAR = [];
+function kemasBarPukal() {
+  const n = Object.keys(PG_TANDA).length;
+  $('#barPukal').classList.toggle('hidden', !n);
+  $('#bilPukal').textContent = n + ' pengguna ditanda';
+}
+$('#batalPukal').onclick = () => { PG_TANDA = {}; lukisPengguna(); };
+$('#jalanPukal').onclick = async () => {
+  const jenis = $('#pilihPukal').value, ids = Object.keys(PG_TANDA);
+  if (!jenis) { toast('Pilih tindakan dahulu.', 'err'); return; }
+  const P = PG.filter(u => PG_TANDA[u.IDPortal]), n = P.length;
+  const nama = P.slice(0, 8).map(u => esc(u.Nama)).join(', ') + (n > 8 ? ' dan ' + (n - 8) + ' lagi' : '');
+  if (S.user && PG_TANDA[S.user.IDPortal] && ['NYAHAKTIF', 'RESET', 'PADAM'].includes(jenis)) { toast('Buang tanda pada akaun anda sendiri dahulu.', 'err'); return; }
+  let data = { ids, tindakan: jenis };
+  if (jenis === 'TAMAT') {
+    const tarikh = await new Promise(ok => bukaModal('Tetapkan tarikh tamat', `<p style="margin:0 0 8px;font-size:14px">${n} pengguna: ${nama}</p>
+      <label for="pkT">Akaun tamat pada</label><input id="pkT" type="date"><div class="nota">Kosongkan untuk membuang tarikh tamat. Akaun dinyahaktifkan secara automatik selepas tarikh ini.</div>`,
+      [{ t: 'Batal', c: 'sek', fn: () => ok(null) }, { t: 'Tetapkan', fn: () => ok($('#pkT').value || '') }]));
+    if (tarikh === null) return; data.tamat = tarikh;
+  } else {
+    const teks = { NYAHAKTIF: `Nyahaktifkan <b>${n}</b> akaun? Mereka dilog keluar daripada portal dan semua sistem serta-merta.`,
+      AKTIF: `Aktifkan <b>${n}</b> akaun? Akaun yang menunggu kelulusan juga diluluskan.`,
+      RESET: `Tetapkan semula kata laluan bagi <b>${n}</b> akaun? Setiap akaun mendapat kata laluan sementara yang berlainan, dan mereka dilog keluar daripada semua peranti dan sistem.`,
+      PADAM: `Padam <b>${n}</b> akaun secara kekal? Pautan dalam setiap sistem dibuang dan sesi ditamatkan. Akaun dalam SPP dan Sistem Perekodan sendiri tidak dipadam. ID Portal tidak akan digunakan semula. Tindakan ini tidak boleh dibatalkan.` }[jenis];
+    if (!await tanya(teks + `<br><br><small>${nama}</small>`, { NYAHAKTIF: 'Nyahaktifkan', AKTIF: 'Aktifkan', RESET: 'Tetapkan semula', PADAM: 'Padam' }[jenis])) return;
+  }
+  const b = $('#jalanPukal'); b.disabled = true;
+  try {
+    const r = await api('tindakanPukal', data);
+    PG = r.senarai; PG_TANDA = {}; $('#pilihPukal').value = ''; lukisPengguna(); lukisDaftarMenunggu();
+    toast(r.bil + ' akaun dikemas kini.');
+    if (r.kataLaluan && r.kataLaluan.length) {
+      const baris = [['ID Portal', 'Nama', 'ID log masuk', 'Kata laluan sementara']].concat(r.kataLaluan.map(x => [x.IDPortal, x.Nama, x.Login, x.kataLaluan]));
+      bukaModal('Kata laluan sementara', `<p style="margin:0 0 10px;font-size:14px">Maklumkan kata laluan ini kepada setiap pengguna secara terus. Mereka perlu menukarnya semasa log masuk. Senarai ini tidak akan dipaparkan lagi.</p>
+        <div class="skrol" style="box-shadow:none;max-height:320px"><table class="jadual">${r.kataLaluan.map(x => `<tr><td>${esc(x.Nama)}<br><small>${esc(x.Login)}</small></td><td><code>${esc(x.kataLaluan)}</code></td></tr>`).join('')}</table></div>`,
+        [{ t: 'Muat turun (CSV)', c: 'sek', fn: () => { muatTurunCsv('kata-laluan-sementara-' + new Date().toISOString().slice(0, 10) + '.csv', baris); return false; } }, { t: 'Tutup' }]);
+      $('#modal .isi').classList.add('lebar');
+    }
+  } catch (e) { toast(e.message, 'err'); } finally { b.disabled = false; }
+};
 function lukisPengguna() {
-  const q = $('#cariP').value.trim().toLowerCase();
-  const L = PG.filter(u => !q || (u.Nama + ' ' + u.Login + ' ' + u.IDPortal).toLowerCase().includes(q));
-  $('#jPengguna').innerHTML = '<tr><th>ID Portal</th><th>Nama</th><th>ID log masuk</th><th>Status</th><th>Log masuk terakhir</th><th>Tindakan</th></tr>' + (L.length ? L.map(u => `<tr>
+  const q = $('#cariP').value.trim().toLowerCase(), tp = $('#tapisP').value;
+  const lulusTapis = u => !tp || (tp === 'aktif' ? u.Aktif === 'YA' : tp === 'tidak' ? u.Aktif === 'TIDAK' : tp === 'menunggu' ? u.Aktif === 'MENUNGGU'
+    : tp === 'baru' ? !u.LogMasukTerakhir : tp === 'tamat' ? !!u.Tamat : u.Jenis === tp);
+  const L = PG.filter(u => (!q || (u.Nama + ' ' + u.Login + ' ' + u.IDPortal).toLowerCase().includes(q)) && lulusTapis(u));
+  PG_PAPAR = L.map(u => u.IDPortal);
+  Object.keys(PG_TANDA).forEach(id => { if (!PG.some(u => u.IDPortal === id)) delete PG_TANDA[id]; });
+  const semuaTanda = L.length && L.every(u => PG_TANDA[u.IDPortal]);
+  $('#jPengguna').innerHTML = `<tr><th class="tanda"><input type="checkbox" id="tandaSemua" aria-label="Tanda semua yang dipaparkan" ${semuaTanda ? 'checked' : ''}></th><th>ID Portal</th><th>Nama</th><th>ID log masuk</th><th>Status</th><th>Log masuk terakhir</th><th>Tindakan</th></tr>` + (L.length ? L.map(u => `<tr>
+    <td class="tanda"><input type="checkbox" data-t="${esc(u.IDPortal)}" aria-label="Tanda ${esc(u.Nama)}" ${PG_TANDA[u.IDPortal] ? 'checked' : ''}></td>
     <td><b>${esc(u.IDPortal)}</b><br><small style="color:#64748b">${u.Jenis === 'M' ? 'Murid' : 'Guru / staf'}</small></td>
     <td>${esc(u.Nama)}${u.Pentadbir === 'YA' ? ' <span class="lencana kuning">Pentadbir</span>' : ''}</td>
     <td>${esc(u.Login)}</td>
     <td>${u.Aktif === 'YA' ? '<span class="lencana">Aktif</span>' : u.Aktif === 'MENUNGGU' ? '<span class="lencana kuning">Menunggu kelulusan</span>' : '<span class="lencana merah">Tidak aktif</span>'}${u.Latihan ? ' <span class="lencana kelabu">Latihan</span>' : ''}${u.TukarKL === 'YA' ? '<br><small style="color:var(--kuning)">perlu tukar kata laluan</small>' : ''}${u.Tamat ? '<br><small>Tamat: ' + esc(u.Tamat) + '</small>' : ''}${u.totp ? '<br><small>Pengesahan 2 langkah</small>' : ''}</td>
     <td><small>${esc(u.LogMasukTerakhir || '-')}</small></td>
-    <td style="white-space:nowrap"><button class="btn sek kecil" data-e="${esc(u.IDPortal)}">Edit</button> <button class="btn sek kecil" data-s="${esc(u.IDPortal)}">Sistem</button> <button class="btn sek kecil" data-v="${esc(u.IDPortal)}">Pratonton</button></td></tr>`).join('') : '<tr><td colspan="6">Tiada pengguna.</td></tr>');
+    <td style="white-space:nowrap"><button class="btn sek kecil" data-e="${esc(u.IDPortal)}">Edit</button> <button class="btn sek kecil" data-s="${esc(u.IDPortal)}">Sistem</button> <button class="btn sek kecil" data-v="${esc(u.IDPortal)}">Pratonton</button></td></tr>`).join('') : '<tr><td colspan="7">Tiada pengguna.</td></tr>');
+  $('#jPengguna').querySelectorAll('[data-t]').forEach(c => c.onchange = () => { if (c.checked) PG_TANDA[c.dataset.t] = 1; else delete PG_TANDA[c.dataset.t]; kemasBarPukal(); });
+  $('#tandaSemua').onchange = () => { L.forEach(u => { if ($('#tandaSemua').checked) PG_TANDA[u.IDPortal] = 1; else delete PG_TANDA[u.IDPortal]; }); lukisPengguna(); };
+  kemasBarPukal();
   $('#jPengguna').querySelectorAll('[data-v]').forEach(b => b.onclick = () => pratonton(PG.find(x => x.IDPortal === b.dataset.v)));
   $('#jPengguna').querySelectorAll('[data-e]').forEach(b => b.onclick = () => borangPengguna(PG.find(x => x.IDPortal === b.dataset.e)));
   $('#jPengguna').querySelectorAll('[data-s]').forEach(b => b.onclick = () => pautanPengguna(PG.find(x => x.IDPortal === b.dataset.s)));
@@ -1765,7 +1966,7 @@ function lukisSelamat(d) {
     try {
       const r = await api('serahTugas', { IDPortal: id, buangSaya: buang });
       if (r.dilepaskan) { toast('Tugas pentadbir diserahkan.'); S.user.Pentadbir = false; simpanPengguna_(); $('#mAdmin').classList.add('hidden'); paparSeksyen('utama'); return; }
-      lukisSelamat(r.dasar); toast(n + ' dilantik sebagai pentadbir. Beliau perlu mengaktifkan pengesahan 2 langkah.'); PG = await api('senaraiPengguna', {}, { senyap: true });
+      lukisSelamat(r.dasar); toast(n + ' dilantik sebagai pentadbir. Syorkan beliau mengaktifkan pengesahan 2 langkah.'); PG = await api('senaraiPengguna', {}, { senyap: true });
     } catch (e) { toast(e.message, 'err'); }
   };
   $('#ltSimpan').onclick = async () => { try { lukisSelamat(await api('akaunLatihan', { kataLaluan: $('#ltKl').value })); toast('Akaun latihan sedia: latihan.guru dan latihan.pengawas.'); } catch (e) { toast(e.message, 'err'); } };
@@ -1956,6 +2157,7 @@ async function bukaDariTabBaharu_() {
     S.info = i;
     document.querySelectorAll('.teksDasar').forEach(el => { el.textContent = teksDasar(); });
     if (i.selenggara && !S.token) notisLogin(i.selenggara.mesej);
+    else if (QR_TUNGGU && !S.token) notisLogin('Log masuk di telefon ini untuk meluluskan log masuk di komputer lain.');
     setRehat();
     return muatPaparan();
   }).catch(e => { if (!pantas) $('#lgErr').textContent = e.message; });
