@@ -266,7 +266,7 @@ h2.seksyen{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var
    KONFIGURASI -- tukar URL ini kepada URL /exec backend portal (Portal_Code_GS)
    ===================================================================== */
 const PORTAL_API = 'https://script.google.com/macros/s/AKfycbxJuHntahTVeEcZ1gKbI-sGISZMLl88uIEXSC9Em1hODtUgPw7ZmHiigR6E1uTSnew/exec';
-const VERSI_PORTAL = '1.2';
+const VERSI_PORTAL = '1.3';
 const LOGO_GANTI = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 4 8 12v18c0 15 10 26 24 30 14-4 24-15 24-30V12z" fill="#1e3a8a"/><path d="M32 4v56c14-4 24-15 24-30V12z" fill="#e8b84b"/></svg>');
 
 const $ = s => document.querySelector(s);
@@ -473,9 +473,11 @@ async function bukaSistem(s, keTab) {
   if (s.status === 'PAUTAN') { window.open(s.url, '_blank', 'noopener'); return; }
   const tabBaharu = keTab || s.paparan === 'TAB';
   if (tabBaharu) {
-    const w = window.open('about:blank', '_blank');   // dibuka serta-merta supaya tidak disekat penyekat pop-up
-    try { const r = await mintaTiket(s.id); if (w) w.location.href = r.url; else location.href = r.url; }
-    catch (e) { if (w) w.close(); toast(e.message, 'err'); }
+    // Tab baharu dibuka terus ke halaman portal sendiri (#buka=...), bukan about:blank. Tab itu memaparkan
+    // skrin pemuatan portal, meminta tiket menggunakan sesi portal yang sama, kemudian beralih ke sistem.
+    const alamat = location.pathname + location.search + '#buka=' + encodeURIComponent(s.id) + '&n=' + encodeURIComponent(s.nama || '');
+    const w = window.open(alamat, '_blank');
+    if (!w) location.href = alamat;                  // penyekat pop-up: buka dalam tab ini
     return;
   }
   // 1) Papar bingkai paparan SERTA-MERTA
@@ -821,10 +823,38 @@ $('#tsSimpanNama').onclick = async () => {
 /* =====================================================================
    MULA
    ===================================================================== */
+/** Tab baharu yang dibuka oleh portal (#buka=<idSistem>&n=<nama>): papar skrin pemuatan, minta tiket, terus ke sistem. */
+async function bukaDariTabBaharu_() {
+  const m = /[#&]buka=([^&]+)/.exec(location.hash || '');
+  if (!m) return false;
+  const id = decodeURIComponent(m[1]), nm = decodeURIComponent((/[#&]n=([^&]*)/.exec(location.hash) || [])[1] || '') || 'sistem';
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  if (!S.token) return false;                        // tiada sesi portal: teruskan ke skrin log masuk biasa
+  const a = nilaiGelap_('latarLoginGelap', 45), lp = Math.max(a, .55);
+  const el = document.createElement('div');
+  el.setAttribute('style', `position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:24px;background:linear-gradient(rgba(15,29,77,${lp}),rgba(15,29,77,${lp})),url("${GAMBAR.LOGIN || LATAR_LALAI}") center/cover no-repeat,#1e3a8a`);
+  el.innerHTML = `<img src="${GAMBAR.LOGO || 'logo.png'}" alt="" style="width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))"><div style="font-size:18px;font-weight:800">${esc(nm)}</div><div style="width:34px;height:34px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:pusing .8s linear infinite"></div><div id="tbSt" style="font-size:13.5px;opacity:.9">Membuka ${esc(nm)}…</div>`;
+  document.body.appendChild(el);
+  document.title = nm;
+  try {
+    const r = await api('buka', { sistemId: id }, { senyap: true });
+    location.replace(r.url);
+    return true;
+  } catch (e) {
+    el.querySelector('#tbSt').textContent = e.message;
+    const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Kembali ke Portal';
+    b.setAttribute('style', 'margin-top:6px;background:#fff;color:#1e3a8a;padding:9px 16px;border-radius:10px;border:0;font-weight:700;cursor:pointer');
+    b.onclick = () => { el.remove(); location.reload(); };
+    el.appendChild(b);
+    return true;
+  }
+}
+
 (async function mula() {
   // Paparkan logo & latar dari peranti serta-merta (jika pernah dimuat), kemudian semak dengan pelayan.
   ['LOGO', 'LOGIN', 'APP'].forEach(j => { GAMBAR[j] = LS.get(JENIS_GAMBAR[j].ls) || ''; });
   pasangLogo(); pasangLatarLogin();
+  if (await bukaDariTabBaharu_()) return;
   try { S.info = await api('info', {}, { senyap: true }); await muatPaparan(); }
   catch (e) { $('#lgErr').textContent = e.message; }
   if (S.token) {
