@@ -264,9 +264,9 @@ label.kotakSemak input{width:18px;height:18px;margin:0;accent-color:var(--navy)}
   <aside class="foto"><div class="fotoTeks"><img class="logoSek" src="logo.png" alt=""><div><p class="namaSekolah">SMK Jalan Damai</p><p class="namaPortal">Portal Sistem Sekolah</p></div></div></aside>
   <div class="panel"><div class="borang">
     <h1>Log masuk</h1>
-    <p class="sub">Gunakan ID Portal anda untuk membuka semua sistem sekolah.</p>
+    <p class="sub">Satu log masuk untuk semua sistem sekolah anda.</p>
     <form id="fLogin" autocomplete="on">
-      <label for="lgId">ID Portal</label>
+      <label for="lgId">ID log masuk</label>
       <input id="lgId" autocomplete="username" autocapitalize="off" spellcheck="false" required>
       <label for="lgKl">Kata laluan</label>
       <div class="medanKl"><input id="lgKl" type="password" autocomplete="current-password" required><button type="button" data-tunjuk="lgKl">Tunjuk</button></div>
@@ -275,7 +275,7 @@ label.kotakSemak input{width:18px;height:18px;margin:0;accent-color:var(--navy)}
       <button class="btn penuh" id="lgBtn">Log masuk</button>
       <div class="ralat" id="lgErr" role="alert"></div>
     </form>
-    <div class="kakiBorang">Belum ada ID Portal? <a href="#" id="keDaftar">Daftar dengan akaun sistem sedia ada</a></div>
+    <div class="kakiBorang">Belum ada akaun portal? <a href="#" id="keDaftar">Daftar dengan akaun sistem sedia ada</a></div>
   </div></div>
 </section>
 
@@ -283,7 +283,7 @@ label.kotakSemak input{width:18px;height:18px;margin:0;accent-color:var(--navy)}
 <section id="vDaftar" class="skrin hidden">
   <aside class="foto"><div class="fotoTeks"><img class="logoSek" src="logo.png" alt=""><div><p class="namaSekolah">SMK Jalan Damai</p><p class="namaPortal">Portal Sistem Sekolah</p></div></div></aside>
   <div class="panel"><div class="borang lebar">
-    <h1>Daftar ID Portal</h1>
+    <h1>Daftar akaun portal</h1>
     <p class="sub">Sahkan diri anda dengan akaun yang anda sudah gunakan dalam salah satu sistem sekolah.</p>
     <form id="fDaftar" autocomplete="off">
       <label for="dSis">Sistem yang anda gunakan</label>
@@ -293,7 +293,7 @@ label.kotakSemak input{width:18px;height:18px;margin:0;accent-color:var(--navy)}
         <div><label for="dKlSis">Kata laluan sistem itu</label><input id="dKlSis" type="password" required></div>
       </div>
       <hr>
-      <label for="dIdP">ID Portal pilihan anda</label>
+      <label for="dIdP">ID log masuk portal pilihan anda</label>
       <input id="dIdP" autocapitalize="off" spellcheck="false" required placeholder="cth. cikgu.ahmad">
       <div class="baris2">
         <div><label for="dKlP">Kata laluan portal</label><input id="dKlP" type="password" autocomplete="new-password" required minlength="8"></div>
@@ -303,7 +303,7 @@ label.kotakSemak input{width:18px;height:18px;margin:0;accent-color:var(--navy)}
       <button class="btn penuh" id="dBtn">Daftar dan log masuk</button>
       <div class="ralat" id="dErr" role="alert"></div>
     </form>
-    <div class="kakiBorang">Sudah ada ID Portal? <a href="#" class="keLogin">Log masuk</a></div>
+    <div class="kakiBorang">Sudah ada akaun portal? <a href="#" class="keLogin">Log masuk</a></div>
   </div></div>
 </section>
 
@@ -491,7 +491,7 @@ $('#keLupa').onclick = e => {
   e.preventDefault();
   bukaModal('Lupa kata laluan', `
     <p style="margin:0 0 4px;color:var(--muted);font-size:14px">Permohonan dihantar kepada pentadbir portal. Pentadbir akan menetapkan kata laluan sementara dan memaklumkannya kepada anda secara terus.</p>
-    <label for="lfId">ID Portal</label><input id="lfId" autocapitalize="off" spellcheck="false" value="${esc($('#lgId').value.trim())}">
+    <label for="lfId">ID log masuk</label><input id="lfId" autocapitalize="off" spellcheck="false" value="${esc($('#lgId').value.trim())}">
     <label for="lfNota">Nota kepada pentadbir (pilihan)</label><input id="lfNota" maxlength="200" placeholder="cth. nama dan kelas / no. telefon">`, [
     { t: 'Batal', c: 'sek' },
     { t: 'Hantar permohonan', fn: async () => {
