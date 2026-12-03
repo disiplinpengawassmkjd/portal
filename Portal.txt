@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="robots" content="noindex">
+<title>Portal SMK Jalan Damai</title>
+<link rel="icon" href="logo.png">
+<style>
+:root{--biru:#1e3a8a;--biru2:#0f1d4d;--emas:#e8b84b;--latar:#f1f5f9;--kad:#fff;--teks:#0f172a;--kelabu:#64748b;--garis:#e2e8f0;--merah:#dc2626;--hijau:#059669}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--latar);color:var(--teks);font-size:15px}
+button,input,select,textarea{font:inherit}
+.hidden{display:none!important}
+a{color:var(--biru)}
+/* Skrin log masuk / daftar */
+.skrin{min-height:100%;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(150deg,var(--biru2),var(--biru) 60%,#2747a8)}
+.kotak{background:#fff;border-radius:18px;width:100%;max-width:420px;padding:28px 24px;box-shadow:0 20px 50px rgba(0,0,0,.3);border-top:6px solid var(--emas)}
+.kotak.lebar{max-width:520px}
+.logo{display:block;width:72px;height:72px;object-fit:contain;margin:0 auto 10px}
+h1{font-size:20px;margin:0;text-align:center;color:var(--biru)}
+.sub{text-align:center;color:var(--kelabu);font-size:13px;margin:4px 0 18px}
+label{display:block;font-size:12px;font-weight:700;color:#334155;margin:12px 0 4px;text-transform:uppercase;letter-spacing:.3px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc}
+input:focus,select:focus,textarea:focus{outline:2px solid #93c5fd;border-color:#60a5fa;background:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;background:var(--biru);color:#fff}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.penuh{width:100%;margin-top:18px}
+.btn.sek{background:#e2e8f0;color:#0f172a}
+.btn.merah{background:var(--merah)}
+.btn.emas{background:var(--emas);color:#1f2937}
+.btn.kecil{padding:7px 11px;font-size:13px;border-radius:8px}
+.ralat{color:var(--merah);font-size:13px;margin-top:12px;min-height:1em}
+.nota{font-size:12.5px;color:var(--kelabu);line-height:1.55;background:#f8fafc;border:1px solid var(--garis);border-radius:10px;padding:10px 12px;margin-top:14px}
+.pautan{display:block;text-align:center;margin-top:16px;font-size:13.5px}
+.baris2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+hr{border:0;border-top:1px solid var(--garis);margin:18px 0 4px}
+/* Aplikasi */
+header.atas{background:var(--biru);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+header.atas img{width:38px;height:38px;object-fit:contain;background:#fff;border-radius:50%;padding:3px}
+header.atas .tajuk{flex:1;min-width:0}
+header.atas .tajuk b{display:block;font-size:16px}
+header.atas .tajuk span{font-size:12px;opacity:.85}
+.menuAtas{display:flex;gap:6px;flex-wrap:wrap}
+.menuAtas .btn{background:rgba(255,255,255,.14);padding:8px 12px;font-size:13px}
+main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
+.salam{font-size:20px;font-weight:800;margin:0 0 2px}
+.salamSub{color:var(--kelabu);font-size:13.5px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.kad{background:var(--kad);border:1px solid var(--garis);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:transform .12s,box-shadow .12s;text-align:left;color:inherit;width:100%}
+.kad:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,23,42,.08)}
+.kad .ikon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:20px}
+.kad b{font-size:15.5px}
+.kad small{color:var(--kelabu);font-size:12.5px;line-height:1.45}
+.lencana{align-self:flex-start;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#ecfdf5;color:var(--hijau)}
+.lencana.kuning{background:#fef3c7;color:#92400e}
+.lencana.merah{background:#fee2e2;color:var(--merah)}
+.kad.tidak{cursor:default;opacity:.8}
+.kad.tidak:hover{transform:none;box-shadow:none}
+h2.seksyen{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--kelabu);margin:28px 0 10px}
+.kosong{background:#fff;border:1px dashed #cbd5e1;border-radius:14px;padding:22px;text-align:center;color:var(--kelabu)}
+/* Paparan sistem */
+#vPaparan{position:fixed;inset:0;display:flex;flex-direction:column;background:#fff;z-index:20}
+#vPaparan .bar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--biru);color:#fff}
+#vPaparan .bar b{flex:1;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vPaparan .bar .btn{background:rgba(255,255,255,.15);padding:7px 11px;font-size:13px}
+#bingkai{flex:1;border:0;width:100%}
+/* Pentadbir */
+.tab{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab button{border:1px solid var(--garis);background:#fff;padding:8px 14px;border-radius:999px;font-weight:700;cursor:pointer}
+.tab button.on{background:var(--biru);color:#fff;border-color:var(--biru)}
+.jadual{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--garis)}
+.jadual th,.jadual td{padding:9px 10px;border-bottom:1px solid var(--garis);text-align:left;font-size:13.5px;vertical-align:top}
+.jadual th{background:#f8fafc;font-size:11.5px;text-transform:uppercase;color:#475569}
+.skrol{overflow-x:auto}
+.alat{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.alat input{max-width:280px}
+/* Modal */
+#modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+#modal .isi{background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:20px}
+#modal h3{margin:0 0 6px;color:var(--biru)}
+#modal .kaki{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.kunci{font-family:Consolas,monospace;background:#0f172a;color:#fde68a;padding:12px;border-radius:10px;word-break:break-all;font-size:13px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center}
+#toast div{background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:13.5px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+#toast div.err{background:var(--merah)}
+#muat{position:fixed;top:0;left:0;height:3px;background:var(--emas);z-index:70;width:0;transition:width .3s}
+#muat.on{width:70%}
+@media(max-width:560px){.menuAtas .label{display:none}.baris2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="muat"></div>
+
+<!-- LOG MASUK -->
+<section id="vLogin" class="skrin hidden">
+  <div class="kotak">
+    <img class="logo" src="logo.png" alt="" onerror="this.src=LOGO_GANTI">
+    <h1 id="lgNama">Portal SMK Jalan Damai</h1>
+    <p class="sub">Satu log masuk untuk semua sistem sekolah</p>
+    <form id="fLogin" autocomplete="on">
+      <label for="lgId">ID Portal</label>
+      <input id="lgId" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+      <label for="lgKl">Kata laluan</label>
+      <input id="lgKl" type="password" autocomplete="current-password" required>
+      <button class="btn penuh" id="lgBtn">Log masuk</button>
+      <div class="ralat" id="lgErr"></div>
+    </form>
+    <a href="#" class="pautan" id="keDaftar">Kali pertama? Daftar menggunakan akaun sistem sedia ada</a>
+  </div>
+</section>
+
+<!-- DAFTAR KALI PERTAMA -->
+<section id="vDaftar" class="skrin hidden">
+  <div class="kotak lebar">
+    <img class="logo" src="logo.png" alt="" onerror="this.src=LOGO_GANTI">
+    <h1>Daftar Akaun Portal</h1>
+    <p class="sub">Buktikan identiti anda dengan akaun yang anda sudah ada</p>
+    <form id="fDaftar" autocomplete="off">
+      <label for="dSis">Sistem yang anda sudah ada akaun</label>
+      <select id="dSis" required></select>
+      <div class="baris2">
+        <div><label for="dIdSis">ID sistem itu</label><input id="dIdSis" autocapitalize="off" spellcheck="false" required></div>
+        <div><label for="dKlSis">Kata laluan sistem itu</label><input id="dKlSis" type="password" required></div>
+      </div>
+      <hr>
+      <label for="dIdP">ID Portal pilihan anda</label>
+      <input id="dIdP" autocapitalize="off" spellcheck="false" required placeholder="cth. cikgu.ahmad">
+      <div class="baris2">
+        <div><label for="dKlP">Kata laluan portal baharu</label><input id="dKlP" type="password" autocomplete="new-password" required minlength="8"></div>
+        <div><label for="dKlP2">Ulang kata laluan</label><input id="dKlP2" type="password" autocomplete="new-password" required minlength="8"></div>
+      </div>
+      <div class="nota">Akaun portal anda dipautkan terus kepada akaun sistem yang anda pilih. Sistem lain boleh dipautkan kemudian daripada halaman utama portal, menggunakan ID dan kata laluan sistem tersebut. Sudah ada akaun portal? <a href="#" class="keLogin">Log masuk</a>, jangan daftar sekali lagi.</div>
+      <button class="btn penuh" id="dBtn">Daftar & log masuk</button>
+      <div class="ralat" id="dErr"></div>
+    </form>
+    <a href="#" class="pautan keLogin">Kembali ke log masuk</a>
+  </div>
+</section>
+
+<!-- WAJIB TUKAR KATA LALUAN -->
+<section id="vTukar" class="skrin hidden">
+  <div class="kotak">
+    <img class="logo" src="logo.png" alt="" onerror="this.src=LOGO_GANTI">
+    <h1>Tetapkan Kata Laluan Baharu</h1>
+    <p class="sub">Kata laluan anda ditetapkan oleh pentadbir. Sila tukar sebelum meneruskan.</p>
+    <form id="fTukar">
+      <label for="tLama">Kata laluan semasa</label><input id="tLama" type="password" autocomplete="current-password" required>
+      <label for="tBaru">Kata laluan baharu (min. 8 aksara)</label><input id="tBaru" type="password" autocomplete="new-password" required minlength="8">
+      <label for="tBaru2">Ulang kata laluan baharu</label><input id="tBaru2" type="password" autocomplete="new-password" required minlength="8">
+      <button class="btn penuh">Simpan</button>
+      <div class="ralat" id="tErr"></div>
+    </form>
+    <a href="#" class="pautan" id="tKeluar">Log keluar</a>
+  </div>
+</section>
+
+<!-- APLIKASI -->
+<div id="vApp" class="hidden">
+  <header class="atas">
+    <img src="logo.png" alt="" onerror="this.src=LOGO_GANTI">
+    <div class="tajuk"><b id="hNama">Portal SMK Jalan Damai</b><span id="hPengguna"></span></div>
+    <div class="menuAtas">
+      <button class="btn" id="mUtama" title="Utama">&#8962; <span class="label">Utama</span></button>
+      <button class="btn hidden" id="mAdmin" title="Pentadbir">&#9881; <span class="label">Pentadbir</span></button>
+      <button class="btn" id="mKl" title="Tukar kata laluan">&#128273; <span class="label">Kata laluan</span></button>
+      <button class="btn" id="mKeluar" title="Log keluar">&#10162; <span class="label">Keluar</span></button>
+    </div>
+  </header>
+  <main>
+    <section id="vUtama">
+      <p class="salam" id="salam"></p>
+      <p class="salamSub">Pilih sistem untuk dibuka. Anda hanya melihat sistem yang anda berdaftar.</p>
+      <div id="gridSistem" class="grid"></div>
+      <div id="seksyenLain" class="hidden">
+        <h2 class="seksyen">Sistem lain</h2>
+        <p class="salamSub" style="margin-top:-4px">Jika anda mempunyai akaun dalam sistem di bawah, pautkannya sekali dengan ID dan kata laluan sistem itu.</p>
+        <div id="gridLain" class="grid"></div>
+      </div>
+      <p style="margin-top:22px"><button class="btn sek kecil" id="segarMenu">&#8635; Semak semula akses</button></p>
+    </section>
+
+    <section id="vAdmin" class="hidden">
+      <div class="tab" id="tabAdmin">
+        <button data-t="sistem" class="on">Sistem</button>
+        <button data-t="pengguna">Pengguna</button>
+        <button data-t="log">Log Aktiviti</button>
+      </div>
+      <div id="aSistem">
+        <div class="alat"><button class="btn kecil" id="tambahSistem">+ Tambah sistem</button></div>
+        <div class="skrol"><table class="jadual" id="jSistem"></table></div>
+      </div>
+      <div id="aPengguna" class="hidden">
+        <div class="alat"><input id="cariP" placeholder="Cari nama / ID"><button class="btn kecil" id="tambahPengguna">+ Tambah pengguna</button></div>
+        <div class="skrol"><table class="jadual" id="jPengguna"></table></div>
+      </div>
+      <div id="aLog" class="hidden"><div class="skrol"><table class="jadual" id="jLog"></table></div></div>
+    </section>
+  </main>
+</div>
+
+<!-- PAPARAN SISTEM DALAM PORTAL -->
+<section id="vPaparan" class="hidden">
+  <div class="bar">
+    <button class="btn" id="pKembali">&#8592; Portal</button>
+    <b id="pNama"></b>
+    <button class="btn" id="pTab" title="Buka dalam tab baharu">&#8599; <span class="label">Tab baharu</span></button>
+  </div>
+  <iframe id="bingkai" title="Sistem" allow="camera; clipboard-read; clipboard-write; fullscreen"></iframe>
+</section>
+
+<div id="modal" class="hidden"><div class="isi"><h3 id="mTajuk"></h3><div id="mBadan"></div><div class="kaki" id="mKaki"></div></div></div>
+<div id="toast"></div>
+
+<script>
+/* =====================================================================
+   KONFIGURASI -- tukar URL ini kepada URL /exec backend portal (Portal_Code_GS)
+   ===================================================================== */
+const PORTAL_API = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT_PORTAL/exec';
+const VERSI_PORTAL = '1.0';
+const LOGO_GANTI = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 4 8 12v18c0 15 10 26 24 30 14-4 24-15 24-30V12z" fill="#1e3a8a"/><path d="M32 4v56c14-4 24-15 24-30V12z" fill="#e8b84b"/></svg>');
+
+const $ = s => document.querySelector(s);
+const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const S = { token: LS.get('portal_token') || '', user: null, info: null, menu: [], semasa: null };
+
+let sibuk = 0;
+function muat(on) { sibuk = Math.max(0, sibuk + (on ? 1 : -1)); $('#muat').classList.toggle('on', sibuk > 0); }
+function toast(m, jenis) { const d = document.createElement('div'); d.textContent = m; if (jenis) d.className = jenis; $('#toast').appendChild(d); setTimeout(() => d.remove(), jenis === 'err' ? 6000 : 3500); }
+
+async function api(action, data, opt) {
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(PORTAL_API) || /GANTI_DENGAN/.test(PORTAL_API)) throw new Error('URL backend portal (PORTAL_API) belum ditetapkan dalam fail ini.');
+  const senyap = opt && opt.senyap;
+  if (!senyap) muat(true);
+  try {
+    let r;
+    try { r = await fetch(PORTAL_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, data: data || {}, token: S.token }) }); }
+    catch (e) { throw new Error(navigator.onLine === false ? 'Tiada sambungan internet.' : 'Gagal menghubungi pelayan portal. Cuba lagi.'); }
+    let j;
+    try { j = await r.json(); } catch (e) { throw new Error('Pelayan portal sibuk. Sila cuba sebentar lagi.'); }
+    if (!j.ok) {
+      const e = new Error(j.error || 'Ralat tidak diketahui.'); e.code = j.code;
+      if (e.code === 'AUTH' && action !== 'login') tamatSesi();
+      if (e.code === 'PWCHANGE') tunjuk('#vTukar');
+      throw e;
+    }
+    return j.data;
+  } finally { if (!senyap) muat(false); }
+}
+
+/* ---------- Paparan ---------- */
+function tunjuk(id) {
+  ['#vLogin', '#vDaftar', '#vTukar', '#vApp'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+  if (id !== '#vApp') tutupPaparan();
+}
+function tamatSesi() { S.token = ''; S.user = null; LS.del('portal_token'); tutupPaparan(); tunjuk('#vLogin'); }
+function masukSesi(r) {
+  S.token = r.token; S.user = r.user; LS.set('portal_token', r.token);
+  if (r.user.mustChange) { tunjuk('#vTukar'); return; }
+  bukaApp();
+}
+
+/* ---------- Log masuk / daftar / tukar kata laluan ---------- */
+$('#fLogin').onsubmit = async e => {
+  e.preventDefault(); $('#lgErr').textContent = ''; $('#lgBtn').disabled = true;
+  try { const r = await api('login', { login: $('#lgId').value.trim(), password: $('#lgKl').value }); $('#lgKl').value = ''; masukSesi(r); }
+  catch (err) { $('#lgErr').textContent = err.message; }
+  finally { $('#lgBtn').disabled = false; }
+};
+$('#keDaftar').onclick = async e => {
+  e.preventDefault(); tunjuk('#vDaftar'); $('#dErr').textContent = '';
+  const L = (S.info && S.info.sistemSso) || [];
+  $('#dSis').innerHTML = L.length ? L.map(s => `<option value="${esc(s.id)}">${esc(s.nama)}</option>`).join('') : '<option value="">(Tiada sistem SSO ditetapkan)</option>';
+};
+document.querySelectorAll('.keLogin').forEach(a => a.onclick = e => { e.preventDefault(); tunjuk('#vLogin'); });
+$('#dIdSis').addEventListener('input', () => { if (!$('#dIdP').dataset.ubah) $('#dIdP').value = $('#dIdSis').value.trim().toLowerCase().replace(/[^a-z0-9._@-]/g, ''); });
+$('#dIdP').addEventListener('input', () => { $('#dIdP').dataset.ubah = '1'; });
+$('#fDaftar').onsubmit = async e => {
+  e.preventDefault(); $('#dErr').textContent = '';
+  if ($('#dKlP').value !== $('#dKlP2').value) { $('#dErr').textContent = 'Kata laluan portal tidak sepadan.'; return; }
+  $('#dBtn').disabled = true;
+  try {
+    const r = await api('daftar', { sistemId: $('#dSis').value, loginSistem: $('#dIdSis').value.trim(), kataLaluanSistem: $('#dKlSis').value,
+      loginPortal: $('#dIdP').value.trim().toLowerCase(), kataLaluanPortal: $('#dKlP').value });
+    ['#dKlSis', '#dKlP', '#dKlP2'].forEach(s => $(s).value = '');
+    toast('Akaun portal berjaya didaftarkan. ID Portal anda: ' + r.user.IDPortal);
+    masukSesi(r);
+  } catch (err) { $('#dErr').textContent = err.message; }
+  finally { $('#dBtn').disabled = false; }
+};
+$('#fTukar').onsubmit = async e => {
+  e.preventDefault(); $('#tErr').textContent = '';
+  if ($('#tBaru').value !== $('#tBaru2').value) { $('#tErr').textContent = 'Kata laluan baharu tidak sepadan.'; return; }
+  try {
+    const r = await api('tukarKataLaluan', { lama: $('#tLama').value, baru: $('#tBaru').value });
+    ['#tLama', '#tBaru', '#tBaru2'].forEach(s => $(s).value = '');
+    toast('Kata laluan berjaya ditukar.'); masukSesi(r);
+  } catch (err) { $('#tErr').textContent = err.message; }
+};
+$('#tKeluar').onclick = e => { e.preventDefault(); keluar(); };
+async function keluar() { try { await api('logout', {}, { senyap: true }); } catch (e) {} tamatSesi(); }
+$('#mKeluar').onclick = keluar;
+$('#mKl').onclick = () => bukaModal('Tukar Kata Laluan Portal', `
+  <label for="kLama">Kata laluan semasa</label><input id="kLama" type="password" autocomplete="current-password">
+  <label for="kBaru">Kata laluan baharu (min. 8 aksara)</label><input id="kBaru" type="password" autocomplete="new-password">
+  <label for="kBaru2">Ulang kata laluan baharu</label><input id="kBaru2" type="password" autocomplete="new-password">
+  <div class="nota">Menukar kata laluan akan melog keluar akaun portal anda di peranti lain.</div>`, [
+  { t: 'Batal', c: 'sek' },
+  { t: 'Simpan', fn: async () => {
+      if ($('#kBaru').value !== $('#kBaru2').value) throw new Error('Kata laluan baharu tidak sepadan.');
+      const r = await api('tukarKataLaluan', { lama: $('#kLama').value, baru: $('#kBaru').value });
+      S.token = r.token; LS.set('portal_token', r.token); toast('Kata laluan berjaya ditukar.');
+  } }]);
+
+/* ---------- Utama ---------- */
+function salam() { const j = new Date().getHours(); return j < 12 ? 'Selamat pagi' : j < 15 ? 'Selamat tengah hari' : j < 19 ? 'Selamat petang' : 'Selamat malam'; }
+function bukaApp() {
+  tunjuk('#vApp');
+  const u = S.user;
+  $('#hPengguna').textContent = u.Nama + ' · ' + u.IDPortal;
+  $('#salam').textContent = salam() + ', ' + u.Nama;
+  $('#mAdmin').classList.toggle('hidden', !u.Pentadbir);
+  paparSeksyen('utama');
+  muatMenu(false);
+}
+function paparSeksyen(n) {
+  $('#vUtama').classList.toggle('hidden', n !== 'utama');
+  $('#vAdmin').classList.toggle('hidden', n !== 'admin');
+  if (n === 'admin') tabAdmin('sistem');
+}
+$('#mUtama').onclick = () => { paparSeksyen('utama'); };
+$('#mAdmin').onclick = () => paparSeksyen('admin');
+$('#segarMenu').onclick = () => muatMenu(true);
+
+function ikonKad(s) {
+  const huruf = s.ikon || (s.nama || '?').split(/\s+/).filter(w => /^[A-Za-z]/.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  return `<div class="ikon" style="background:${esc(/^#[0-9a-f]{6}$/i.test(s.warna || '') ? s.warna : '#1e3a8a')}">${esc(huruf)}</div>`;
+}
+async function muatMenu(segar) {
+  const g = $('#gridSistem');
+  if (!S.menu.length) g.innerHTML = '<div class="kosong">Menyemak akses anda ke setiap sistem…</div>';
+  try {
+    S.menu = await api('menu', { segar: !!segar }, { senyap: !segar });
+    lukisMenu();
+    if (segar) toast('Akses disemak semula.');
+  } catch (e) { g.innerHTML = `<div class="kosong">${esc(e.message)}</div>`; }
+}
+function lukisMenu() {
+  const utama = S.menu.filter(s => s.status === 'BOLEH' || s.status === 'PAUTAN' || s.status === 'RALAT');
+  const lain = S.menu.filter(s => s.status === 'BELUM_PAUT');
+  $('#gridSistem').innerHTML = utama.length ? utama.map(s => {
+    const lenc = s.status === 'BOLEH' ? `<span class="lencana">${esc(s.peranan || 'Boleh diakses')}</span>`
+      : s.status === 'PAUTAN' ? '<span class="lencana kuning">Pautan luar</span>'
+      : `<span class="lencana merah">Tidak dapat dihubungi</span>`;
+    return `<button class="kad${s.status === 'RALAT' ? ' tidak' : ''}" data-id="${esc(s.id)}">${ikonKad(s)}<b>${esc(s.nama)}</b>${s.ket ? `<small>${esc(s.ket)}</small>` : ''}${s.status === 'RALAT' ? `<small>${esc(s.ralat || '')}</small>` : ''}${lenc}</button>`;
+  }).join('') : '<div class="kosong">Tiada sistem yang boleh anda akses lagi. Jika anda mempunyai akaun dalam mana-mana sistem di bawah, pautkannya.</div>';
+  $('#seksyenLain').classList.toggle('hidden', !lain.length);
+  $('#gridLain').innerHTML = lain.map(s => `<button class="kad" data-paut="${esc(s.id)}">${ikonKad(s)}<b>${esc(s.nama)}</b>${s.ket ? `<small>${esc(s.ket)}</small>` : ''}<span class="lencana kuning">Pautkan akaun</span></button>`).join('');
+  $('#gridSistem').querySelectorAll('[data-id]').forEach(b => b.onclick = () => bukaSistem(S.menu.find(x => x.id === b.dataset.id)));
+  $('#gridLain').querySelectorAll('[data-paut]').forEach(b => b.onclick = () => pautkan(S.menu.find(x => x.id === b.dataset.paut)));
+}
+
+/* ---------- Buka sistem ---------- */
+async function bukaSistem(s, keTab) {
+  if (!s || s.status === 'RALAT') return;
+  if (s.status === 'PAUTAN') { window.open(s.url, '_blank', 'noopener'); return; }
+  const tabBaharu = keTab || s.paparan === 'TAB';
+  const w = tabBaharu ? window.open('about:blank', '_blank') : null;   // dibuka serta-merta supaya tidak disekat penyekat pop-up
+  try {
+    const r = await api('buka', { sistemId: s.id });
+    if (tabBaharu) { if (w) w.location.href = r.url; else location.href = r.url; return; }
+    S.semasa = s;
+    $('#pNama').textContent = s.nama;
+    $('#bingkai').src = r.url;
+    $('#vPaparan').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  } catch (e) { if (w) w.close(); toast(e.message, 'err'); }
+}
+function tutupPaparan() { $('#vPaparan').classList.add('hidden'); $('#bingkai').src = 'about:blank'; document.body.style.overflow = ''; S.semasa = null; }
+$('#pKembali').onclick = () => { tutupPaparan(); muatMenu(false); };
+$('#pTab').onclick = () => { const s = S.semasa; tutupPaparan(); if (s) bukaSistem(s, true); };
+
+/* ---------- Pautkan akaun sistem ---------- */
+function pautkan(s) {
+  bukaModal('Pautkan akaun: ' + s.nama, `
+    <p style="margin:0 0 6px;color:#475569;font-size:13.5px">Masukkan ID dan kata laluan anda dalam <b>${esc(s.nama)}</b>. Ini dilakukan sekali sahaja; selepas itu sistem ini dibuka terus daripada portal.</p>
+    <label for="pId">ID dalam ${esc(s.nama)}</label><input id="pId" autocapitalize="off" spellcheck="false">
+    <label for="pKl">Kata laluan ${esc(s.nama)}</label><input id="pKl" type="password">
+    <div class="nota">Jika anda tiada akaun dalam sistem ini, anda tidak boleh memautkannya. Hubungi pentadbir sistem tersebut.</div>`, [
+    { t: 'Batal', c: 'sek' },
+    { t: 'Pautkan', fn: async () => {
+        const r = await api('paut', { sistemId: s.id, login: $('#pId').value.trim(), password: $('#pKl').value });
+        toast('Akaun dipautkan' + (r.nama ? ': ' + r.nama : '') + '.');
+        await muatMenu(true);
+    } }]);
+}
+
+/* ---------- Modal ---------- */
+function bukaModal(tajuk, html, butang) {
+  $('#mTajuk').textContent = tajuk; $('#mBadan').innerHTML = html;
+  const k = $('#mKaki'); k.innerHTML = '';
+  (butang || [{ t: 'Tutup', c: 'sek' }]).forEach(b => {
+    const el = document.createElement('button'); el.className = 'btn ' + (b.c || ''); el.textContent = b.t;
+    el.onclick = async () => {
+      if (b.fn) { el.disabled = true; try { const r = await b.fn(); if (r === false) { el.disabled = false; return; } } catch (e) { toast(e.message, 'err'); el.disabled = false; return; } }
+      tutupModal();
+    };
+    k.appendChild(el);
+  });
+  $('#modal').classList.remove('hidden');
+  const f = $('#mBadan').querySelector('input,select'); if (f) setTimeout(() => f.focus(), 50);
+}
+function tutupModal() { $('#modal').classList.add('hidden'); $('#mBadan').innerHTML = ''; }
+function tanya(msg, ok) { return new Promise(res => bukaModal('Pengesahan', `<p>${msg}</p>`, [{ t: 'Batal', c: 'sek', fn: () => res(false) }, { t: ok || 'Ya', c: 'merah', fn: () => res(true) }])); }
+
+/* =====================================================================
+   PENTADBIR
+   ===================================================================== */
+document.querySelectorAll('#tabAdmin button').forEach(b => b.onclick = () => tabAdmin(b.dataset.t));
+function tabAdmin(t) {
+  document.querySelectorAll('#tabAdmin button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('#aSistem').classList.toggle('hidden', t !== 'sistem');
+  $('#aPengguna').classList.toggle('hidden', t !== 'pengguna');
+  $('#aLog').classList.toggle('hidden', t !== 'log');
+  if (t === 'sistem') muatSistem(); else if (t === 'pengguna') muatPengguna(); else muatLog();
+}
+
+/* ---------- Sistem ---------- */
+let SIS = [];
+async function muatSistem() {
+  try { SIS = await api('senaraiSistem'); lukisSistem(); } catch (e) { toast(e.message, 'err'); }
+}
+function lukisSistem() {
+  $('#jSistem').innerHTML = '<tr><th>#</th><th>Sistem</th><th>Jenis</th><th>Paparan</th><th>Status</th><th>Tindakan</th></tr>' + (SIS.length ? SIS.map(s => `<tr>
+    <td>${esc(s.Susunan)}</td>
+    <td><b>${esc(s.Nama)}</b><br><small style="color:#64748b;word-break:break-all">${esc(s.UrlFrontend)}</small></td>
+    <td>${s.Jenis === 'SSO' ? 'Log masuk bersama' + (s.adaKunci ? '' : ' <span class="lencana merah">tiada kunci</span>') : 'Pautan' + (s.Sasaran && s.Sasaran !== 'SEMUA' ? ' (' + (s.Sasaran === 'G' ? 'guru' : 'murid') + ')' : '')}</td>
+    <td>${s.Paparan === 'TAB' ? 'Tab baharu' : 'Dalam portal'}</td>
+    <td>${s.Aktif === 'YA' ? '<span class="lencana">Aktif</span>' : '<span class="lencana merah">Ditutup</span>'}</td>
+    <td style="white-space:nowrap"><button class="btn sek kecil" data-e="${esc(s.ID)}">Edit</button>
+      ${s.Jenis === 'SSO' ? `<button class="btn sek kecil" data-u="${esc(s.ID)}">Uji</button> <button class="btn sek kecil" data-k="${esc(s.ID)}">Kunci</button>` : ''}
+      <button class="btn merah kecil" data-p="${esc(s.ID)}">Padam</button></td></tr>`).join('') : '<tr><td colspan="6">Belum ada sistem. Tekan "Tambah sistem".</td></tr>');
+  const J = $('#jSistem');
+  J.querySelectorAll('[data-e]').forEach(b => b.onclick = () => borangSistem(SIS.find(x => x.ID === b.dataset.e)));
+  J.querySelectorAll('[data-u]').forEach(b => b.onclick = async () => { try { const r = await api('ujiSistem', { ID: b.dataset.u }); toast(r.mesej); } catch (e) { toast(e.message, 'err'); } });
+  J.querySelectorAll('[data-k]').forEach(b => b.onclick = () => urusKunci(SIS.find(x => x.ID === b.dataset.k)));
+  J.querySelectorAll('[data-p]').forEach(b => b.onclick = async () => {
+    const s = SIS.find(x => x.ID === b.dataset.p);
+    if (!await tanya(`Padam <b>${esc(s.Nama)}</b> daripada portal? Pautan akaun dalam sistem itu tidak dibuang.`, 'Padam')) return;
+    try { SIS = await api('padamSistem', { ID: s.ID }); lukisSistem(); toast('Sistem dipadam.'); } catch (e) { toast(e.message, 'err'); }
+  });
+}
+$('#tambahSistem').onclick = () => borangSistem(null);
+function borangSistem(s) {
+  s = s || { Jenis: 'SSO', Paparan: 'PORTAL', Sasaran: 'SEMUA', Aktif: 'YA', Susunan: '10', Warna: '#1e3a8a' };
+  bukaModal(s.ID ? 'Edit Sistem' : 'Tambah Sistem', `
+    <label for="sNama">Nama sistem</label><input id="sNama" value="${esc(s.Nama || '')}" maxlength="80">
+    <label for="sKet">Keterangan ringkas</label><input id="sKet" value="${esc(s.Keterangan || '')}" maxlength="160">
+    <div class="baris2">
+      <div><label for="sJenis">Jenis</label><select id="sJenis"><option value="SSO" ${s.Jenis === 'SSO' ? 'selected' : ''}>Log masuk bersama (SSO)</option><option value="PAUTAN" ${s.Jenis === 'PAUTAN' ? 'selected' : ''}>Pautan luar sahaja</option></select></div>
+      <div><label for="sPap">Dibuka</label><select id="sPap"><option value="PORTAL" ${s.Paparan !== 'TAB' ? 'selected' : ''}>Dalam portal</option><option value="TAB" ${s.Paparan === 'TAB' ? 'selected' : ''}>Tab baharu</option></select></div>
+    </div>
+    <label for="sUrlF">URL laman sistem (GitHub Pages / laman luar)</label><input id="sUrlF" value="${esc(s.UrlFrontend || '')}" placeholder="https://...github.io/...">
+    <div id="wUrlB"><label for="sUrlB">URL backend Apps Script (/exec)</label><input id="sUrlB" value="${esc(s.UrlBackend || '')}" placeholder="https://script.google.com/macros/s/.../exec"></div>
+    <div id="wSas"><label for="sSas">Dipaparkan kepada</label><select id="sSas"><option value="SEMUA">Semua pengguna</option><option value="G" ${s.Sasaran === 'G' ? 'selected' : ''}>Guru / staf sahaja</option><option value="M" ${s.Sasaran === 'M' ? 'selected' : ''}>Murid / pengawas sahaja</option></select></div>
+    <div class="baris2">
+      <div><label for="sIkon">Ikon (1–3 huruf / emoji)</label><input id="sIkon" value="${esc(s.Ikon || '')}" maxlength="4"></div>
+      <div><label for="sWarna">Warna</label><input id="sWarna" type="color" value="${esc(s.Warna || '#1e3a8a')}" style="height:44px;padding:4px"></div>
+    </div>
+    <div class="baris2">
+      <div><label for="sSus">Susunan (1–99)</label><input id="sSus" type="number" min="1" max="99" value="${esc(s.Susunan || '10')}"></div>
+      <div><label for="sAktif">Status</label><select id="sAktif"><option value="YA">Aktif</option><option value="TIDAK" ${s.Aktif === 'TIDAK' ? 'selected' : ''}>Ditutup sementara</option></select></div>
+    </div>`, [
+    { t: 'Batal', c: 'sek' },
+    { t: 'Simpan', fn: async () => {
+        const namaS = $('#sNama').value.trim();
+        const r = await api('simpanSistem', { ID: s.ID || '', Nama: $('#sNama').value, Keterangan: $('#sKet').value, Jenis: $('#sJenis').value, Paparan: $('#sPap').value,
+          UrlFrontend: $('#sUrlF').value, UrlBackend: $('#sUrlB').value, Sasaran: $('#sSas').value, Ikon: $('#sIkon').value, Warna: $('#sWarna').value,
+          Susunan: $('#sSus').value, Aktif: $('#sAktif').value });
+        SIS = r.senarai; lukisSistem(); toast('Sistem disimpan.');
+        if (r.kunciBaru) setTimeout(() => paparKunci(namaS, r.kunciBaru, true), 50);
+    } }]);
+  const tog = () => { const sso = $('#sJenis').value === 'SSO'; $('#wUrlB').classList.toggle('hidden', !sso); $('#wSas').classList.toggle('hidden', sso); };
+  $('#sJenis').onchange = tog; tog();
+}
+function paparKunci(nama, kunci, baharu) {
+  bukaModal(baharu ? 'Kunci SSO Sistem Baharu' : 'Kunci SSO' + (nama ? ': ' + nama : ''), `
+    <p style="margin:0 0 8px;font-size:13.5px;color:#475569">Salin kunci ini ke dalam <b>Script Properties</b> backend sistem tersebut:</p>
+    <ol style="font-size:13.5px;color:#334155;padding-left:18px;margin:0 0 10px;line-height:1.6">
+      <li>Buka projek Apps Script sistem itu &gt; <b>Project Settings</b> (ikon gear).</li>
+      <li>Bahagian <b>Script Properties</b> &gt; Add script property.</li>
+      <li>Property: <code>PORTAL_KUNCI</code> &nbsp; Value: kunci di bawah &gt; Save.</li>
+      <li>Kembali ke portal dan tekan <b>Uji</b> untuk memastikan sambungan.</li></ol>
+    <div class="kunci" id="teksKunci">${esc(kunci)}</div>
+    <div class="nota">Jangan kongsi kunci ini. Sesiapa yang memilikinya boleh membuat tiket log masuk untuk sistem tersebut.</div>`, [
+    { t: 'Salin kunci', c: 'emas', fn: async () => { try { await navigator.clipboard.writeText(kunci); toast('Kunci disalin.'); } catch (e) { toast('Salin secara manual.', 'err'); } return false; } },
+    { t: 'Tutup', c: 'sek' }]);
+}
+async function urusKunci(s) {
+  bukaModal('Kunci SSO: ' + s.Nama, `<p style="font-size:13.5px;color:#475569">Lihat kunci semasa untuk disalin ke sistem, atau jana kunci baharu jika kunci lama mungkin telah terdedah. Selepas kunci baharu dijana, sistem itu tidak boleh dibuka melalui portal sehingga kunci baharu disalin ke Script Properties sistem tersebut.</p>`, [
+    { t: 'Tutup', c: 'sek' },
+    { t: 'Jana kunci baharu', c: 'merah', fn: async () => { if (!await tanyaSegera('Jana kunci baharu untuk ' + s.Nama + '?')) return; const r = await api('janaKunciSistem', { ID: s.ID }); setTimeout(() => paparKunci(s.Nama, r.kunci, false), 50); } },
+    { t: 'Lihat kunci', fn: async () => { const r = await api('kunciSistem', { ID: s.ID }); setTimeout(() => paparKunci(s.Nama, r.kunci, false), 50); } }]);
+}
+function tanyaSegera(m) { return Promise.resolve(window.confirm(m)); }
+
+/* ---------- Pengguna ---------- */
+let PG = [];
+async function muatPengguna() { try { PG = await api('senaraiPengguna'); lukisPengguna(); } catch (e) { toast(e.message, 'err'); } }
+$('#cariP').oninput = () => lukisPengguna();
+function lukisPengguna() {
+  const q = $('#cariP').value.trim().toLowerCase();
+  const L = PG.filter(u => !q || (u.Nama + ' ' + u.Login + ' ' + u.IDPortal).toLowerCase().includes(q));
+  $('#jPengguna').innerHTML = '<tr><th>ID Portal</th><th>Nama</th><th>ID log masuk</th><th>Status</th><th>Log masuk terakhir</th><th>Tindakan</th></tr>' + (L.length ? L.map(u => `<tr>
+    <td><b>${esc(u.IDPortal)}</b><br><small style="color:#64748b">${u.Jenis === 'M' ? 'Murid' : 'Guru / staf'}</small></td>
+    <td>${esc(u.Nama)}${u.Pentadbir === 'YA' ? ' <span class="lencana kuning">Pentadbir</span>' : ''}</td>
+    <td>${esc(u.Login)}</td>
+    <td>${u.Aktif === 'YA' ? '<span class="lencana">Aktif</span>' : '<span class="lencana merah">Tidak aktif</span>'}${u.TukarKL === 'YA' ? '<br><small style="color:#92400e">perlu tukar kata laluan</small>' : ''}</td>
+    <td><small>${esc(u.LogMasukTerakhir || '-')}</small></td>
+    <td style="white-space:nowrap"><button class="btn sek kecil" data-e="${esc(u.IDPortal)}">Edit</button> <button class="btn sek kecil" data-s="${esc(u.IDPortal)}">Sistem</button></td></tr>`).join('') : '<tr><td colspan="6">Tiada pengguna.</td></tr>');
+  $('#jPengguna').querySelectorAll('[data-e]').forEach(b => b.onclick = () => borangPengguna(PG.find(x => x.IDPortal === b.dataset.e)));
+  $('#jPengguna').querySelectorAll('[data-s]').forEach(b => b.onclick = () => pautanPengguna(PG.find(x => x.IDPortal === b.dataset.s)));
+}
+$('#tambahPengguna').onclick = () => borangPengguna(null);
+function borangPengguna(u) {
+  const baru = !u; u = u || { Jenis: 'G', Aktif: 'YA', Pentadbir: 'TIDAK' };
+  bukaModal(baru ? 'Tambah Pengguna Portal' : 'Edit Pengguna: ' + u.IDPortal, `
+    ${baru ? '<div class="nota" style="margin:0 0 6px">Biasanya pengguna mendaftar sendiri menggunakan akaun sistem sedia ada. Tambah secara manual hanya bagi pengguna yang tiada akaun dalam mana-mana sistem SSO.</div>' : ''}
+    <label for="uNama">Nama</label><input id="uNama" value="${esc(u.Nama || '')}">
+    <div class="baris2">
+      <div><label for="uLogin">ID log masuk portal</label><input id="uLogin" value="${esc(u.Login || '')}" autocapitalize="off"></div>
+      <div><label for="uJenis">Jenis</label><select id="uJenis" ${baru ? '' : 'disabled'}><option value="G">Guru / staf</option><option value="M" ${u.Jenis === 'M' ? 'selected' : ''}>Murid / pengawas</option></select></div>
+    </div>
+    <div class="baris2">
+      <div><label for="uAktif">Status</label><select id="uAktif"><option value="YA">Aktif</option><option value="TIDAK" ${u.Aktif === 'TIDAK' ? 'selected' : ''}>Tidak aktif</option></select></div>
+      <div><label for="uAdmin">Pentadbir portal</label><select id="uAdmin"><option value="TIDAK">Tidak</option><option value="YA" ${u.Pentadbir === 'YA' ? 'selected' : ''}>Ya</option></select></div>
+    </div>
+    <label for="uKl">${baru ? 'Kata laluan sementara' : 'Tetapkan semula kata laluan (kosongkan jika tidak)'}</label><input id="uKl" type="text" autocomplete="off">
+    <div class="nota">Kata laluan yang ditetapkan oleh pentadbir wajib ditukar oleh pengguna pada log masuk seterusnya. Menyahaktifkan akaun menutup akses ke SEMUA sistem melalui portal serta-merta (log masuk terus ke setiap sistem tidak terjejas).</div>`, [
+    { t: 'Batal', c: 'sek' },
+    { t: 'Simpan', fn: async () => {
+        PG = await api('simpanPengguna', { IDPortal: u.IDPortal || '', Nama: $('#uNama').value, Login: $('#uLogin').value, Jenis: $('#uJenis').value, Aktif: $('#uAktif').value, Pentadbir: $('#uAdmin').value, KataLaluan: $('#uKl').value });
+        lukisPengguna(); toast('Pengguna disimpan.');
+    } }]);
+}
+async function pautanPengguna(u) {
+  bukaModal('Sistem dipautkan: ' + u.Nama, '<div class="kosong">Menyemak setiap sistem…</div>', [{ t: 'Tutup', c: 'sek' }]);
+  const lukis = L => {
+    $('#mBadan').innerHTML = `<p style="font-size:13px;color:#475569;margin:0 0 8px">${esc(u.IDPortal)} · ${esc(u.Login)}</p><table class="jadual"><tr><th>Sistem</th><th>Status</th><th></th></tr>${L.map(x => `<tr><td>${esc(x.nama)}</td>
+      <td>${!x.ok ? `<span class="lencana merah">${esc(x.ralat)}</span>` : !x.ada ? '<span style="color:#64748b">Tidak dipautkan</span>' : `<b>${esc(x.namaSistem)}</b><br><small>${esc(x.peranan)}${x.aktif ? '' : ' · TIDAK AKTIF'}</small>`}</td>
+      <td>${x.ada ? `<button class="btn merah kecil" data-n="${esc(x.id)}">Nyahpaut</button>` : ''}</td></tr>`).join('')}</table>
+      <div class="nota">Nyahpaut digunakan jika akaun dipautkan kepada orang yang salah. Pengguna boleh memautkan semula daripada halaman utama portal.</div>`;
+    $('#mBadan').querySelectorAll('[data-n]').forEach(b => b.onclick = async () => {
+      if (!window.confirm('Nyahpautkan akaun ini daripada sistem tersebut?')) return;
+      try { lukis(await api('nyahPaut', { IDPortal: u.IDPortal, sistemId: b.dataset.n })); toast('Pautan dibuang.'); } catch (e) { toast(e.message, 'err'); }
+    });
+  };
+  try { lukis(await api('pautanPengguna', { IDPortal: u.IDPortal })); } catch (e) { $('#mBadan').innerHTML = `<div class="ralat">${esc(e.message)}</div>`; }
+}
+
+/* ---------- Log ---------- */
+async function muatLog() {
+  try {
+    const L = await api('senaraiLog');
+    $('#jLog').innerHTML = '<tr><th>Masa</th><th>Pengguna</th><th>Tindakan</th><th>Butiran</th></tr>' + (L.length ? L.map(x => `<tr><td style="white-space:nowrap">${esc(x.Masa)}</td><td>${esc(x.Pengguna)}</td><td>${esc(x.Tindakan)}</td><td>${esc(x.Butiran)}</td></tr>`).join('') : '<tr><td colspan="4">Tiada log.</td></tr>');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+/* =====================================================================
+   MULA
+   ===================================================================== */
+(async function mula() {
+  try { S.info = await api('info', {}, { senyap: true }); if (S.info && S.info.nama) { $('#lgNama').textContent = S.info.nama; $('#hNama').textContent = S.info.nama; document.title = S.info.nama; } }
+  catch (e) { $('#lgErr').textContent = e.message; }
+  if (S.token) {
+    try { S.user = await api('saya'); if (S.user.mustChange) tunjuk('#vTukar'); else bukaApp(); return; }
+    catch (e) { /* sesi tamat: papar log masuk */ }
+  }
+  tunjuk('#vLogin');
+})();
+</script>
+</body>
+</html>
