@@ -68,7 +68,19 @@ h2.seksyen{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var
 #vPaparan .bar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--biru);color:#fff}
 #vPaparan .bar b{flex:1;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #vPaparan .bar .btn{background:rgba(255,255,255,.15);padding:7px 11px;font-size:13px}
-#bingkai{flex:1;border:0;width:100%}
+#vPaparan.masuk{animation:naik .22s ease-out}
+@keyframes naik{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#bingkaiWrap{flex:1;position:relative;background:#f1f5f9}
+#bingkaiWrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;visibility:hidden;transition:opacity .3s}
+#bingkaiWrap iframe.on{opacity:1;visibility:visible}
+#pMuat{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:24px;background:#1e3a8a center/cover no-repeat;transition:opacity .3s}
+#pMuat.tutup{opacity:0;pointer-events:none}
+#pMuat img{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+#pMuat .nm{font-size:18px;font-weight:800;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+#pMuat .st{font-size:13.5px;opacity:.9}
+#pMuat .pusing{width:34px;height:34px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:pusing .8s linear infinite}
+@keyframes pusing{to{transform:rotate(360deg)}}
+#pMuat .lambat{font-size:12.5px;opacity:.85;max-width:320px}
 /* Pentadbir */
 .tab{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
 .tab button{border:1px solid var(--garis);background:#fff;padding:8px 14px;border-radius:999px;font-weight:700;cursor:pointer}
@@ -235,7 +247,15 @@ h2.seksyen{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var
     <b id="pNama"></b>
     <button class="btn" id="pTab" title="Buka dalam tab baharu">&#8599; <span class="label">Tab baharu</span></button>
   </div>
-  <iframe id="bingkai" title="Sistem" allow="camera; clipboard-read; clipboard-write; fullscreen"></iframe>
+  <div id="bingkaiWrap">
+    <div id="pMuat" class="tutup">
+      <img class="logoSek" alt="">
+      <div class="nm" id="pMuatNama"></div>
+      <div class="pusing"></div>
+      <div class="st" id="pMuatSt">Menyemak akses&#8230;</div>
+      <div class="lambat hidden" id="pMuatLambat">Sistem mengambil masa lebih lama daripada biasa (pelayan Google sedang dimulakan). Sila tunggu sebentar.</div>
+    </div>
+  </div>
 </section>
 
 <div id="modal" class="hidden"><div class="isi"><h3 id="mTajuk"></h3><div id="mBadan"></div><div class="kaki" id="mKaki"></div></div></div>
@@ -245,8 +265,8 @@ h2.seksyen{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var
 /* =====================================================================
    KONFIGURASI -- tukar URL ini kepada URL /exec backend portal (Portal_Code_GS)
    ===================================================================== */
-const PORTAL_API = 'https://script.google.com/macros/s/AKfycbxJuHntahTVeEcZ1gKbI-sGISZMLl88uIEXSC9Em1hODtUgPw7ZmHiigR6E1uTSnew/exec';
-const VERSI_PORTAL = '1.0';
+const PORTAL_API = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT_PORTAL/exec';
+const VERSI_PORTAL = '1.2';
 const LOGO_GANTI = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 4 8 12v18c0 15 10 26 24 30 14-4 24-15 24-30V12z" fill="#1e3a8a"/><path d="M32 4v56c14-4 24-15 24-30V12z" fill="#e8b84b"/></svg>');
 
 const $ = s => document.querySelector(s);
@@ -284,7 +304,7 @@ function tunjuk(id) {
   $('#latarApp').classList.toggle('hidden', id !== '#vApp');
   if (id !== '#vApp') tutupPaparan();
 }
-function tamatSesi() { S.token = ''; S.user = null; LS.del('portal_token'); tutupPaparan(); tunjuk('#vLogin'); }
+function tamatSesi() { S.token = ''; S.user = null; LS.del('portal_token'); tutupPaparan(); buangSemuaBingkai(); tunjuk('#vLogin'); }
 function masukSesi(r) {
   S.token = r.token; S.user = r.user; LS.set('portal_token', r.token);
   if (r.user.mustChange) { tunjuk('#vTukar'); return; }
@@ -387,29 +407,108 @@ function lukisMenu() {
   }).join('') : '<div class="kosong">Tiada sistem yang boleh anda akses lagi. Jika anda mempunyai akaun dalam mana-mana sistem di bawah, pautkannya.</div>';
   $('#seksyenLain').classList.toggle('hidden', !lain.length);
   $('#gridLain').innerHTML = lain.map(s => `<button class="kad" data-paut="${esc(s.id)}">${ikonKad(s)}<b>${esc(s.nama)}</b>${s.ket ? `<small>${esc(s.ket)}</small>` : ''}<span class="lencana kuning">Pautkan akaun</span></button>`).join('');
-  $('#gridSistem').querySelectorAll('[data-id]').forEach(b => b.onclick = () => bukaSistem(S.menu.find(x => x.id === b.dataset.id)));
+  $('#gridSistem').querySelectorAll('[data-id]').forEach(b => {
+    const cari = () => S.menu.find(x => x.id === b.dataset.id);
+    b.onclick = () => bukaSistem(cari());
+    b.addEventListener('pointerdown', () => pratiket(cari()), { passive: true });
+  });
   $('#gridLain').querySelectorAll('[data-paut]').forEach(b => b.onclick = () => pautkan(S.menu.find(x => x.id === b.dataset.paut)));
 }
 
 /* ---------- Buka sistem ---------- */
+/* Paparan lancar (versi 1.2):
+   - Skrin pemuatan (logo + nama sistem) dipaparkan SERTA-MERTA semasa tiket diminta dan sistem dimuatkan,
+     jadi pengguna tidak nampak skrin kosong atau borang log masuk sistem yang berkelip.
+   - Sistem yang menyokongnya menghantar isyarat 'mula' dan 'sedia' (postMessage); bingkai hanya
+     dipaparkan selepas 'sedia'. Sistem lama yang tidak menghantar isyarat dipaparkan selepas dimuatkan.
+   - Bingkai setiap sistem DISIMPAN selepas kembali ke portal, jadi membuka semula sistem yang sama adalah serta-merta.
+   - Tiket diminta awal ketika jari/tetikus menyentuh kad (pratiket), menjimatkan masa sebelum klik selesai. */
+const BINGKAI = {};                       // sistemId -> { el, masa, sedia }
+const BINGKAI_SIMPAN_MS = 2 * 3600000;    // bingkai disimpan maksimum 2 jam, selepas itu dimuat semula dengan tiket baharu
+const PRATIKET = {};                      // sistemId -> { p: Promise, masa }
+function mintaTiket(id) {
+  const ada = PRATIKET[id];
+  if (ada && Date.now() - ada.masa < 60000) { delete PRATIKET[id]; return ada.p; }
+  delete PRATIKET[id];
+  return api('buka', { sistemId: id }, { senyap: true });
+}
+function pratiket(s) {
+  if (!s || s.status !== 'BOLEH' || PRATIKET[s.id] || (BINGKAI[s.id] && BINGKAI[s.id].sedia)) return;
+  const p = api('buka', { sistemId: s.id }, { senyap: true }); p.catch(() => { delete PRATIKET[s.id]; });
+  PRATIKET[s.id] = { p, masa: Date.now() };
+}
+let pemasaLambat = null;
+function skrinMuat(s, teks) {
+  const el = $('#pMuat');
+  if (!s) { el.classList.add('tutup'); clearTimeout(pemasaLambat); return; }
+  const a = typeof nilaiGelap_ === 'function' ? nilaiGelap_('latarLoginGelap', 45) : .45;
+  el.style.backgroundImage = `linear-gradient(rgba(15,29,77,${Math.max(a, .55)}),rgba(15,29,77,${Math.max(a, .55)})), url("${GAMBAR.LOGIN || (typeof LATAR_LALAI !== 'undefined' ? LATAR_LALAI : '')}")`;
+  $('#pMuatNama').textContent = s.nama;
+  $('#pMuatSt').textContent = teks;
+  if (el.classList.contains('tutup')) {
+    el.classList.remove('tutup'); $('#pMuatLambat').classList.add('hidden');
+    clearTimeout(pemasaLambat); pemasaLambat = setTimeout(() => $('#pMuatLambat').classList.remove('hidden'), 9000);
+  }
+}
+function sorokSemuaBingkai() { Object.values(BINGKAI).forEach(b => b.el.classList.remove('on')); }
+function buangBingkai(id) { const b = BINGKAI[id]; if (!b) return; clearTimeout(b.t1); clearTimeout(b.t2); b.el.remove(); delete BINGKAI[id]; }
+function buangSemuaBingkai() { Object.keys(BINGKAI).forEach(buangBingkai); Object.keys(PRATIKET).forEach(k => delete PRATIKET[k]); }
+function dedahBingkai(id) {
+  const b = BINGKAI[id]; if (!b || b.sedia) return;
+  b.sedia = true; clearTimeout(b.t1); clearTimeout(b.t2);
+  if (S.semasa && S.semasa.id === id) { b.el.classList.add('on'); skrinMuat(null); }
+}
+window.addEventListener('message', e => {
+  const d = e.data; if (!d || typeof d !== 'object' || !d.portal) return;
+  const id = Object.keys(BINGKAI).find(k => BINGKAI[k].el.contentWindow === e.source); if (!id) return;
+  const b = BINGKAI[id];
+  if (d.portal === 'mula') {           // sistem menyokong isyarat: tunggu 'sedia' (maksimum 30 saat)
+    b.isyarat = true; clearTimeout(b.t1); clearTimeout(b.t2);
+    if (S.semasa && S.semasa.id === id) $('#pMuatSt').textContent = 'Log masuk ke ' + S.semasa.nama + '…';
+    b.t2 = setTimeout(() => dedahBingkai(id), 30000);
+  } else if (d.portal === 'sedia') dedahBingkai(id);
+});
 async function bukaSistem(s, keTab) {
   if (!s || s.status === 'RALAT') return;
   if (s.status === 'PAUTAN') { window.open(s.url, '_blank', 'noopener'); return; }
   const tabBaharu = keTab || s.paparan === 'TAB';
-  const w = tabBaharu ? window.open('about:blank', '_blank') : null;   // dibuka serta-merta supaya tidak disekat penyekat pop-up
-  try {
-    const r = await api('buka', { sistemId: s.id });
-    if (tabBaharu) { if (w) w.location.href = r.url; else location.href = r.url; return; }
-    S.semasa = s;
-    $('#pNama').textContent = s.nama;
-    $('#bingkai').src = r.url;
-    $('#vPaparan').classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
-  } catch (e) { if (w) w.close(); toast(e.message, 'err'); }
+  if (tabBaharu) {
+    const w = window.open('about:blank', '_blank');   // dibuka serta-merta supaya tidak disekat penyekat pop-up
+    try { const r = await mintaTiket(s.id); if (w) w.location.href = r.url; else location.href = r.url; }
+    catch (e) { if (w) w.close(); toast(e.message, 'err'); }
+    return;
+  }
+  // 1) Papar bingkai paparan SERTA-MERTA
+  S.semasa = s;
+  $('#pNama').textContent = s.nama;
+  sorokSemuaBingkai();
+  const v = $('#vPaparan'); v.classList.remove('hidden'); v.classList.remove('masuk'); void v.offsetWidth; v.classList.add('masuk');
+  document.body.style.overflow = 'hidden';
+  // 2) Sistem pernah dibuka dan masih disimpan: terus papar
+  const lama = BINGKAI[s.id];
+  if (lama && lama.sedia && Date.now() - lama.masa < BINGKAI_SIMPAN_MS) { lama.el.classList.add('on'); skrinMuat(null); return; }
+  buangBingkai(s.id);
+  // 3) Minta tiket, kemudian muatkan sistem di belakang skrin pemuatan
+  skrinMuat(s, 'Menyemak akses…');
+  let r;
+  try { r = await mintaTiket(s.id); }
+  catch (e) { if (S.semasa === s) tutupPaparan(); toast(e.message, 'err'); return; }
+  if (S.semasa !== s) return;          // pengguna sudah kembali ke portal
+  $('#pMuatSt').textContent = 'Memuatkan ' + s.nama + '…';
+  const el = document.createElement('iframe');
+  el.title = s.nama; el.setAttribute('allow', 'camera; clipboard-read; clipboard-write; fullscreen');
+  const b = BINGKAI[s.id] = { el, masa: Date.now(), sedia: false, isyarat: false };
+  el.addEventListener('load', () => {
+    if (b.sedia || b.isyarat) return;
+    // Sistem lama (tanpa isyarat): papar sebaik dimuatkan, beri 2.5 saat untuk isyarat 'mula' tiba dahulu
+    b.t1 = setTimeout(() => { if (!b.isyarat) dedahBingkai(s.id); }, 2500);
+  });
+  $('#bingkaiWrap').appendChild(el);
+  el.src = r.url;
 }
-function tutupPaparan() { $('#vPaparan').classList.add('hidden'); $('#bingkai').src = 'about:blank'; document.body.style.overflow = ''; S.semasa = null; }
+function tutupPaparan() { $('#vPaparan').classList.add('hidden'); sorokSemuaBingkai(); skrinMuat(null); document.body.style.overflow = ''; S.semasa = null; }
 $('#pKembali').onclick = () => { tutupPaparan(); muatMenu(false); };
-$('#pTab').onclick = () => { const s = S.semasa; tutupPaparan(); if (s) bukaSistem(s, true); };
+$('#pTab').onclick = () => { const s = S.semasa; tutupPaparan(); if (s) { buangBingkai(s.id); bukaSistem(s, true); } };
 
 /* ---------- Pautkan akaun sistem ---------- */
 function pautkan(s) {
