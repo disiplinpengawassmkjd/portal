@@ -571,7 +571,7 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
    KONFIGURASI -- tukar URL ini kepada URL /exec backend portal (Portal_Code_GS)
    ===================================================================== */
 const PORTAL_API = 'https://script.google.com/macros/s/AKfycbxJuHntahTVeEcZ1gKbI-sGISZMLl88uIEXSC9Em1hODtUgPw7ZmHiigR6E1uTSnew/exec';
-const VERSI_PORTAL = '1.8';
+const VERSI_PORTAL = '1.8.1';
 const LOGO_GANTI = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 4 8 12v18c0 15 10 26 24 30 14-4 24-15 24-30V12z" fill="#1e3a8a"/><path d="M32 4v56c14-4 24-15 24-30V12z" fill="#e8b84b"/></svg>');
 
 const $ = s => document.querySelector(s);
@@ -1018,6 +1018,9 @@ function mampatGambarSegi(fail, saiz) {
    Tambah entri baharu di ATAS setiap kali portal dikemas kini (versi mesti sama dengan VERSI_PORTAL).
    admin: true = dipaparkan kepada pentadbir sahaja. Pengguna melihatnya sekali selepas kemas kini (semua peranti). */
 const APA_BAHARU = [
+  { versi: '1.8.1', tarikh: 'Disember 2026', perkara: [
+    { t: 'Gambar album kini disimpan walaupun folder Google Sheet portal tidak boleh ditulis (folder baharu dicipta dalam My Drive), dan mesej ralat menyatakan punca sebenar.', admin: true },
+    { t: 'Halaman utama dikemas kini serta-merta selepas sistem atau pautan luar ditambah atau diubah.', admin: true }] },
   { versi: '1.8', tarikh: 'Disember 2026', perkara: [
     { t: '**Gambar skrin log masuk bertukar setiap hari** daripada album gambar sekolah.', en: '**The sign-in picture now changes every day** from the school photo album.' },
     { t: '**Album gambar log masuk** dalam Pentadbir > Tetapan: tambah beberapa gambar sekali gus (hingga 20), susun giliran dan lihat gambar bagi hari ini dan hari-hari akan datang.', admin: true },
@@ -1702,7 +1705,7 @@ function borangSistem(s) {
         const r = await api('simpanSistem', { ID: s.ID || '', Nama: $('#sNama').value, Keterangan: $('#sKet').value, Jenis: $('#sJenis').value, Paparan: $('#sPap').value,
           UrlFrontend: $('#sUrlF').value, UrlBackend: $('#sUrlB').value, Sasaran: $('#sSas').value, Ikon: $('#sIkon').value, Warna: $('#sWarna').value,
           Susunan: $('#sSus').value, Aktif: $('#sAktif').value });
-        SIS = r.senarai; lukisSistem(); toast('Sistem disimpan.');
+        SIS = r.senarai; lukisSistem(); toast('Sistem disimpan.'); muatMenu().catch(() => {});   // halaman utama terus memaparkan perubahan
         if (r.kunciBaru) setTimeout(() => paparKunci(namaS, r.kunciBaru, true), 50);
     } }]);
   const tog = () => { const sso = $('#sJenis').value === 'SSO'; $('#wUrlB').classList.toggle('hidden', !sso); $('#wSas').classList.toggle('hidden', sso); };
