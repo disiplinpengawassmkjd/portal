@@ -530,20 +530,46 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
    KONFIGURASI -- tukar URL ini kepada URL /exec backend portal (Portal_Code_GS)
    ===================================================================== */
 const PORTAL_API = 'https://script.google.com/macros/s/AKfycbxJuHntahTVeEcZ1gKbI-sGISZMLl88uIEXSC9Em1hODtUgPw7ZmHiigR6E1uTSnew/exec';
-const VERSI_PORTAL = '1.7.3';
+const VERSI_PORTAL = '1.7.4';
 const LOGO_GANTI = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 4 8 12v18c0 15 10 26 24 30 14-4 24-15 24-30V12z" fill="#1e3a8a"/><path d="M32 4v56c14-4 24-15 24-30V12z" fill="#e8b84b"/></svg>');
 
 const $ = s => document.querySelector(s);
+/* ---------- Simpanan peranti ----------
+ * SETIAP kunci localStorage portal diisytiharkan dalam KUNCI_SIMPAN dan digunakan melalui SIMPAN.<nama>; jangan
+ * tulis nama kunci terus dalam kod. Dua sebab: (1) kunci yang sama untuk dua data berbeza merosakkan kedua-duanya
+ * (cth. logo sekolah ditimpa logo sistem dalam 1.7.2); (2) sistem lain pada asal yang sama (cth. *.github.io)
+ * menggunakan KUNCI_LUAR. Pengecualian: skrip skrin pembukaan dalam <body> membaca 'portal_logo' & 'portal_jenama'
+ * sebelum kod ini dimuatkan (nilai mesti sama dengan logoSekolah & jenama di bawah). */
+const KUNCI_SIMPAN = {
+  token: 'portal_token', ingat: 'portal_ingat', pengguna: 'portal_user', menu: 'portal_menu', umum: 'portal_umum',
+  avatar: 'portal_avatar', notif: 'portal_notif', notifLihat: 'portal_notif_lihat', bahasa: 'portal_bahasa', jenama: 'portal_jenama',
+  logoSistem: 'portal_logo_sistem',
+  logoSekolah: 'portal_logo', logoSekolahId: 'portal_logo_id', latarLogin: 'portal_bgL', latarLoginId: 'portal_bgL_id', latarApp: 'portal_bgA', latarAppId: 'portal_bgA_id'
+};
+const KUNCI_LUAR = ['portal_gerbang', 'portal_gerbang_js'];      // milik pemuat gerbang dalam SPP & Sistem Perekodan
 const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
+/** SIMPAN.<nama>.get() / set(v) / del() / json(lalai) / setJson(o) */
+const SIMPAN = (() => {
+  const o = {}, dilihat = {};
+  Object.keys(KUNCI_SIMPAN).forEach(n => {
+    const k = KUNCI_SIMPAN[n];
+    if (dilihat[k] || KUNCI_LUAR.indexOf(k) >= 0) console.error('KUNCI_SIMPAN bertembung: ' + k);
+    dilihat[k] = 1;
+    o[n] = { kunci: k, get: () => LS.get(k), set: v => LS.set(k, v), del: () => LS.del(k),
+      json: lalai => { try { const v = JSON.parse(LS.get(k) || 'null'); return v == null ? lalai : v; } catch (e) { return lalai; } },
+      setJson: v => LS.set(k, JSON.stringify(v)) };
+  });
+  return o;
+})();
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const S = { token: LS.get('portal_token') || '', user: null, info: null, menu: [], semasa: null, autoBuka: true };
+const S = { token: SIMPAN.token.get() || '', user: null, info: null, menu: [], semasa: null, autoBuka: true };
 /** Alamat portal ini (dihantar kepada sistem supaya butang "Buka Portal" di sistem tahu ke mana). */
 const URL_PORTAL = location.origin + location.pathname;
 // Log masuk kod QR: telefon dibuka dengan #qr=<kod> selepas mengimbas kod di komputer lain
 let QR_TUNGGU = '';
 (function () { const m = /[#&]qr=([0-9a-f]{32})/.exec(location.hash || ''); if (m) { QR_TUNGGU = m[1]; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } })();
 function perantiIni() { const u = navigator.userAgent; const os = /Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iOS' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : 'Peranti'; const b = /Edg\//.test(u) ? 'Edge' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : ''; return (b ? b + ', ' : '') + os; }
-function ingat() { return LS.get('portal_ingat') !== '0'; }
+function ingat() { return SIMPAN.ingat.get() !== '0'; }
 
 let sibuk = 0;
 function muat(on) { sibuk = Math.max(0, sibuk + (on ? 1 : -1)); $('#muat').classList.toggle('on', sibuk > 0); }
@@ -612,7 +638,7 @@ const EN = {
   'Notifikasi': 'Notifications', 'Tetapkan PIN': 'Set PIN', 'Tukar PIN': 'Change PIN', 'Buang PIN': 'Remove PIN', 'Kegemaran': 'Favourite',
   'Mod latihan': 'Training mode', 'Kembali ke Portal': 'Back to Portal', 'Memuatkan…': 'Loading…'
 };
-let BAHASA = (function () { try { return localStorage.getItem('portal_bahasa') === 'en' ? 'en' : 'ms'; } catch (e) { return 'ms'; } })();
+let BAHASA = SIMPAN.bahasa.get() === 'en' ? 'en' : 'ms';
 function t(x) { return BAHASA === 'en' && EN[x] ? EN[x] : x; }
 const KAWASAN_PENGGUNA = ['#vLogin', '#vDaftar', '#vTukar', 'header.atas', '#vUtama', '#vPaparan .bar', '#pMuat', '#modal2'];
 function terjemah(akar) {
@@ -635,7 +661,7 @@ function terjemah(akar) {
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('.tukarBahasa'); if (!b) return;
-  BAHASA = BAHASA === 'en' ? 'ms' : 'en'; try { localStorage.setItem('portal_bahasa', BAHASA); } catch (x) {}
+  BAHASA = BAHASA === 'en' ? 'ms' : 'en'; SIMPAN.bahasa.set(BAHASA);
   terjemah(); if (S.user) { $('#salam').textContent = t(salam()) + ', ' + S.user.Nama; tarikhHariIni(); if (S.menu.length) lukisMenu(); }
 });
 function tarikhHariIni() { try { $('#tarikh').textContent = new Intl.DateTimeFormat(BAHASA === 'en' ? 'en-GB' : 'ms-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()); } catch (e) {} }
@@ -698,15 +724,15 @@ function lukisAvatar(el, data) {
 }
 async function pasangAvatar() {
   const u = S.user; if (!u) return;
-  let c = null; try { c = JSON.parse(LS.get('portal_avatar') || 'null'); } catch (e) {}
-  if (!u.gambarVersi) { LS.del('portal_avatar'); lukisAvatar($('#hAvatar'), ''); return; }
+  let c = null; try { c = JSON.parse(SIMPAN.avatar.get() || 'null'); } catch (e) {}
+  if (!u.gambarVersi) { SIMPAN.avatar.del(); lukisAvatar($('#hAvatar'), ''); return; }
   if (c && c.id === u.IDPortal && c.versi === u.gambarVersi) { lukisAvatar($('#hAvatar'), c.data); return; }
   lukisAvatar($('#hAvatar'), '');
-  try { const g = await api('gambarProfil', {}, { senyap: true }); LS.set('portal_avatar', JSON.stringify({ id: u.IDPortal, versi: g.versi, data: g.data })); lukisAvatar($('#hAvatar'), g.data); } catch (e) {}
+  try { const g = await api('gambarProfil', {}, { senyap: true }); SIMPAN.avatar.set(JSON.stringify({ id: u.IDPortal, versi: g.versi, data: g.data })); lukisAvatar($('#hAvatar'), g.data); } catch (e) {}
 }
 
 /* ---------- Notifikasi peranti (semasa portal dibuka, termasuk di latar belakang) ---------- */
-function notifAktif() { return LS.get('portal_notif') === '1' && 'Notification' in window && Notification.permission === 'granted'; }
+function notifAktif() { return SIMPAN.notif.get() === '1' && 'Notification' in window && Notification.permission === 'granted'; }
 async function paparNotifikasi(tajuk, isi, tag) {
   try {
     const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
@@ -722,18 +748,18 @@ function mulaNotif() {
 }
 async function semakBaharu() {
   if (!S.token || !notifAktif()) return;
-  let lama = {}; try { lama = JSON.parse(LS.get('portal_notif_lihat') || '{}'); } catch (e) {}
+  let lama = {}; try { lama = JSON.parse(SIMPAN.notifLihat.get() || '{}'); } catch (e) {}
   const baru = { umum: lama.umum || [], bil: lama.bil || {} };
   try {
     const U = await api('pengumuman', {}, { senyap: true });
     U.filter(p => baru.umum.indexOf(p.id) < 0).forEach(p => { if (lama.umum) paparNotifikasi((p.penting ? 'Penting: ' : '') + p.tajuk, String(p.isi || '').slice(0, 140), 'umum-' + p.id); baru.umum.push(p.id); });
-    lukisPengumuman(U); LS.set('portal_umum', JSON.stringify(U));
+    lukisPengumuman(U); SIMPAN.umum.set(JSON.stringify(U));
     const M = await api('menu', {}, { senyap: true });
     M.forEach(s => { const n = s.bil || 0, l = baru.bil[s.id] || 0; if (lama.bil && n > l) paparNotifikasi(s.nama, s.bilLabel || (n + ' tugasan menunggu'), 'bil-' + s.id); baru.bil[s.id] = n; });
-    S.menu = M; LS.set('portal_menu', JSON.stringify(M)); if (!$('#vUtama').classList.contains('hidden')) lukisMenu();
+    S.menu = M; SIMPAN.menu.set(JSON.stringify(M)); if (!$('#vUtama').classList.contains('hidden')) lukisMenu();
   } catch (e) {}
   baru.umum = baru.umum.slice(-100);
-  LS.set('portal_notif_lihat', JSON.stringify(baru));
+  SIMPAN.notifLihat.set(JSON.stringify(baru));
 }
 
 /* ---------- Laporkan masalah ---------- */
@@ -778,9 +804,9 @@ function tunjuk(id) {
   $('#latarApp').classList.toggle('hidden', id !== '#vApp');
   if (id !== '#vApp') tutupPaparan();
 }
-function tamatSesi() { S.token = ''; S.user = null; S.menu = []; LS.del('portal_token'); LS.del('portal_user'); LS.del('portal_menu'); LS.del('portal_umum'); LS.del('portal_avatar'); clearTimeout(pemasaRehat); clearInterval(pemasaNotif); tutupPaparan(); buangSemuaBingkai(); tunjuk('#vLogin'); }
+function tamatSesi() { S.token = ''; S.user = null; S.menu = []; SIMPAN.token.del(); SIMPAN.pengguna.del(); SIMPAN.menu.del(); SIMPAN.umum.del(); SIMPAN.avatar.del(); clearTimeout(pemasaRehat); clearInterval(pemasaNotif); tutupPaparan(); buangSemuaBingkai(); tunjuk('#vLogin'); }
 function masukSesi(r) {
-  S.token = r.token; S.user = r.user; LS.set('portal_token', r.token); simpanPengguna_(); S.autoBuka = true; notisLogin('');
+  S.token = r.token; S.user = r.user; SIMPAN.token.set(r.token); simpanPengguna_(); S.autoBuka = true; notisLogin('');
   if (r.user.mustChange) { tunjuk('#vTukar'); return; }
   bukaApp();
 }
@@ -788,7 +814,7 @@ function masukSesi(r) {
 /* ---------- Log masuk / daftar / tukar kata laluan ---------- */
 $('#fLogin').onsubmit = async e => {
   e.preventDefault(); $('#lgErr').textContent = ''; $('#lgBtn').disabled = true; $('#lgBtn').textContent = t('Sedang log masuk…');
-  const ing = $('#lgIngat').checked; LS.set('portal_ingat', ing ? '1' : '0');
+  const ing = $('#lgIngat').checked; SIMPAN.ingat.set(ing ? '1' : '0');
   try {
     const r = await api('login', { login: $('#lgId').value.trim(), password: $('#lgKl').value, kod: $('#lgKod').value.trim(), ingat: ing, peranti: perantiIni() });
     $('#lgKl').value = ''; $('#lgKod').value = ''; $('#wKod').classList.add('hidden'); masukSesi(r);
@@ -864,7 +890,7 @@ function bukaTukarKL() {
   { t: 'Simpan kata laluan', fn: async () => {
       if ($('#kBaru').value !== $('#kBaru2').value) throw new Error('Kata laluan baharu tidak sepadan.');
       const r = await api('tukarKataLaluan', { lama: $('#kLama').value, baru: $('#kBaru').value, ingat: ingat(), peranti: perantiIni() });
-      S.token = r.token; LS.set('portal_token', r.token); toast('Kata laluan berjaya ditukar.');
+      S.token = r.token; SIMPAN.token.set(r.token); toast('Kata laluan berjaya ditukar.');
   } }]);
 }
 /** Akaun saya: profil, kata laluan, PIN, pengesahan 2 langkah, peranti dan notifikasi. */
@@ -891,7 +917,7 @@ async function bukaAkaun() {
       <button class="btn merah kecil" id="akKeluar" style="margin-top:10px">${t('Log keluar semua peranti lain')}</button></div>
     ${notifBoleh ? `<div class="bahagian"><h4>${t('Notifikasi')}</h4><p>Makluman di peranti ini untuk pengumuman baharu dan tugasan yang menunggu, selagi portal dibuka (termasuk di tab latar belakang).</p>
       <label class="kotakSemak"><input type="checkbox" id="akNotif" ${notifAktif() ? 'checked' : ''}> Hidupkan notifikasi di peranti ini</label></div>` : ''}`;
-  lukisAvatar($('#akAvatar'), (function () { try { const c = JSON.parse(LS.get('portal_avatar') || 'null'); return c && c.versi === u.gambarVersi ? c.data : ''; } catch (e) { return ''; } })());
+  lukisAvatar($('#akAvatar'), (function () { try { const c = JSON.parse(SIMPAN.avatar.get() || 'null'); return c && c.versi === u.gambarVersi ? c.data : ''; } catch (e) { return ''; } })());
   const sambung = (id, fn) => { const el = $('#' + id); if (el) el.onclick = fn; };
   sambung('akKl', bukaTukarKL);
   sambung('akTotp', mulaTotp);
@@ -907,14 +933,14 @@ async function bukaAkaun() {
     <div class="nota">Elakkan PIN mudah seperti 1234 atau 0000. PIN dibuang selepas lima cubaan salah, dan juga apabila kata laluan ditukar.</div>`, [
     { t: t('Batal'), c: 'sek' }, { t: t('Simpan'), fn: async () => { await api('tetapPin', { pin: $('#pnB').value.trim(), kataLaluan: $('#pnK').value }); S.user.adaPin = true; simpanPengguna_(); toast('PIN disimpan.'); } }]));
   sambung('akPinBuang', async () => { try { await api('buangPin'); S.user.adaPin = false; simpanPengguna_(); toast('PIN dibuang.'); bukaAkaun(); } catch (e) { toast(e.message, 'err'); } });
-  sambung('akGambarBuang', async () => { try { await api('buangGambarProfil'); S.user.gambarVersi = ''; simpanPengguna_(); LS.del('portal_avatar'); pasangAvatar(); bukaAkaun(); } catch (e) { toast(e.message, 'err'); } });
+  sambung('akGambarBuang', async () => { try { await api('buangGambarProfil'); S.user.gambarVersi = ''; simpanPengguna_(); SIMPAN.avatar.del(); pasangAvatar(); bukaAkaun(); } catch (e) { toast(e.message, 'err'); } });
   const fg = $('#akGambar');
   if (fg) fg.onchange = async () => {
     const f = fg.files && fg.files[0]; if (!f) return;
     try {
       const data = await mampatGambarSegi(f, 160);
       const r = await api('simpanGambarProfil', { dataUrl: data });
-      S.user.gambarVersi = r.versi; simpanPengguna_(); LS.set('portal_avatar', JSON.stringify({ id: S.user.IDPortal, versi: r.versi, data: r.data }));
+      S.user.gambarVersi = r.versi; simpanPengguna_(); SIMPAN.avatar.set(JSON.stringify({ id: S.user.IDPortal, versi: r.versi, data: r.data }));
       pasangAvatar(); lukisAvatar($('#akAvatar'), r.data); toast('Gambar profil dikemas kini.');
     } catch (e) { toast(e.message, 'err'); }
   };
@@ -922,7 +948,7 @@ async function bukaAkaun() {
     try { await api('buangPeranti', { id: b.dataset.pr }); toast('Peranti dibuang.'); bukaAkaun(); } catch (e) { toast(e.message, 'err'); }
   });
   sambung('akKeluar', async () => {
-    try { const r = await api('keluarSemua', { ingat: ingat(), peranti: perantiIni() }); S.token = r.token; LS.set('portal_token', r.token); toast('Semua peranti lain telah dilog keluar.'); bukaAkaun(); }
+    try { const r = await api('keluarSemua', { ingat: ingat(), peranti: perantiIni() }); S.token = r.token; SIMPAN.token.set(r.token); toast('Semua peranti lain telah dilog keluar.'); bukaAkaun(); }
     catch (e) { toast(e.message, 'err'); }
   });
   const nf = $('#akNotif');
@@ -930,8 +956,8 @@ async function bukaAkaun() {
     if (nf.checked) {
       const izin = await Notification.requestPermission();
       if (izin !== 'granted') { nf.checked = false; toast('Kebenaran notifikasi tidak diberi dalam pelayar.', 'err'); return; }
-      LS.set('portal_notif', '1'); LS.del('portal_notif_lihat'); await semakBaharu(); mulaNotif(); toast('Notifikasi dihidupkan di peranti ini.');
-    } else { LS.del('portal_notif'); mulaNotif(); toast('Notifikasi dimatikan.'); }
+      SIMPAN.notif.set('1'); SIMPAN.notifLihat.del(); await semakBaharu(); mulaNotif(); toast('Notifikasi dihidupkan di peranti ini.');
+    } else { SIMPAN.notif.del(); mulaNotif(); toast('Notifikasi dimatikan.'); }
   };
 }
 /** Gambar profil: dipotong segi empat sama di tengah dan dikecilkan sebelum dimuat naik. */
@@ -951,6 +977,11 @@ function mampatGambarSegi(fail, saiz) {
    Tambah entri baharu di ATAS setiap kali portal dikemas kini (versi mesti sama dengan VERSI_PORTAL).
    admin: true = dipaparkan kepada pentadbir sahaja. Pengguna melihatnya sekali selepas kemas kini (semua peranti). */
 const APA_BAHARU = [
+  { versi: '1.7.4', tarikh: 'Disember 2026', perkara: [
+    { t: 'Penambahbaikan dalaman supaya portal dan sistem sekolah lebih stabil.', en: 'Internal improvements for a more stable portal and school systems.' },
+    { t: 'Jika satu sistem tidak dapat dihubungi, semakan dan tindakan portal ke sistem lain tidak lagi terjejas.', admin: true },
+    { t: 'Kad dan gerbang log masuk sistem kini dihos oleh portal (**gerbang.js**): muat naik fail itu bersama portal.', admin: true },
+    { t: '"Semak versi" kini menyatakan sama ada backend atau laman yang lebih lama.', admin: true }] },
   { versi: '1.7.3', tarikh: 'Disember 2026', perkara: [
     { t: '**Skrin pembukaan baharu** dengan logo sekolah semasa portal disambungkan ke pelayan.', en: '**New opening screen** with the school logo while the portal connects.' },
     { t: 'Logo sekolah portal tidak lagi hilang selepas logo sistem dimuatkan.', admin: true }] },
@@ -1149,7 +1180,7 @@ async function bukaQrLogin() {
     try {
       const st = await apiAsas('qrStatus', { kod: sesi.kod, rahsia: sesi.rahsia }, { senyap: true });
       if (qrSesi !== sesi) return;
-      if (st.status === 'LULUS') { hentiQr(); tutupModal(); LS.set('portal_ingat', '0'); masukSesi(st); return; }
+      if (st.status === 'LULUS') { hentiQr(); tutupModal(); SIMPAN.ingat.set('0'); masukSesi(st); return; }
       if (st.status === 'TOLAK') { hentiQr(); $('#mBadan').innerHTML = '<div class="ralat">Log masuk ditolak di telefon.</div>'; return; }
       if (st.status === 'TAMAT') { sesi.tamat = 0; }
     } catch (e) { /* cuba lagi */ }
@@ -1187,7 +1218,7 @@ $('#totpNanti').onclick = () => { try { sessionStorage.setItem('portal_totp_nant
 /* ---------- Utama ---------- */
 function salam() { const j = new Date().getHours(); return j < 12 ? 'Selamat pagi' : j < 15 ? 'Selamat tengah hari' : j < 19 ? 'Selamat petang' : 'Selamat malam'; }
 /** Pengguna & menu terakhir disimpan dalam peranti supaya halaman utama dipaparkan serta-merta semasa dibuka semula. */
-function simpanPengguna_() { if (S.user) LS.set('portal_user', JSON.stringify(S.user)); }
+function simpanPengguna_() { if (S.user) SIMPAN.pengguna.set(JSON.stringify(S.user)); }
 function bukaApp() {
   tunjuk('#vApp');
   const u = S.user;
@@ -1200,7 +1231,7 @@ function bukaApp() {
   pasangAvatar(); terjemah(); setRehat(); mulaNotif();
   paparSeksyen('utama');
   if (S.menu.length) lukisMenu();
-  try { lukisPengumuman(JSON.parse(LS.get('portal_umum') || '[]')); } catch (e) {}
+  try { lukisPengumuman(JSON.parse(SIMPAN.umum.get() || '[]')); } catch (e) {}
   muatMenu(false);
   muatPengumuman();
   if (QR_TUNGGU) { S.autoBuka = false; setTimeout(prosesQrTunggu, 300); }
@@ -1208,7 +1239,7 @@ function bukaApp() {
   $('#versiKaki').textContent = ' ' + t('Versi') + ' ' + VERSI_PORTAL;
 }
 async function muatPengumuman() {
-  try { const L = await api('pengumuman', {}, { senyap: true }); LS.set('portal_umum', JSON.stringify(L)); lukisPengumuman(L); } catch (e) {}
+  try { const L = await api('pengumuman', {}, { senyap: true }); SIMPAN.umum.set(JSON.stringify(L)); lukisPengumuman(L); } catch (e) {}
 }
 function tarikhMs(t) { if (!t) return ''; try { return new Intl.DateTimeFormat('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(t + 'T00:00:00')); } catch (e) { return t; } }
 function lukisPengumuman(L) {
@@ -1228,7 +1259,7 @@ $('#mAdmin').onclick = () => paparSeksyen('admin');
 $('#segarMenu').onclick = () => muatMenu(true);
 
 /* Logo sistem: disimpan dalam peranti mengikut versi, jadi hanya dimuat turun sekali selepas pentadbir menukarnya. */
-function cacheLogo() { try { return JSON.parse(LS.get('portal_logo_sistem') || '{}') || {}; } catch (e) { return {}; } }
+function cacheLogo() { try { return JSON.parse(SIMPAN.logoSistem.get() || '{}') || {}; } catch (e) { return {}; } }
 function logoSah(s) { const c = s && s.logoVersi ? cacheLogo()[s.id] : null; return c && c.v === s.logoVersi && c.d ? c.d : ''; }
 let muatLogoJalan = false;
 async function muatLogoSistem(senarai, lukis) {
@@ -1238,7 +1269,7 @@ async function muatLogoSistem(senarai, lukis) {
   try {
     const r = await api('logoSistem', { ids: perlu }, { senyap: true });
     const c2 = cacheLogo(); Object.keys(r || {}).forEach(id => { if (r[id].data) c2[id] = { v: r[id].versi, d: r[id].data }; });
-    try { LS.set('portal_logo_sistem', JSON.stringify(c2)); } catch (e) {}
+    try { SIMPAN.logoSistem.set(JSON.stringify(c2)); } catch (e) {}
     if (Object.keys(r || {}).length && lukis) lukis();
   } catch (e) {} finally { muatLogoJalan = false; }
 }
@@ -1253,7 +1284,7 @@ async function muatMenu(segar) {
   if (!S.menu.length) g.innerHTML = '<div class="rangka"></div><div class="rangka"></div>';
   try {
     S.menu = await api('menu', { segar: !!segar }, { senyap: !segar });
-    LS.set('portal_menu', JSON.stringify(S.menu));
+    SIMPAN.menu.set(JSON.stringify(S.menu));
     lukisMenu();
     autoBukaSatu();
     if (segar) toast('Akses disemak semula.');
@@ -1637,13 +1668,13 @@ function borangSistem(s) {
     try {
       const data = await mampatLogo(f);
       const r = await api('simpanLogoSistem', { ID: s.ID, dataUrl: data });
-      const c = cacheLogo(); c[s.ID] = { v: r.logo.versi, d: r.logo.data }; try { LS.set('portal_logo_sistem', JSON.stringify(c)); } catch (e) {}
+      const c = cacheLogo(); c[s.ID] = { v: r.logo.versi, d: r.logo.data }; try { SIMPAN.logoSistem.set(JSON.stringify(c)); } catch (e) {}
       SIS = r.senarai; lukisSistem(); toast('Logo disimpan.'); borangSistem(SIS.find(x => x.ID === s.ID));
     } catch (e) { toast(e.message, 'err'); }
   };
   const lb = $('#sLogoBuang');
   if (lb) lb.onclick = async () => {
-    try { const r = await api('buangLogoSistem', { ID: s.ID }); const c = cacheLogo(); delete c[s.ID]; try { LS.set('portal_logo_sistem', JSON.stringify(c)); } catch (e) {}
+    try { const r = await api('buangLogoSistem', { ID: s.ID }); const c = cacheLogo(); delete c[s.ID]; try { SIMPAN.logoSistem.set(JSON.stringify(c)); } catch (e) {}
       SIS = r.senarai; lukisSistem(); toast('Logo dibuang.'); borangSistem(SIS.find(x => x.ID === s.ID)); } catch (e) { toast(e.message, 'err'); }
   };
 }
@@ -2098,21 +2129,21 @@ async function muatLog() {
    PAPARAN: LOGO & GAMBAR LATAR
    ===================================================================== */
 const JENIS_GAMBAR = {
-  LOGO:  { label: 'Logo sekolah', ket: 'Dipaparkan pada skrin log masuk dan bar atas. PNG berlatar lut sinar paling sesuai.', kunciId: 'logoId', ls: 'portal_logo', maks: 512, mime: 'image/png' },
-  LOGIN: { label: 'Gambar latar log masuk', ket: 'Latar skrin log masuk dan pendaftaran.', kunciId: 'latarLoginId', ls: 'portal_bgL', maks: 1920, mime: 'image/jpeg', gelap: 'latarLoginGelap', labelGelap: 'Kegelapan lapisan biru' },
-  APP:   { label: 'Gambar latar sistem', ket: 'Latar halaman utama portal selepas log masuk.', kunciId: 'latarAppId', ls: 'portal_bgA', maks: 1920, mime: 'image/jpeg', gelap: 'latarAppGelap', labelGelap: 'Kepudaran lapisan putih' }
+  LOGO:  { label: 'Logo sekolah', ket: 'Dipaparkan pada skrin log masuk dan bar atas. PNG berlatar lut sinar paling sesuai.', kunciId: 'logoId', ls: 'logoSekolah', maks: 512, mime: 'image/png' },
+  LOGIN: { label: 'Gambar latar log masuk', ket: 'Latar skrin log masuk dan pendaftaran.', kunciId: 'latarLoginId', ls: 'latarLogin', maks: 1920, mime: 'image/jpeg', gelap: 'latarLoginGelap', labelGelap: 'Kegelapan lapisan biru' },
+  APP:   { label: 'Gambar latar sistem', ket: 'Latar halaman utama portal selepas log masuk.', kunciId: 'latarAppId', ls: 'latarApp', maks: 1920, mime: 'image/jpeg', gelap: 'latarAppGelap', labelGelap: 'Kepudaran lapisan putih' }
 };
 const GAMBAR = {};   // jenis -> data URL semasa
 const gambarSah = v => /^data:image\/[a-z+.-]+;base64,/.test(String(v || ''));
 /** Ambil gambar: guna salinan dalam peranti jika ID sama, jika tidak muat turun daripada pelayan. */
 async function ambilGambar(jenis) {
   const J = JENIS_GAMBAR[jenis], id = S.info && S.info[J.kunciId];
-  if (!id) { GAMBAR[jenis] = ''; LS.del(J.ls); LS.del(J.ls + '_id'); return ''; }
-  if (LS.get(J.ls + '_id') === id && gambarSah(LS.get(J.ls))) return (GAMBAR[jenis] = LS.get(J.ls));
+  if (!id) { GAMBAR[jenis] = ''; SIMPAN[J.ls].del(); SIMPAN[J.ls + 'Id'].del(); return ''; }
+  if (SIMPAN[J.ls + 'Id'].get() === id && gambarSah(SIMPAN[J.ls].get())) return (GAMBAR[jenis] = SIMPAN[J.ls].get());
   try {
     const r = await api('gambar', { jenis }, { senyap: true });
     GAMBAR[jenis] = r.data || '';
-    if (r.data) { LS.set(J.ls, r.data); LS.set(J.ls + '_id', r.id); }
+    if (r.data) { SIMPAN[J.ls].set(r.data); SIMPAN[J.ls + 'Id'].set(r.id); }
     return GAMBAR[jenis];
   } catch (e) { return ''; }
 }
@@ -2148,7 +2179,7 @@ function pasangJenama() {
   document.querySelectorAll('.namaSekolah').forEach(el => { el.textContent = sek; });
   const label = nama.toLowerCase().includes(sek.toLowerCase()) ? 'Portal sistem sekolah' : nama;
   document.querySelectorAll('.namaPortal').forEach(el => { el.textContent = label; });
-  try { LS.set('portal_jenama', JSON.stringify({ s: sek, p: label })); } catch (e) {}
+  try { SIMPAN.jenama.set(JSON.stringify({ s: sek, p: label })); } catch (e) {}
 }
 async function muatPaparan() {
   pasangJenama();
@@ -2198,7 +2229,7 @@ function lukisTetapan() {
     try {
       const dataUrl = await mampatGambar(f, J.maks, J.mime);
       S.info = await api('muatNaikGambar', { jenis: j, dataUrl });
-      GAMBAR[j] = dataUrl; LS.set(J.ls, dataUrl); LS.set(J.ls + '_id', S.info[J.kunciId] || '');
+      GAMBAR[j] = dataUrl; SIMPAN[J.ls].set(dataUrl); SIMPAN[J.ls + 'Id'].set(S.info[J.kunciId] || '');
       pasangLogo(); pasangLatarLogin(); pasangLatarApp(); lukisTetapan();
       toast(J.label + ' dikemas kini.');
     } catch (e) { toast(e.message, 'err'); }
@@ -2206,7 +2237,7 @@ function lukisTetapan() {
   $('#tsGambar').querySelectorAll('[data-buang]').forEach(b => b.onclick = async () => {
     const j = b.dataset.buang, J = JENIS_GAMBAR[j];
     if (!await tanya(`Buang ${esc(J.label.toLowerCase())}?`, 'Buang')) return;
-    try { S.info = await api('buangGambar', { jenis: j }); GAMBAR[j] = ''; LS.del(J.ls); LS.del(J.ls + '_id'); pasangLogo(); pasangLatarLogin(); pasangLatarApp(); lukisTetapan(); toast(J.label + ' dibuang.'); }
+    try { S.info = await api('buangGambar', { jenis: j }); GAMBAR[j] = ''; SIMPAN[J.ls].del(); SIMPAN[J.ls + 'Id'].del(); pasangLogo(); pasangLatarLogin(); pasangLatarApp(); lukisTetapan(); toast(J.label + ' dibuang.'); }
     catch (e) { toast(e.message, 'err'); }
   });
   Object.keys(JENIS_GAMBAR).filter(j => JENIS_GAMBAR[j].gelap).forEach(j => {
@@ -2253,14 +2284,14 @@ async function bukaDariTabBaharu_() {
 
 (async function mula() {
   // Paparkan logo & latar dari peranti serta-merta (jika pernah dimuat), kemudian semak dengan pelayan.
-  ['LOGO', 'LOGIN', 'APP'].forEach(j => { const v = LS.get(JENIS_GAMBAR[j].ls); if (gambarSah(v)) GAMBAR[j] = v; else { GAMBAR[j] = ''; if (v) { LS.del(JENIS_GAMBAR[j].ls); LS.del(JENIS_GAMBAR[j].ls + '_id'); } } });
+  ['LOGO', 'LOGIN', 'APP'].forEach(j => { const v = SIMPAN[JENIS_GAMBAR[j].ls].get(); if (gambarSah(v)) GAMBAR[j] = v; else { GAMBAR[j] = ''; if (v) { SIMPAN[JENIS_GAMBAR[j].ls].del(); SIMPAN[JENIS_GAMBAR[j].ls + 'Id'].del(); } } });
   pasangLogo(); pasangLatarLogin();
   if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {}); } catch (e) {} }
   if (await bukaDariTabBaharu_()) return;
   // Buka segera: jika ada sesi dan salinan pengguna dalam peranti, papar halaman utama tanpa menunggu pelayan.
   let pantas = false;
   if (S.token) {
-    try { S.user = JSON.parse(LS.get('portal_user') || 'null'); S.menu = JSON.parse(LS.get('portal_menu') || '[]') || []; } catch (e) { S.user = null; S.menu = []; }
+    try { S.user = JSON.parse(SIMPAN.pengguna.get() || 'null'); S.menu = JSON.parse(SIMPAN.menu.get() || '[]') || []; } catch (e) { S.user = null; S.menu = []; }
     if (S.user && !S.user.mustChange) { bukaApp(); pantas = true; }
   }
   terjemah();
