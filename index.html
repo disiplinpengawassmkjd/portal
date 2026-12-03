@@ -112,6 +112,8 @@ h2.seksyen{font-size:16px;font-weight:700;margin:36px 0 4px}
 .baris.tidak{cursor:default}
 .baris.tidak:hover{background:transparent}
 .baris.tidak .ikon{filter:grayscale(1);opacity:.55}
+.ikon.logo{background:#fff!important;border:1px solid var(--line);padding:4px;overflow:hidden}.ikon.logo img{width:100%;height:100%;object-fit:contain;display:block}
+.logoSistem{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:6px}.logoSistem .ikon{width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px;flex:none}
 .baris .tindak{font-size:14px;font-weight:600;color:var(--navy)}
 .lencana{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--hijauL);color:var(--hijau);white-space:nowrap}
 .lencana.kuning{background:var(--kuningL);color:var(--kuning)}
@@ -229,7 +231,7 @@ label.kotakSemak input{width:18px;height:18px;margin:0;accent-color:var(--navy)}
 .bahagian h4{margin:0 0 4px;font-size:15px}
 .bahagian p{margin:0 0 10px;color:var(--muted);font-size:14px}
 .qr{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:10px 0}
-.qr #qrKotak{width:180px;height:180px;background:var(--paper);border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.qr #qrKotak{width:220px;height:220px;background:#fff;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .rahsia{font-family:ui-monospace,Consolas,monospace;font-size:14px;letter-spacing:.06em;word-break:keep-all;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
 .jadual select{height:34px;padding:0 8px;font-size:13.5px}
 .jadual input[type=checkbox]{width:18px;height:18px;accent-color:var(--navy)}
@@ -878,12 +880,94 @@ function mampatGambarSegi(fail, saiz) {
     rd.readAsDataURL(fail);
   });
 }
+/* URI pengesah ringkas dan standard (issuer:akaun, tanpa parameter lalai) supaya kod QR kurang padat
+   dan diterima oleh Microsoft Authenticator, Google Authenticator dan aplikasi lain. */
+function uriTotp(rahsia) {
+  const penerbit = 'Portal SMKJD', akaun = (S.user && S.user.Login) || 'pengguna';
+  return 'otpauth://totp/' + encodeURIComponent(penerbit) + ':' + encodeURIComponent(akaun) + '?secret=' + String(rahsia).replace(/[\s=]/g, '') + '&issuer=' + encodeURIComponent(penerbit);
+}
+/* Penjana kod QR terbina dalam (tanpa pustaka luar): mod bait, pembetulan ralat M, versi 1 hingga 10.
+   Dilukis sebagai SVG hitam di atas putih dengan zon senyap 4 modul, jadi tajam pada semua skrin dan dalam mod gelap. */
+const QRB = (() => {
+  const EXP = new Array(512), LOG = new Array(256);
+  for (let i = 0, x = 1; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const mul = (a, b) => (a && b) ? EXP[LOG[a] + LOG[b]] : 0;
+  function rs(data, n) {
+    let g = [1];
+    for (let i = 0; i < n; i++) { const ng = new Array(g.length + 1).fill(0); g.forEach((c, j) => { ng[j] ^= c; ng[j + 1] ^= mul(c, EXP[i]); }); g = ng; }
+    const r = data.concat(new Array(n).fill(0));
+    for (let i = 0; i < data.length; i++) { const c = r[i]; if (c) for (let j = 0; j < g.length; j++) r[i + j] ^= mul(g[j], c); }
+    return r.slice(data.length);
+  }
+  // Paras M, versi 1..10: [kod ralat sekeping, [bil sekeping, data sekeping]...]
+  const BLK = [null, [10, [1, 16]], [16, [1, 28]], [26, [1, 44]], [18, [2, 32]], [24, [2, 43]], [16, [4, 27]], [18, [4, 31]], [22, [2, 38], [2, 39]], [22, [3, 36], [2, 37]], [26, [4, 43], [1, 44]]];
+  const ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+  const muat = v => BLK[v].slice(1).reduce((a, b) => a + b[0] * b[1], 0);
+  function bina(teks) {
+    const bait = Array.from(new TextEncoder().encode(teks));
+    let v = 1; while (v <= 10 && 4 + (v < 10 ? 8 : 16) + bait.length * 8 > muat(v) * 8) v++;
+    if (v > 10) throw new Error('Teks terlalu panjang untuk kod QR.');
+    const bit = [], tolak = (n, l) => { for (let i = l - 1; i >= 0; i--) bit.push((n >>> i) & 1); };
+    tolak(4, 4); tolak(bait.length, v < 10 ? 8 : 16); bait.forEach(b => tolak(b, 8));
+    const cap = muat(v) * 8; tolak(0, Math.min(4, cap - bit.length)); while (bit.length % 8) bit.push(0);
+    const dat = []; for (let i = 0; i < bit.length; i += 8) dat.push(parseInt(bit.slice(i, i + 8).join(''), 2));
+    for (let p = 0; dat.length < muat(v); p ^= 1) dat.push(p ? 0x11 : 0xec);
+    const ecn = BLK[v][0], ks = []; let o = 0;
+    BLK[v].slice(1).forEach(([n, d]) => { for (let i = 0; i < n; i++) { const x = dat.slice(o, o + d); o += d; ks.push({ d: x, e: rs(x, ecn) }); } });
+    const akhir = [], maksD = Math.max(...ks.map(k => k.d.length));
+    for (let i = 0; i < maksD; i++) ks.forEach(k => { if (i < k.d.length) akhir.push(k.d[i]); });
+    for (let i = 0; i < ecn; i++) ks.forEach(k => akhir.push(k.e[i]));
+    const N = 17 + 4 * v, M = [...Array(N)].map(() => new Array(N).fill(null));
+    const set = (r, c, x) => { if (r >= 0 && c >= 0 && r < N && c < N) M[r][c] = x; };
+    const pencari = (r, c) => { for (let i = -1; i <= 7; i++) for (let j = -1; j <= 7; j++) set(r + i, c + j, i >= 0 && i <= 6 && j >= 0 && j <= 6 && (i === 0 || i === 6 || j === 0 || j === 6 || (i >= 2 && i <= 4 && j >= 2 && j <= 4)) ? 1 : 0); };
+    pencari(0, 0); pencari(0, N - 7); pencari(N - 7, 0);
+    for (let i = 8; i < N - 8; i++) { M[6][i] = M[i][6] = i % 2 ? 0 : 1; }
+    const A = ALIGN[v];
+    A.forEach((r, a) => A.forEach((c, b) => { const L = A.length - 1; if ((a === 0 && b === 0) || (a === 0 && b === L) || (a === L && b === 0)) return; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) M[r + i][c + j] = Math.max(Math.abs(i), Math.abs(j)) !== 1 ? 1 : 0; }));
+    M[N - 8][8] = 1;
+    const simpan = []; for (let i = 0; i < 9; i++) { if (M[8][i] === null) { M[8][i] = 0; simpan.push([8, i]); } if (M[i][8] === null) { M[i][8] = 0; simpan.push([i, 8]); } }
+    for (let i = 0; i < 8; i++) { if (M[8][N - 1 - i] === null) { M[8][N - 1 - i] = 0; simpan.push([8, N - 1 - i]); } if (M[N - 1 - i][8] === null) { M[N - 1 - i][8] = 0; simpan.push([N - 1 - i, 8]); } }
+    if (v >= 7) { let rem = v; for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >> 11) & 1 ? 0x1f25 : 0); const vb = (v << 12) | (rem & 0xfff);
+      for (let i = 0; i < 18; i++) { const b = (vb >> i) & 1, r = Math.floor(i / 3), c = N - 11 + i % 3; M[r][c] = b; M[c][r] = b; } }
+    const bebas = M.map(r => r.map(x => x === null));
+    const semuaBit = []; akhir.forEach(b => { for (let i = 7; i >= 0; i--) semuaBit.push((b >> i) & 1); });
+    let k = 0;
+    for (let c = N - 1; c > 0; c -= 2) { if (c === 6) c--; for (let t = 0; t < N; t++) { const r = ((c + 1) & 2) ? t : N - 1 - t; for (let j = 0; j < 2; j++) if (bebas[r][c - j]) M[r][c - j] = k < semuaBit.length ? semuaBit[k++] : 0; } }
+    const TOPENG = [(r, c) => (r + c) % 2 === 0, r => r % 2 === 0, (r, c) => c % 3 === 0, (r, c) => (r + c) % 3 === 0, (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+      (r, c) => (r * c) % 2 + (r * c) % 3 === 0, (r, c) => ((r * c) % 2 + (r * c) % 3) % 2 === 0, (r, c) => ((r + c) % 2 + (r * c) % 3) % 2 === 0];
+    const format = m => { const d = (0 << 3) | m; let rem = d; for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >> 9) & 1 ? 0x537 : 0); return ((d << 10) | (rem & 0x3ff)) ^ 0x5412; };
+    const pasangFormat = (X, m) => { const f = format(m);
+      const b = i => (f >> i) & 1;
+      for (let i = 0; i < 6; i++) X[i][8] = b(i);
+      X[7][8] = b(6); X[8][8] = b(7); X[8][7] = b(8);
+      for (let i = 9; i < 15; i++) X[8][14 - i] = b(i);
+      for (let i = 0; i < 8; i++) X[8][N - 1 - i] = b(i);
+      for (let i = 8; i < 15; i++) X[N - 15 + i][8] = b(i);
+      X[N - 8][8] = 1; };
+    const penalti = X => { let p = 0;
+      for (let r = 0; r < N; r++) for (const baris of [X[r], X.map(y => y[r])]) { let n = 1; for (let i = 1; i <= N; i++) { if (i < N && baris[i] === baris[i - 1]) n++; else { if (n >= 5) p += n - 2; n = 1; } }
+        const s = baris.join(''); p += 40 * ((s.match(/(?=10111010000|00001011101)/g) || []).length); }
+      for (let r = 0; r < N - 1; r++) for (let c = 0; c < N - 1; c++) { const x = X[r][c]; if (x === X[r][c + 1] && x === X[r + 1][c] && x === X[r + 1][c + 1]) p += 3; }
+      const gelap = X.flat().filter(Boolean).length; p += Math.floor(Math.abs(gelap * 20 - N * N * 10) / (N * N)) * 10; return p; };
+    let terbaik = null, pTerbaik = Infinity;
+    for (let m = 0; m < 8; m++) { const X = M.map((r, ri) => r.map((x, ci) => bebas[ri][ci] && TOPENG[m](ri, ci) ? x ^ 1 : x)); pasangFormat(X, m); const p = penalti(X); if (p < pTerbaik) { pTerbaik = p; terbaik = X; } }
+    return terbaik;
+  }
+  return { bina };
+})();
+function svgQr(teks) {
+  const X = QRB.bina(teks), N = X.length, z = 4, W = N + z * 2;
+  let d = ''; X.forEach((r, ri) => r.forEach((x, ci) => { if (x) d += `M${ci + z} ${ri + z}h1v1h-1z`; }));
+  return `<svg viewBox="0 0 ${W} ${W}" width="100%" height="100%" shape-rendering="crispEdges" role="img" aria-label="Kod QR pengesahan 2 langkah" style="display:block;background:#fff"><rect width="${W}" height="${W}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
 function muatSkrip(src) { return new Promise((ok, ko) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = ko; document.head.appendChild(t); }); }
 async function mulaTotp() {
   let r;
   try { r = await api('totpMula'); } catch (e) { toast(e.message, 'err'); return; }
   bukaModal('Aktifkan pengesahan 2 langkah', `
     <p style="margin:0 0 6px;font-size:14px;color:var(--muted)">Pasang aplikasi pengesah (Google Authenticator atau Microsoft Authenticator) di telefon anda, kemudian imbas kod QR ini.</p>
+    <div class="nota" style="margin:0 0 6px">Microsoft Authenticator: tekan <b>+</b>, pilih <b>Akaun lain (Google, Facebook, dll.)</b>, kemudian imbas. Jangan pilih "Akaun kerja atau sekolah"; pilihan itu menolak kod QR ini.</div>
     <div class="qr"><div id="qrKotak"><span style="font-size:13px;color:var(--muted)">Memuatkan kod QR…</span></div>
       <div style="flex:1;min-width:200px"><p style="margin:0 0 6px;font-size:13.5px;color:var(--muted)">Tidak boleh imbas? Masukkan kunci ini secara manual:</p><div class="rahsia">${esc(r.rahsia.replace(/(.{4})/g, '$1 ').trim())}</div></div></div>
     <label for="tKod">Kod 6 digit daripada aplikasi</label><input id="tKod" inputmode="numeric" maxlength="6" autocomplete="one-time-code">`, [
@@ -896,9 +980,8 @@ async function mulaTotp() {
         if (!$('#vAdmin').classList.contains('hidden')) setTimeout(() => tabAdmin('sistem'), 30);
     } }]);
   try {
-    await muatSkrip('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js');
-    const k = $('#qrKotak'); if (!k) return; k.innerHTML = '';
-    new QRCode(k, { text: r.uri, width: 172, height: 172, correctLevel: QRCode.CorrectLevel.M });
+    const k = $('#qrKotak'); if (!k) return;
+    k.innerHTML = svgQr(uriTotp(r.rahsia));
   } catch (e) { const k = $('#qrKotak'); if (k) k.innerHTML = '<span style="font-size:13px;color:var(--muted);padding:10px;text-align:center">Kod QR tidak dapat dimuatkan. Gunakan kunci manual.</span>'; }
 }
 $('#mKl').onclick = bukaAkaun;
@@ -952,7 +1035,24 @@ $('#mUtama').onclick = () => { paparSeksyen('utama'); };
 $('#mAdmin').onclick = () => paparSeksyen('admin');
 $('#segarMenu').onclick = () => muatMenu(true);
 
+/* Logo sistem: disimpan dalam peranti mengikut versi, jadi hanya dimuat turun sekali selepas pentadbir menukarnya. */
+function cacheLogo() { try { return JSON.parse(LS.get('portal_logo') || '{}') || {}; } catch (e) { return {}; } }
+function logoSah(s) { const c = s && s.logoVersi ? cacheLogo()[s.id] : null; return c && c.v === s.logoVersi && c.d ? c.d : ''; }
+let muatLogoJalan = false;
+async function muatLogoSistem(senarai, lukis) {
+  const c = cacheLogo(), perlu = senarai.filter(s => s.logoVersi && !(c[s.id] && c[s.id].v === s.logoVersi)).map(s => s.id);
+  if (!perlu.length || muatLogoJalan || !S.token) return;
+  muatLogoJalan = true;
+  try {
+    const r = await api('logoSistem', { ids: perlu }, { senyap: true });
+    const c2 = cacheLogo(); Object.keys(r || {}).forEach(id => { if (r[id].data) c2[id] = { v: r[id].versi, d: r[id].data }; });
+    try { LS.set('portal_logo', JSON.stringify(c2)); } catch (e) {}
+    if (Object.keys(r || {}).length && lukis) lukis();
+  } catch (e) {} finally { muatLogoJalan = false; }
+}
 function ikonKad(s) {
+  const logo = logoSah(s);
+  if (logo) return `<div class="ikon logo"><img src="${esc(logo)}" alt=""></div>`;
   const huruf = s.ikon || (s.nama || '?').split(/\s+/).filter(w => /^[A-Za-z]/.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase();
   return `<div class="ikon" style="background:${esc(/^#[0-9a-f]{6}$/i.test(s.warna || '') ? s.warna : '#1e3a8a')}">${esc(huruf)}</div>`;
 }
@@ -1004,6 +1104,7 @@ function lukisMenu() {
     b.addEventListener('pointerdown', () => pratiket(cari()), { passive: true });
   });
   $('#gridLain').querySelectorAll('[data-paut]').forEach(b => b.onclick = () => pautkan(S.menu.find(x => x.id === b.dataset.paut)));
+  muatLogoSistem(S.menu, lukisMenu);
 }
 
 /* ---------- Buka sistem ---------- */
@@ -1187,7 +1288,7 @@ const MOD_LABEL = { BUKA: 'Dibenarkan', TUTUP: 'Portal sahaja', PENTADBIR: 'Kece
 function lukisSistem() {
   $('#jSistem').innerHTML = '<tr><th>#</th><th>Sistem</th><th>Jenis</th><th>Log masuk terus</th><th>Status</th><th>Tindakan</th></tr>' + (SIS.length ? SIS.map(s => `<tr>
     <td>${esc(s.Susunan)}</td>
-    <td><b>${esc(s.Nama)}</b><br><small style="word-break:break-all">${esc(s.UrlFrontend)}</small><br><small>${s.Paparan === 'TAB' ? 'Dibuka dalam tab baharu' : 'Dibuka dalam portal'}</small></td>
+    <td><div style="display:flex;gap:10px;align-items:flex-start">${ikonAdmin(s)}<span><b>${esc(s.Nama)}</b><br><small style="word-break:break-all">${esc(s.UrlFrontend)}</small><br><small>${s.Paparan === 'TAB' ? 'Dibuka dalam tab baharu' : 'Dibuka dalam portal'}</small></span></div></td>
     <td>${s.Jenis === 'SSO' ? 'Log masuk bersama' + (s.adaKunci ? '' : ' <span class="lencana merah">tiada kunci</span>') : 'Pautan' + (s.Sasaran && s.Sasaran !== 'SEMUA' ? ' (' + (s.Sasaran === 'G' ? 'guru' : 'murid') + ')' : '')}</td>
     <td>${s.Jenis === 'SSO' ? `<select data-mod="${esc(s.ID)}" aria-label="Log masuk terus ke ${esc(s.Nama)}">${['BUKA', 'TUTUP', 'PENTADBIR'].map(m => `<option value="${m}" ${(s.ModLogMasuk || 'BUKA') === m ? 'selected' : ''}>${MOD_LABEL[m]}</option>`).join('')}</select>` : '<small>—</small>'}</td>
     <td>${s.Aktif !== 'YA' ? '<span class="lencana merah">Ditutup</span>' : s.Jenis === 'SSO' ? statusPantau(s.pantau) : '<span class="lencana">Aktif</span>'}</td>
@@ -1195,6 +1296,7 @@ function lukisSistem() {
       ${s.Jenis === 'SSO' ? `<button class="btn sek kecil" data-u="${esc(s.ID)}">Uji</button> <button class="btn sek kecil" data-k="${esc(s.ID)}">Kunci</button>` : ''}
       <button class="btn merah kecil" data-p="${esc(s.ID)}">Padam</button></td></tr>`).join('') : '<tr><td colspan="6">Belum ada sistem. Tekan "Tambah sistem".</td></tr>');
   const J = $('#jSistem');
+  muatLogoSistem(SIS.map(x => ({ id: x.ID, logoVersi: x.LogoVersi })), lukisSistem);
   J.querySelectorAll('[data-e]').forEach(b => b.onclick = () => borangSistem(SIS.find(x => x.ID === b.dataset.e)));
   J.querySelectorAll('[data-u]').forEach(b => b.onclick = async () => { try { const r = await api('ujiSistem', { ID: b.dataset.u }); toast(r.mesej); } catch (e) { toast(e.message, 'err'); } });
   J.querySelectorAll('[data-k]').forEach(b => b.onclick = () => urusKunci(SIS.find(x => x.ID === b.dataset.k)));
@@ -1212,6 +1314,29 @@ function lukisSistem() {
     try { SIS = await api('padamSistem', { ID: s.ID }); lukisSistem(); toast('Sistem dipadam.'); } catch (e) { toast(e.message, 'err'); }
   });
 }
+const ikonAdmin = (s, saiz) => { saiz = saiz || 40;
+  return ikonKad({ id: s.ID, nama: s.Nama, ikon: s.Ikon, warna: s.Warna, logoVersi: s.LogoVersi })
+    .replace('<div class="ikon', `<div style="width:${saiz}px;height:${saiz}px;border-radius:${Math.round(saiz / 4.5)}px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:${Math.round(saiz / 3)}px;flex:none;` + '" class="ikon')
+    .replace(/" class="ikon([^"]*)" style="([^"]*)"/, ';$2" class="ikon$1"'); };
+/** Logo sistem: dimuatkan dalam kotak segi empat tanpa dipotong, latar lutsinar dikekalkan. */
+function mampatLogo(fail) {
+  return new Promise((ok, ko) => {
+    if (!/^image\/(png|jpeg|webp|gif|svg\+xml)$/.test(fail.type)) return ko(new Error('Pilih fail PNG, JPG, WEBP, GIF atau SVG.'));
+    const rd = new FileReader(); rd.onerror = () => ko(new Error('Gagal membaca fail.'));
+    rd.onload = () => { const img = new Image(); img.onerror = () => ko(new Error('Format gambar tidak disokong.'));
+      img.onload = () => {
+        const cuba = (saiz, jenis, q) => { const c = document.createElement('canvas'); c.width = c.height = saiz; const x = c.getContext('2d');
+          if (jenis === 'image/jpeg') { x.fillStyle = '#fff'; x.fillRect(0, 0, saiz, saiz); }
+          const w = img.naturalWidth || saiz, h = img.naturalHeight || saiz, k = Math.min(saiz / w, saiz / h);
+          x.imageSmoothingQuality = 'high'; x.drawImage(img, (saiz - w * k) / 2, (saiz - h * k) / 2, w * k, h * k); return c.toDataURL(jenis, q); };
+        for (const [saiz, jenis, q] of [[128, 'image/png'], [128, 'image/webp', 0.9], [96, 'image/png'], [96, 'image/webp', 0.85], [96, 'image/jpeg', 0.85]]) {
+          const d = cuba(saiz, jenis, q); if (d.startsWith('data:' + jenis) && d.length <= 45000) return ok(d); }
+        ko(new Error('Logo terlalu kompleks. Gunakan logo yang lebih ringkas.'));
+      };
+      img.src = rd.result; };
+    rd.readAsDataURL(fail);
+  });
+}
 $('#tambahSistem').onclick = () => borangSistem(null);
 function borangSistem(s) {
   s = s || { Jenis: 'SSO', Paparan: 'PORTAL', Sasaran: 'SEMUA', Aktif: 'YA', Susunan: '10', Warna: '#1e3a8a' };
@@ -1225,6 +1350,12 @@ function borangSistem(s) {
     <label for="sUrlF">URL laman sistem (GitHub Pages / laman luar)</label><input id="sUrlF" value="${esc(s.UrlFrontend || '')}" placeholder="https://...github.io/...">
     <div id="wUrlB"><label for="sUrlB">URL backend Apps Script (/exec)</label><input id="sUrlB" value="${esc(s.UrlBackend || '')}" placeholder="https://script.google.com/macros/s/.../exec"></div>
     <div id="wSas"><label for="sSas">Dipaparkan kepada</label><select id="sSas"><option value="SEMUA">Semua pengguna</option><option value="G" ${s.Sasaran === 'G' ? 'selected' : ''}>Guru / staf sahaja</option><option value="M" ${s.Sasaran === 'M' ? 'selected' : ''}>Murid / pengawas sahaja</option></select></div>
+    <label>Logo sistem</label>
+    ${s.ID ? `<div class="logoSistem"><span id="sLogoPratonton">${ikonAdmin(s, 56)}</span>
+      <span><label class="btn sek kecil" style="margin:0;font-weight:600">Pilih logo<input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" id="sLogo" class="hidden"></label>
+      ${s.LogoVersi ? '<button type="button" class="btn sek kecil" id="sLogoBuang">Buang logo</button>' : ''}
+      <small style="display:block;margin-top:6px;color:var(--muted)">PNG dengan latar lutsinar paling sesuai. Logo dikecilkan secara automatik dan disimpan serta-merta. Tanpa logo, ikon huruf di bawah digunakan.</small></span></div>`
+      : '<div class="nota" style="margin-top:4px">Simpan sistem dahulu, kemudian tekan Edit untuk menambah logo.</div>'}
     <div class="baris2">
       <div><label for="sIkon">Ikon (1–3 huruf / emoji)</label><input id="sIkon" value="${esc(s.Ikon || '')}" maxlength="4"></div>
       <div><label for="sWarna">Warna</label><input id="sWarna" type="color" value="${esc(s.Warna || '#1e3a8a')}" style="height:44px;padding:4px"></div>
@@ -1244,6 +1375,21 @@ function borangSistem(s) {
     } }]);
   const tog = () => { const sso = $('#sJenis').value === 'SSO'; $('#wUrlB').classList.toggle('hidden', !sso); $('#wSas').classList.toggle('hidden', sso); };
   $('#sJenis').onchange = tog; tog();
+  const fl = $('#sLogo');
+  if (fl) fl.onchange = async () => {
+    const f = fl.files && fl.files[0]; if (!f) return;
+    try {
+      const data = await mampatLogo(f);
+      const r = await api('simpanLogoSistem', { ID: s.ID, dataUrl: data });
+      const c = cacheLogo(); c[s.ID] = { v: r.logo.versi, d: r.logo.data }; try { LS.set('portal_logo', JSON.stringify(c)); } catch (e) {}
+      SIS = r.senarai; lukisSistem(); toast('Logo disimpan.'); borangSistem(SIS.find(x => x.ID === s.ID));
+    } catch (e) { toast(e.message, 'err'); }
+  };
+  const lb = $('#sLogoBuang');
+  if (lb) lb.onclick = async () => {
+    try { const r = await api('buangLogoSistem', { ID: s.ID }); const c = cacheLogo(); delete c[s.ID]; try { LS.set('portal_logo', JSON.stringify(c)); } catch (e) {}
+      SIS = r.senarai; lukisSistem(); toast('Logo dibuang.'); borangSistem(SIS.find(x => x.ID === s.ID)); } catch (e) { toast(e.message, 'err'); }
+  };
 }
 function paparKunci(nama, kunci, baharu) {
   bukaModal(baharu ? 'Kunci SSO Sistem Baharu' : 'Kunci SSO' + (nama ? ': ' + nama : ''), `
