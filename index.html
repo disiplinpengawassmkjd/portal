@@ -6,7 +6,9 @@
 <meta name="theme-color" content="#1e3a8a">
 <meta name="robots" content="noindex">
 <title>Portal SMK Jalan Damai</title>
-<link rel="icon" href="logo.png">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="ikon-192.png">
+<link rel="manifest" href="manifest.json">
 <style>
 :root{--biru:#1e3a8a;--biru2:#0f1d4d;--emas:#e8b84b;--latar:#f1f5f9;--kad:#fff;--teks:#0f172a;--kelabu:#64748b;--garis:#e2e8f0;--merah:#dc2626;--hijau:#059669}
 *{box-sizing:border-box}
@@ -243,7 +245,7 @@ h2.seksyen{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var
 /* =====================================================================
    KONFIGURASI -- tukar URL ini kepada URL /exec backend portal (Portal_Code_GS)
    ===================================================================== */
-const PORTAL_API = 'https://script.google.com/macros/s/AKfycbxJuHntahTVeEcZ1gKbI-sGISZMLl88uIEXSC9Em1hODtUgPw7ZmHiigR6E1uTSnew/exec';
+const PORTAL_API = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT_PORTAL/exec';
 const VERSI_PORTAL = '1.0';
 const LOGO_GANTI = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 4 8 12v18c0 15 10 26 24 30 14-4 24-15 24-30V12z" fill="#1e3a8a"/><path d="M32 4v56c14-4 24-15 24-30V12z" fill="#e8b84b"/></svg>');
 
@@ -279,7 +281,7 @@ async function api(action, data, opt) {
 /* ---------- Paparan ---------- */
 function tunjuk(id) {
   ['#vLogin', '#vDaftar', '#vTukar', '#vApp'].forEach(s => $(s).classList.toggle('hidden', s !== id));
-  $('#latarApp').classList.toggle('hidden', id !== '#vApp' || !GAMBAR.APP);
+  $('#latarApp').classList.toggle('hidden', id !== '#vApp');
   if (id !== '#vApp') tutupPaparan();
 }
 function tamatSesi() { S.token = ''; S.user = null; LS.del('portal_token'); tutupPaparan(); tunjuk('#vLogin'); }
@@ -622,19 +624,23 @@ function pasangLogo() {
   document.querySelectorAll('.logoSek').forEach(i => { i.onerror = function () { this.onerror = null; this.src = LOGO_GANTI; }; i.src = src; });
   const f = document.querySelector('link[rel="icon"]'); if (f && GAMBAR.LOGO) f.href = GAMBAR.LOGO;
 }
+/** Gambar latar lalai (fail latar.jpg dalam repo) jika tiada gambar dimuat naik dalam Tetapan Paparan. */
+const LATAR_LALAI = 'latar.jpg';
+function nilaiGelap_(kunci, lalai) {
+  const v = S.info && S.info[kunci];
+  const n = (v === undefined || v === null || v === '') ? lalai : Number(v);
+  return Math.max(0, Math.min(90, isNaN(n) ? lalai : n)) / 100;
+}
 function pasangLatarLogin() {
-  const a = Math.max(0, Math.min(90, Number(S.info && S.info.latarLoginGelap) || 0)) / 100;
+  const a = nilaiGelap_('latarLoginGelap', 45), src = GAMBAR.LOGIN || LATAR_LALAI;
   document.querySelectorAll('.skrin').forEach(el => {
-    el.style.background = GAMBAR.LOGIN
-      ? `linear-gradient(rgba(15,29,77,${a}),rgba(15,29,77,${a})), url("${GAMBAR.LOGIN}") center/cover no-repeat fixed`
-      : '';
+    el.style.background = `linear-gradient(rgba(15,29,77,${a}),rgba(15,29,77,${a})), url("${src}") center/cover no-repeat fixed, #1e3a8a`;
   });
 }
 function pasangLatarApp() {
   const el = $('#latarApp');
-  if (!GAMBAR.APP) { el.classList.add('hidden'); el.style.backgroundImage = ''; return; }
-  el.style.backgroundImage = `url("${GAMBAR.APP}")`;
-  el.style.setProperty('--pudar', String(Math.max(0, Math.min(90, Number(S.info && S.info.latarAppGelap) || 0)) / 100));
+  el.style.backgroundImage = `url("${GAMBAR.APP || LATAR_LALAI}")`;
+  el.style.setProperty('--pudar', String(nilaiGelap_('latarAppGelap', 85)));
   el.classList.toggle('hidden', $('#vApp').classList.contains('hidden'));
 }
 function pasangJenama() {
