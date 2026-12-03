@@ -88,16 +88,29 @@ h2.seksyen{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var
 #toast div.err{background:var(--merah)}
 #muat{position:fixed;top:0;left:0;height:3px;background:var(--emas);z-index:70;width:0;transition:width .3s}
 #muat.on{width:70%}
+/* Latar belakang (tetapan pentadbir) */
+#latarApp{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center}
+#latarApp::after{content:"";position:absolute;inset:0;background:rgba(241,245,249,var(--pudar,.85))}
+.gambarPratonton{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid var(--garis);border-radius:14px;padding:14px;margin-bottom:12px}
+.gambarPratonton .pr{width:120px;height:80px;border-radius:10px;background:#e2e8f0 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:12px;flex-shrink:0}
+.gambarPratonton .pr.logoPr{width:80px;background-size:contain;background-color:#fff;border:1px solid var(--garis)}
+.gambarPratonton .ket{flex:1;min-width:200px}
+.gambarPratonton .ket b{display:block;margin-bottom:2px}
+.gambarPratonton .ket small{color:var(--kelabu)}
+.julat{display:flex;align-items:center;gap:10px;margin-top:8px}
+.julat input{padding:0}
+.kadTetapan{background:#fff;border:1px solid var(--garis);border-radius:14px;padding:16px;margin-bottom:12px}
 @media(max-width:560px){.menuAtas .label{display:none}.baris2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div id="muat"></div>
+<div id="latarApp" class="hidden"></div>
 
 <!-- LOG MASUK -->
 <section id="vLogin" class="skrin hidden">
   <div class="kotak">
-    <img class="logo" src="logo.png" alt="" onerror="this.src=LOGO_GANTI">
+    <img class="logo logoSek" src="logo.png" alt="" onerror="this.onerror=null;this.src=LOGO_GANTI">
     <h1 id="lgNama">Portal SMK Jalan Damai</h1>
     <p class="sub">Satu log masuk untuk semua sistem sekolah</p>
     <form id="fLogin" autocomplete="on">
@@ -115,7 +128,7 @@ h2.seksyen{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var
 <!-- DAFTAR KALI PERTAMA -->
 <section id="vDaftar" class="skrin hidden">
   <div class="kotak lebar">
-    <img class="logo" src="logo.png" alt="" onerror="this.src=LOGO_GANTI">
+    <img class="logo logoSek" src="logo.png" alt="" onerror="this.onerror=null;this.src=LOGO_GANTI">
     <h1>Daftar Akaun Portal</h1>
     <p class="sub">Buktikan identiti anda dengan akaun yang anda sudah ada</p>
     <form id="fDaftar" autocomplete="off">
@@ -143,7 +156,7 @@ h2.seksyen{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var
 <!-- WAJIB TUKAR KATA LALUAN -->
 <section id="vTukar" class="skrin hidden">
   <div class="kotak">
-    <img class="logo" src="logo.png" alt="" onerror="this.src=LOGO_GANTI">
+    <img class="logo logoSek" src="logo.png" alt="" onerror="this.onerror=null;this.src=LOGO_GANTI">
     <h1>Tetapkan Kata Laluan Baharu</h1>
     <p class="sub">Kata laluan anda ditetapkan oleh pentadbir. Sila tukar sebelum meneruskan.</p>
     <form id="fTukar">
@@ -160,7 +173,7 @@ h2.seksyen{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var
 <!-- APLIKASI -->
 <div id="vApp" class="hidden">
   <header class="atas">
-    <img src="logo.png" alt="" onerror="this.src=LOGO_GANTI">
+    <img class="logoSek" src="logo.png" alt="" onerror="this.onerror=null;this.src=LOGO_GANTI">
     <div class="tajuk"><b id="hNama">Portal SMK Jalan Damai</b><span id="hPengguna"></span></div>
     <div class="menuAtas">
       <button class="btn" id="mUtama" title="Utama">&#8962; <span class="label">Utama</span></button>
@@ -187,6 +200,7 @@ h2.seksyen{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var
         <button data-t="sistem" class="on">Sistem</button>
         <button data-t="pengguna">Pengguna</button>
         <button data-t="log">Log Aktiviti</button>
+        <button data-t="tetapan">Tetapan Paparan</button>
       </div>
       <div id="aSistem">
         <div class="alat"><button class="btn kecil" id="tambahSistem">+ Tambah sistem</button></div>
@@ -197,6 +211,17 @@ h2.seksyen{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var
         <div class="skrol"><table class="jadual" id="jPengguna"></table></div>
       </div>
       <div id="aLog" class="hidden"><div class="skrol"><table class="jadual" id="jLog"></table></div></div>
+      <div id="aTetapan" class="hidden">
+        <div class="kadTetapan">
+          <div class="baris2">
+            <div><label for="tsNama">Nama portal</label><input id="tsNama" maxlength="80"></div>
+            <div><label for="tsSek">Nama sekolah</label><input id="tsSek" maxlength="120"></div>
+          </div>
+          <button class="btn kecil" id="tsSimpanNama" style="margin-top:12px">Simpan nama</button>
+        </div>
+        <div id="tsGambar"></div>
+        <div class="nota">Gambar dimampatkan secara automatik sebelum dimuat naik (logo maks. 512 piksel, gambar latar maks. 1920 piksel) supaya portal kekal pantas. Gambar disimpan dalam folder Google Drive "Portal SMKJD - Gambar" milik akaun sistem.</div>
+      </div>
     </section>
   </main>
 </div>
@@ -218,7 +243,7 @@ h2.seksyen{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var
 /* =====================================================================
    KONFIGURASI -- tukar URL ini kepada URL /exec backend portal (Portal_Code_GS)
    ===================================================================== */
-const PORTAL_API = 'https://script.google.com/macros/s/AKfycbxJuHntahTVeEcZ1gKbI-sGISZMLl88uIEXSC9Em1hODtUgPw7ZmHiigR6E1uTSnew/exec';
+const PORTAL_API = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT_PORTAL/exec';
 const VERSI_PORTAL = '1.0';
 const LOGO_GANTI = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 4 8 12v18c0 15 10 26 24 30 14-4 24-15 24-30V12z" fill="#1e3a8a"/><path d="M32 4v56c14-4 24-15 24-30V12z" fill="#e8b84b"/></svg>');
 
@@ -254,6 +279,7 @@ async function api(action, data, opt) {
 /* ---------- Paparan ---------- */
 function tunjuk(id) {
   ['#vLogin', '#vDaftar', '#vTukar', '#vApp'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+  $('#latarApp').classList.toggle('hidden', id !== '#vApp' || !GAMBAR.APP);
   if (id !== '#vApp') tutupPaparan();
 }
 function tamatSesi() { S.token = ''; S.user = null; LS.del('portal_token'); tutupPaparan(); tunjuk('#vLogin'); }
@@ -425,7 +451,8 @@ function tabAdmin(t) {
   $('#aSistem').classList.toggle('hidden', t !== 'sistem');
   $('#aPengguna').classList.toggle('hidden', t !== 'pengguna');
   $('#aLog').classList.toggle('hidden', t !== 'log');
-  if (t === 'sistem') muatSistem(); else if (t === 'pengguna') muatPengguna(); else muatLog();
+  $('#aTetapan').classList.toggle('hidden', t !== 'tetapan');
+  if (t === 'sistem') muatSistem(); else if (t === 'pengguna') muatPengguna(); else if (t === 'log') muatLog(); else lukisTetapan();
 }
 
 /* ---------- Sistem ---------- */
@@ -570,10 +597,130 @@ async function muatLog() {
 }
 
 /* =====================================================================
+   PAPARAN: LOGO & GAMBAR LATAR
+   ===================================================================== */
+const JENIS_GAMBAR = {
+  LOGO:  { label: 'Logo sekolah', ket: 'Dipaparkan pada skrin log masuk dan bar atas. PNG berlatar lut sinar paling sesuai.', kunciId: 'logoId', ls: 'portal_logo', maks: 512, mime: 'image/png' },
+  LOGIN: { label: 'Gambar latar log masuk', ket: 'Latar skrin log masuk dan pendaftaran.', kunciId: 'latarLoginId', ls: 'portal_bgL', maks: 1920, mime: 'image/jpeg', gelap: 'latarLoginGelap', labelGelap: 'Kegelapan lapisan biru' },
+  APP:   { label: 'Gambar latar sistem', ket: 'Latar halaman utama portal selepas log masuk.', kunciId: 'latarAppId', ls: 'portal_bgA', maks: 1920, mime: 'image/jpeg', gelap: 'latarAppGelap', labelGelap: 'Kepudaran lapisan putih' }
+};
+const GAMBAR = {};   // jenis -> data URL semasa
+/** Ambil gambar: guna salinan dalam peranti jika ID sama, jika tidak muat turun daripada pelayan. */
+async function ambilGambar(jenis) {
+  const J = JENIS_GAMBAR[jenis], id = S.info && S.info[J.kunciId];
+  if (!id) { GAMBAR[jenis] = ''; LS.del(J.ls); LS.del(J.ls + '_id'); return ''; }
+  if (LS.get(J.ls + '_id') === id && LS.get(J.ls)) return (GAMBAR[jenis] = LS.get(J.ls));
+  try {
+    const r = await api('gambar', { jenis }, { senyap: true });
+    GAMBAR[jenis] = r.data || '';
+    if (r.data) { LS.set(J.ls, r.data); LS.set(J.ls + '_id', r.id); }
+    return GAMBAR[jenis];
+  } catch (e) { return ''; }
+}
+function pasangLogo() {
+  const src = GAMBAR.LOGO || 'logo.png';
+  document.querySelectorAll('.logoSek').forEach(i => { i.onerror = function () { this.onerror = null; this.src = LOGO_GANTI; }; i.src = src; });
+  const f = document.querySelector('link[rel="icon"]'); if (f && GAMBAR.LOGO) f.href = GAMBAR.LOGO;
+}
+function pasangLatarLogin() {
+  const a = Math.max(0, Math.min(90, Number(S.info && S.info.latarLoginGelap) || 0)) / 100;
+  document.querySelectorAll('.skrin').forEach(el => {
+    el.style.background = GAMBAR.LOGIN
+      ? `linear-gradient(rgba(15,29,77,${a}),rgba(15,29,77,${a})), url("${GAMBAR.LOGIN}") center/cover no-repeat fixed`
+      : '';
+  });
+}
+function pasangLatarApp() {
+  const el = $('#latarApp');
+  if (!GAMBAR.APP) { el.classList.add('hidden'); el.style.backgroundImage = ''; return; }
+  el.style.backgroundImage = `url("${GAMBAR.APP}")`;
+  el.style.setProperty('--pudar', String(Math.max(0, Math.min(90, Number(S.info && S.info.latarAppGelap) || 0)) / 100));
+  el.classList.toggle('hidden', $('#vApp').classList.contains('hidden'));
+}
+function pasangJenama() {
+  const nama = (S.info && S.info.nama) || 'Portal SMK Jalan Damai';
+  $('#lgNama').textContent = nama; $('#hNama').textContent = nama; document.title = nama;
+  const sek = S.info && S.info.sekolah;
+  document.querySelectorAll('.skrin .sub').forEach((el, i) => { if (i === 0) el.textContent = sek ? sek + ' · Satu log masuk untuk semua sistem sekolah' : 'Satu log masuk untuk semua sistem sekolah'; });
+}
+async function muatPaparan() {
+  pasangJenama();
+  await Promise.all(['LOGO', 'LOGIN', 'APP'].map(ambilGambar));
+  pasangLogo(); pasangLatarLogin(); pasangLatarApp();
+}
+/** Mampatkan gambar dalam pelayar sebelum dimuat naik. */
+function mampatGambar(fail, maks, mime) {
+  return new Promise((ok, ko) => {
+    if (!/^image\//.test(fail.type)) return ko(new Error('Fail bukan gambar.'));
+    const rd = new FileReader();
+    rd.onerror = () => ko(new Error('Gagal membaca fail.'));
+    rd.onload = () => {
+      const img = new Image();
+      img.onerror = () => ko(new Error('Format gambar tidak disokong.'));
+      img.onload = () => {
+        const k = Math.min(1, maks / Math.max(img.width, img.height));
+        const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        const x = c.getContext('2d');
+        if (mime === 'image/jpeg') { x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); }
+        x.drawImage(img, 0, 0, c.width, c.height);
+        ok(c.toDataURL(mime, 0.82));
+      };
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(fail);
+  });
+}
+function lukisTetapan() {
+  const I = S.info || {};
+  $('#tsNama').value = I.nama || ''; $('#tsSek').value = I.sekolah || '';
+  $('#tsGambar').innerHTML = Object.keys(JENIS_GAMBAR).map(j => {
+    const J = JENIS_GAMBAR[j], ada = !!GAMBAR[j];
+    return `<div class="gambarPratonton">
+      <div class="pr${j === 'LOGO' ? ' logoPr' : ''}" style="${ada ? `background-image:url('${GAMBAR[j]}')` : ''}">${ada ? '' : 'Tiada'}</div>
+      <div class="ket"><b>${esc(J.label)}</b><small>${esc(J.ket)}</small>
+        ${J.gelap ? `<div class="julat"><label for="g_${j}" style="margin:0;white-space:nowrap">${esc(J.labelGelap)}</label><input type="range" id="g_${j}" min="0" max="90" step="5" value="${Number(I[J.gelap]) || 0}"><span id="gv_${j}">${Number(I[J.gelap]) || 0}%</span></div>` : ''}
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <label class="btn kecil" style="margin:0;text-transform:none;letter-spacing:0;color:#fff;font-size:13px">Pilih gambar<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-up="${j}" class="hidden"></label>
+        ${ada ? `<button class="btn merah kecil" data-buang="${j}">Buang</button>` : ''}
+      </div></div>`;
+  }).join('');
+  $('#tsGambar').querySelectorAll('[data-up]').forEach(inp => inp.onchange = async () => {
+    const j = inp.dataset.up, J = JENIS_GAMBAR[j], f = inp.files && inp.files[0]; inp.value = '';
+    if (!f) return;
+    try {
+      const dataUrl = await mampatGambar(f, J.maks, J.mime);
+      S.info = await api('muatNaikGambar', { jenis: j, dataUrl });
+      GAMBAR[j] = dataUrl; LS.set(J.ls, dataUrl); LS.set(J.ls + '_id', S.info[J.kunciId] || '');
+      pasangLogo(); pasangLatarLogin(); pasangLatarApp(); lukisTetapan();
+      toast(J.label + ' dikemas kini.');
+    } catch (e) { toast(e.message, 'err'); }
+  });
+  $('#tsGambar').querySelectorAll('[data-buang]').forEach(b => b.onclick = async () => {
+    const j = b.dataset.buang, J = JENIS_GAMBAR[j];
+    if (!await tanya(`Buang ${esc(J.label.toLowerCase())}?`, 'Buang')) return;
+    try { S.info = await api('buangGambar', { jenis: j }); GAMBAR[j] = ''; LS.del(J.ls); LS.del(J.ls + '_id'); pasangLogo(); pasangLatarLogin(); pasangLatarApp(); lukisTetapan(); toast(J.label + ' dibuang.'); }
+    catch (e) { toast(e.message, 'err'); }
+  });
+  Object.keys(JENIS_GAMBAR).filter(j => JENIS_GAMBAR[j].gelap).forEach(j => {
+    const J = JENIS_GAMBAR[j], r = $('#g_' + j);
+    r.oninput = () => { $('#gv_' + j).textContent = r.value + '%'; S.info[J.gelap] = Number(r.value); if (j === 'APP') pasangLatarApp(); else pasangLatarLogin(); };
+    r.onchange = async () => { try { const o = {}; o[j === 'APP' ? 'LatarAppGelap' : 'LatarLoginGelap'] = r.value; S.info = await api('simpanTetapan', o, { senyap: true }); toast('Tetapan disimpan.'); } catch (e) { toast(e.message, 'err'); } };
+  });
+}
+$('#tsSimpanNama').onclick = async () => {
+  try { S.info = await api('simpanTetapan', { NamaPortal: $('#tsNama').value, NamaSekolah: $('#tsSek').value }); pasangJenama(); toast('Nama disimpan.'); }
+  catch (e) { toast(e.message, 'err'); }
+};
+
+/* =====================================================================
    MULA
    ===================================================================== */
 (async function mula() {
-  try { S.info = await api('info', {}, { senyap: true }); if (S.info && S.info.nama) { $('#lgNama').textContent = S.info.nama; $('#hNama').textContent = S.info.nama; document.title = S.info.nama; } }
+  // Paparkan logo & latar dari peranti serta-merta (jika pernah dimuat), kemudian semak dengan pelayan.
+  ['LOGO', 'LOGIN', 'APP'].forEach(j => { GAMBAR[j] = LS.get(JENIS_GAMBAR[j].ls) || ''; });
+  pasangLogo(); pasangLatarLogin();
+  try { S.info = await api('info', {}, { senyap: true }); await muatPaparan(); }
   catch (e) { $('#lgErr').textContent = e.message; }
   if (S.token) {
     try { S.user = await api('saya'); if (S.user.mustChange) tunjuk('#vTukar'); else bukaApp(); return; }
