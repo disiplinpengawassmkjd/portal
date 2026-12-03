@@ -6,6 +6,9 @@
  *  - logo, gambar latar, ikon, manifest : salinan tersimpan dipaparkan serta-merta dan dikemas kini di latar belakang.
  *  - Huruf (Google Fonts) & pustaka kod QR : disimpan sekali dan digunakan semula.
  *  - Panggilan ke Google Apps Script (log masuk, menu, tiket) TIDAK PERNAH disimpan.
+ *  - Notifikasi: klik membuka (atau memfokus) tab portal; menyokong pautan (data.url), mesej daripada halaman
+ *    dan notifikasi tolak, jadi jenis notifikasi baharu tidak memerlukan perubahan fail ini.
+ *  - Fail lain (CSS, gambar, ikon baharu) dikendalikan secara umum; tiada senarai versi untuk dikemas kini.
  */
 const CACHE = 'portal-smkjd';
 const HALAMAN = './index.html';
@@ -49,4 +52,32 @@ self.addEventListener('fetch', e => {
     if (c) { e.waitUntil(net.catch(() => {})); return c; }
     return net;
   }));
+});
+
+/* ---------- Notifikasi (umum: tidak perlu diubah untuk jenis notifikasi baharu) ----------
+ * Halaman boleh menghantar { jenis:'notif', tajuk, isi, tag, url } melalui postMessage, atau memanggil
+ * registration.showNotification(..., { data:{ url } }). Klik membuka url itu dalam tab portal. */
+function bukaPortal(url) {
+  const sasaran = new URL(url || './', self.registration.scope).href;
+  return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(L => {
+    const ada = L.find(c => c.url.startsWith(self.registration.scope));
+    if (ada) return ada.focus().then(c => (sasaran !== self.registration.scope && c.navigate ? c.navigate(sasaran) : c)).catch(() => ada.focus());
+    return self.clients.openWindow(sasaran);
+  });
+}
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(bukaPortal(e.notification.data && e.notification.data.url));
+});
+self.addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.jenis === 'kemaskini') self.skipWaiting();
+  else if (d.jenis === 'notif' && d.tajuk) e.waitUntil(self.registration.showNotification(String(d.tajuk), {
+    body: String(d.isi || ''), icon: d.ikon || 'ikon-192.png', badge: 'favicon.png', tag: d.tag || 'portal', data: { url: d.url || '' } }));
+});
+/* Sedia untuk notifikasi tolak pada masa depan: muatan JSON { tajuk, isi, tag, url }. */
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { tajuk: 'Portal SMKJD', isi: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(String(d.tajuk || 'Portal SMKJD'), {
+    body: String(d.isi || ''), icon: 'ikon-192.png', badge: 'favicon.png', tag: d.tag || 'portal', data: { url: d.url || '' } }));
 });
