@@ -3,238 +3,346 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1e3a8a">
+<meta name="theme-color" content="#16305f">
 <meta name="robots" content="noindex">
 <title>Portal SMK Jalan Damai</title>
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="ikon-192.png">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
+<link rel="preload" as="image" href="latar.jpg">
 <style>
-:root{--biru:#1e3a8a;--biru2:#0f1d4d;--emas:#e8b84b;--latar:#f1f5f9;--kad:#fff;--teks:#0f172a;--kelabu:#64748b;--garis:#e2e8f0;--merah:#dc2626;--hijau:#059669}
+/* Token: warna lencana sekolah (biru tua, emas), latar kertas sejuk, satu keluarga huruf (Public Sans). */
+:root{
+  --navy:#16305f;--navy2:#0e1f40;--ink:#1a2233;--muted:#5b6577;--line:#dfe3ea;--line2:#eef1f5;
+  --paper:#f5f6f8;--putih:#fff;--emas:#c99a2e;--merah:#b42318;--merahL:#fdecea;--hijau:#1f7a4d;--hijauL:#e8f4ee;--kuning:#8a5a00;--kuningL:#fdf3dc;
+  --r:8px;--bayang:0 1px 2px rgba(22,48,95,.06),0 4px 16px rgba(22,48,95,.06);
+  --muka:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--latar);color:var(--teks);font-size:15px}
-button,input,select,textarea{font:inherit}
+body{font-family:var(--muka);background:var(--paper);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select,textarea{font:inherit;color:inherit}
 .hidden{display:none!important}
-a{color:var(--biru)}
-/* Skrin log masuk / daftar */
-.skrin{min-height:100%;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(150deg,var(--biru2),var(--biru) 60%,#2747a8)}
-.kotak{background:#fff;border-radius:18px;width:100%;max-width:420px;padding:28px 24px;box-shadow:0 20px 50px rgba(0,0,0,.3);border-top:6px solid var(--emas)}
-.kotak.lebar{max-width:520px}
-.logo{display:block;width:72px;height:72px;object-fit:contain;margin:0 auto 10px}
-h1{font-size:20px;margin:0;text-align:center;color:var(--biru)}
-.sub{text-align:center;color:var(--kelabu);font-size:13px;margin:4px 0 18px}
-label{display:block;font-size:12px;font-weight:700;color:#334155;margin:12px 0 4px;text-transform:uppercase;letter-spacing:.3px}
-input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc}
-input:focus,select:focus,textarea:focus{outline:2px solid #93c5fd;border-color:#60a5fa;background:#fff}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;background:var(--biru);color:#fff}
-.btn:disabled{opacity:.6;cursor:default}
-.btn.penuh{width:100%;margin-top:18px}
-.btn.sek{background:#e2e8f0;color:#0f172a}
-.btn.merah{background:var(--merah)}
-.btn.emas{background:var(--emas);color:#1f2937}
-.btn.kecil{padding:7px 11px;font-size:13px;border-radius:8px}
-.ralat{color:var(--merah);font-size:13px;margin-top:12px;min-height:1em}
-.nota{font-size:12.5px;color:var(--kelabu);line-height:1.55;background:#f8fafc;border:1px solid var(--garis);border-radius:10px;padding:10px 12px;margin-top:14px}
-.pautan{display:block;text-align:center;margin-top:16px;font-size:13.5px}
-.baris2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-hr{border:0;border-top:1px solid var(--garis);margin:18px 0 4px}
-/* Aplikasi */
-header.atas{background:var(--biru);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px rgba(0,0,0,.15)}
-header.atas img{width:38px;height:38px;object-fit:contain;background:#fff;border-radius:50%;padding:3px}
-header.atas .tajuk{flex:1;min-width:0}
-header.atas .tajuk b{display:block;font-size:16px}
-header.atas .tajuk span{font-size:12px;opacity:.85}
-.menuAtas{display:flex;gap:6px;flex-wrap:wrap}
-.menuAtas .btn{background:rgba(255,255,255,.14);padding:8px 12px;font-size:13px}
-main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
-.salam{font-size:20px;font-weight:800;margin:0 0 2px}
-.salamSub{color:var(--kelabu);font-size:13.5px;margin:0 0 18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-.kad{background:var(--kad);border:1px solid var(--garis);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:transform .12s,box-shadow .12s;text-align:left;color:inherit;width:100%}
-.kad:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,23,42,.08)}
-.kad .ikon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:20px}
-.kad b{font-size:15.5px}
-.kad small{color:var(--kelabu);font-size:12.5px;line-height:1.45}
-.lencana{align-self:flex-start;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#ecfdf5;color:var(--hijau)}
-.lencana.kuning{background:#fef3c7;color:#92400e}
-.lencana.merah{background:#fee2e2;color:var(--merah)}
-.kad.tidak{cursor:default;opacity:.8}
-.kad.tidak:hover{transform:none;box-shadow:none}
-h2.seksyen{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--kelabu);margin:28px 0 10px}
-.kosong{background:#fff;border:1px dashed #cbd5e1;border-radius:14px;padding:22px;text-align:center;color:var(--kelabu)}
-/* Paparan sistem */
-#vPaparan{position:fixed;inset:0;display:flex;flex-direction:column;background:#fff;z-index:20}
-#vPaparan .bar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--biru);color:#fff}
-#vPaparan .bar b{flex:1;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#vPaparan .bar .btn{background:rgba(255,255,255,.15);padding:7px 11px;font-size:13px}
-#vPaparan.masuk{animation:naik .22s ease-out}
-@keyframes naik{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-#bingkaiWrap{flex:1;position:relative;background:#f1f5f9}
-#bingkaiWrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;visibility:hidden;transition:opacity .3s}
+a{color:var(--navy);text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+svg.i{width:18px;height:18px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Borang ---------- */
+label{display:block;font-size:13.5px;font-weight:600;color:var(--ink);margin:16px 0 6px}
+input,select,textarea{width:100%;height:44px;padding:0 12px;border:1px solid #cfd5de;border-radius:var(--r);background:var(--putih);transition:border-color .15s,box-shadow .15s}
+textarea{height:auto;padding:10px 12px}
+input[type=range]{height:auto;padding:0;border:0;accent-color:var(--navy)}
+input[type=color]{padding:4px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(22,48,95,.14)}
+.medanKl{position:relative}
+.medanKl input{padding-right:72px}
+.medanKl button{position:absolute;right:6px;top:6px;height:32px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer}
+.medanKl button:hover{background:var(--line2);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;border:1px solid transparent;border-radius:var(--r);padding:0 18px;font-weight:600;cursor:pointer;background:var(--navy);color:#fff;transition:background .15s,border-color .15s;white-space:nowrap}
+.btn:hover{background:var(--navy2)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.penuh{width:100%;margin-top:24px}
+.btn.sek{background:var(--putih);color:var(--ink);border-color:#cfd5de}
+.btn.sek:hover{background:var(--paper);border-color:#b8c0cc}
+.btn.merah{background:var(--putih);color:var(--merah);border-color:#f0c4bf}
+.btn.merah:hover{background:var(--merahL)}
+.btn.emas{background:var(--navy);color:#fff}
+.btn.kecil{height:34px;padding:0 12px;font-size:13.5px;border-radius:7px}
+.ralat{color:var(--merah);font-size:14px;margin-top:14px;min-height:1.2em}
+.ralat:empty{min-height:0;margin:0}
+.nota{font-size:13.5px;color:var(--muted);line-height:1.6;border-left:3px solid var(--line);padding:2px 0 2px 12px;margin-top:18px}
+.baris2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0 4px}
+
+/* ---------- Skrin log masuk: gambar sekolah + panel borang ---------- */
+.skrin{min-height:100%;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(420px,1fr);background:var(--putih)}
+.skrin .foto{position:relative;background:#16305f center/cover no-repeat;min-height:100vh}
+.skrin .foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,31,64,0) 35%,rgba(14,31,64,var(--gelap,.75)) 100%)}
+.skrin .fotoTeks{position:absolute;left:48px;right:48px;bottom:44px;z-index:1;color:#fff;display:flex;align-items:flex-end;gap:18px}
+.skrin .fotoTeks img{width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(0,0,0,.35))}
+.skrin .namaSekolah{font-size:30px;font-weight:700;line-height:1.15;letter-spacing:-.01em;margin:0}
+.skrin .namaPortal{font-size:15px;opacity:.88;margin:6px 0 0}
+.skrin .panel{display:flex;align-items:center;justify-content:center;padding:48px 32px}
+.skrin .borang{width:100%;max-width:380px}
+.skrin .borang.lebar{max-width:520px}
+.skrin h1{font-size:26px;font-weight:700;letter-spacing:-.01em;margin:0;color:var(--ink)}
+.skrin .sub{color:var(--muted);font-size:15px;margin:8px 0 8px}
+.pautan{display:inline-block;margin-top:22px;font-size:14px;font-weight:500}
+.kakiBorang{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+@media(max-width:880px){
+  .skrin{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .skrin .foto{min-height:220px}
+  .skrin .fotoTeks{left:20px;right:20px;bottom:18px;gap:12px}
+  .skrin .fotoTeks img{width:52px;height:52px}
+  .skrin .namaSekolah{font-size:21px}
+  .skrin .namaPortal{font-size:13.5px;margin-top:2px}
+  .skrin .panel{align-items:flex-start;padding:28px 20px 40px}
+}
+
+/* ---------- Aplikasi ---------- */
+header.atas{background:var(--putih);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header.atas .dalam{max-width:1040px;margin:0 auto;height:64px;padding:0 20px;display:flex;align-items:center;gap:14px}
+header.atas::after{content:"";display:block;height:2px;background:var(--emas)}
+header.atas img{width:38px;height:38px;object-fit:contain}
+header.atas .tajuk{flex:1;min-width:0;line-height:1.25}
+header.atas .tajuk b{display:block;font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.atas .tajuk span{font-size:13px;color:var(--muted)}
+.menuAtas{display:flex;gap:2px;align-items:center}
+.menuAtas button{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-weight:600;font-size:14px;cursor:pointer}
+.menuAtas button:hover{background:var(--line2);color:var(--ink)}
+.menuAtas button.on{color:var(--navy);background:#e9eef7}
+.menuAtas .pemisah{width:1px;height:24px;background:var(--line);margin:0 8px}
+main{max-width:1040px;margin:0 auto;padding:36px 20px 56px}
+.salam{font-size:26px;font-weight:700;letter-spacing:-.01em;margin:0}
+.tarikh{color:var(--muted);font-size:15px;margin:4px 0 28px}
+.salamSub{color:var(--muted);font-size:14.5px;margin:0 0 14px}
+h2.seksyen{font-size:16px;font-weight:700;margin:36px 0 4px}
+.senarai{background:var(--putih);border:1px solid var(--line);border-radius:12px;box-shadow:var(--bayang);overflow:hidden}
+.baris{display:grid;grid-template-columns:44px minmax(0,1fr) auto 20px;align-items:center;gap:16px;width:100%;padding:16px 20px;border:0;border-top:1px solid var(--line2);background:transparent;text-align:left;cursor:pointer;transition:background .12s}
+.baris:first-child{border-top:0}
+.baris:hover{background:#f7f9fc}
+.baris:active{background:#eef2f8}
+.baris .ikon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;letter-spacing:.02em}
+.baris .nm{display:block;font-weight:600;font-size:15.5px}
+.baris .ket{display:block;color:var(--muted);font-size:14px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.baris .anak{color:#9aa3b2}
+.baris.tidak{cursor:default}
+.baris.tidak:hover{background:transparent}
+.baris.tidak .ikon{filter:grayscale(1);opacity:.55}
+.baris .tindak{font-size:14px;font-weight:600;color:var(--navy)}
+.lencana{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--hijauL);color:var(--hijau);white-space:nowrap}
+.lencana.kuning{background:var(--kuningL);color:var(--kuning)}
+.lencana.merah{background:var(--merahL);color:var(--merah)}
+.lencana.kelabu{background:var(--line2);color:var(--muted)}
+.rangka{height:76px;border-top:1px solid var(--line2);background:linear-gradient(90deg,transparent 0,#f1f4f8 40%,transparent 80%) -400px 0/400px 100% no-repeat;animation:kilau 1.2s linear infinite}
+.rangka:first-child{border-top:0}
+@keyframes kilau{to{background-position:calc(100% + 400px) 0}}
+.kosong{padding:28px 20px;text-align:center;color:var(--muted);font-size:14.5px}
+.senarai > .kosong{border:0}
+main > .kosong,#aSistem .kosong{background:var(--putih);border:1px dashed #cfd5de;border-radius:12px}
+.kakiUtama{margin-top:20px;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kakiUtama button{border:0;background:none;padding:0;color:var(--navy);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:640px){
+  header.atas .dalam{height:58px;padding:0 12px;gap:10px}
+  header.atas img{width:32px;height:32px}
+  header.atas .tajuk span{display:none}
+  .menuAtas .label,.menuAtas .pemisah{display:none}
+  .menuAtas button{padding:0 9px}
+  main{padding:24px 14px 44px}
+  .salam{font-size:22px}
+  .baris{grid-template-columns:40px minmax(0,1fr) 16px;gap:12px;padding:14px}
+  .baris .ikon{width:40px;height:40px}
+  .baris .lencana,.baris .tindak{grid-column:2;grid-row:2;justify-self:start;margin-top:-4px}
+  .baris .anak{grid-column:3;grid-row:1}
+  .baris .ket{white-space:normal}
+  .baris2{grid-template-columns:1fr}
+}
+
+/* ---------- Paparan sistem dalam portal ---------- */
+#vPaparan{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--putih);z-index:20}
+#vPaparan .bar{display:flex;align-items:center;gap:6px;height:48px;padding:0 8px;background:var(--navy);color:#fff}
+#vPaparan .bar b{flex:1;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px}
+#vPaparan .bar button{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:#fff;font-weight:600;font-size:13.5px;cursor:pointer}
+#vPaparan .bar button:hover{background:rgba(255,255,255,.12)}
+#vPaparan.masuk{animation:naik .22s cubic-bezier(.2,.7,.2,1)}
+@keyframes naik{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#bingkaiWrap{flex:1;position:relative;background:var(--paper)}
+#bingkaiWrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;visibility:hidden;transition:opacity .25s}
 #bingkaiWrap iframe.on{opacity:1;visibility:visible}
-#pMuat{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:24px;background:#1e3a8a center/cover no-repeat;transition:opacity .3s}
+#pMuat{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:24px;background:#16305f center/cover no-repeat;transition:opacity .25s}
 #pMuat.tutup{opacity:0;pointer-events:none}
-#pMuat img{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
-#pMuat .nm{font-size:18px;font-weight:800;text-shadow:0 2px 6px rgba(0,0,0,.4)}
-#pMuat .st{font-size:13.5px;opacity:.9}
-#pMuat .pusing{width:34px;height:34px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:pusing .8s linear infinite}
+#pMuat img{width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(0,0,0,.35))}
+#pMuat .nm{font-size:20px;font-weight:700}
+#pMuat .st{font-size:14px;opacity:.9}
+.pusing{width:28px;height:28px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:pusing .8s linear infinite}
 @keyframes pusing{to{transform:rotate(360deg)}}
-#pMuat .lambat{font-size:12.5px;opacity:.85;max-width:320px}
-/* Pentadbir */
-.tab{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
-.tab button{border:1px solid var(--garis);background:#fff;padding:8px 14px;border-radius:999px;font-weight:700;cursor:pointer}
-.tab button.on{background:var(--biru);color:#fff;border-color:var(--biru)}
-.jadual{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--garis)}
-.jadual th,.jadual td{padding:9px 10px;border-bottom:1px solid var(--garis);text-align:left;font-size:13.5px;vertical-align:top}
-.jadual th{background:#f8fafc;font-size:11.5px;text-transform:uppercase;color:#475569}
-.skrol{overflow-x:auto}
-.alat{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.alat input{max-width:280px}
-/* Modal */
-#modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
-#modal .isi{background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:20px}
-#modal h3{margin:0 0 6px;color:var(--biru)}
-#modal .kaki{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
-.kunci{font-family:Consolas,monospace;background:#0f172a;color:#fde68a;padding:12px;border-radius:10px;word-break:break-all;font-size:13px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center}
-#toast div{background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:13.5px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+#pMuat .lambat{font-size:13.5px;opacity:.85;max-width:340px}
+@media(max-width:640px){#vPaparan .bar .label{display:none}}
+
+/* ---------- Pentadbir ---------- */
+.tab{display:flex;gap:4px;margin:0 0 20px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab button{border:0;background:none;padding:12px 14px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab button:hover{color:var(--ink)}
+.tab button.on{color:var(--navy);border-bottom-color:var(--navy)}
+.jadual{width:100%;border-collapse:collapse;background:var(--putih)}
+.skrol{overflow-x:auto;background:var(--putih);border:1px solid var(--line);border-radius:12px;box-shadow:var(--bayang)}
+.jadual th,.jadual td{padding:12px 14px;border-bottom:1px solid var(--line2);text-align:left;font-size:14px;vertical-align:top}
+.jadual tr:last-child td{border-bottom:0}
+.jadual th{background:#f8f9fb;font-size:13px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line)}
+.jadual small{color:var(--muted)}
+#modal .jadual{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.alat{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.alat input{max-width:300px}
+.alat .btn{height:44px}
+
+/* ---------- Modal, notifikasi, bar pemuatan ---------- */
+#modal{position:fixed;inset:0;background:rgba(14,31,64,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;animation:pudar .15s ease-out}
+#modal .isi{background:var(--putih);border-radius:12px;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:24px;box-shadow:0 20px 50px rgba(14,31,64,.25);animation:naik .18s cubic-bezier(.2,.7,.2,1)}
+#modal h3{margin:0 0 4px;font-size:19px;font-weight:700}
+#modal label:first-child{margin-top:12px}
+#modal .kaki{display:flex;justify-content:flex-end;gap:8px;margin-top:24px;flex-wrap:wrap}
+@keyframes pudar{from{opacity:0}to{opacity:1}}
+.kunci{font-family:ui-monospace,Consolas,monospace;background:var(--paper);border:1px solid var(--line);color:var(--ink);padding:12px;border-radius:8px;word-break:break-all;font-size:13px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;width:max-content;max-width:calc(100% - 32px)}
+#toast div{background:var(--navy2);color:#fff;padding:11px 16px;border-radius:8px;font-size:14px;box-shadow:0 8px 24px rgba(14,31,64,.25);animation:naik .2s ease-out}
 #toast div.err{background:var(--merah)}
-#muat{position:fixed;top:0;left:0;height:3px;background:var(--emas);z-index:70;width:0;transition:width .3s}
-#muat.on{width:70%}
-/* Latar belakang (tetapan pentadbir) */
+#muat{position:fixed;top:0;left:0;height:2px;background:var(--emas);z-index:70;width:0;opacity:0;transition:width .6s ease,opacity .3s}
+#muat.on{width:75%;opacity:1}
+/* Latar halaman utama (tetapan pentadbir) */
 #latarApp{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center}
-#latarApp::after{content:"";position:absolute;inset:0;background:rgba(241,245,249,var(--pudar,.85))}
-.gambarPratonton{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid var(--garis);border-radius:14px;padding:14px;margin-bottom:12px}
-.gambarPratonton .pr{width:120px;height:80px;border-radius:10px;background:#e2e8f0 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:12px;flex-shrink:0}
-.gambarPratonton .pr.logoPr{width:80px;background-size:contain;background-color:#fff;border:1px solid var(--garis)}
+#latarApp::after{content:"";position:absolute;inset:0;background:rgba(245,246,248,var(--pudar,.92))}
+.gambarPratonton{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 0;border-top:1px solid var(--line2)}
+.gambarPratonton:first-child{border-top:0}
+.gambarPratonton .pr{width:128px;height:80px;border-radius:8px;background:var(--line2) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;flex-shrink:0;border:1px solid var(--line)}
+.gambarPratonton .pr.logoPr{width:80px;background-size:contain;background-color:#fff}
 .gambarPratonton .ket{flex:1;min-width:200px}
-.gambarPratonton .ket b{display:block;margin-bottom:2px}
-.gambarPratonton .ket small{color:var(--kelabu)}
-.julat{display:flex;align-items:center;gap:10px;margin-top:8px}
-.julat input{padding:0}
-.kadTetapan{background:#fff;border:1px solid var(--garis);border-radius:14px;padding:16px;margin-bottom:12px}
-@media(max-width:560px){.menuAtas .label{display:none}.baris2{grid-template-columns:1fr}}
+.gambarPratonton .ket b{display:block;font-weight:600}
+.gambarPratonton .ket small{color:var(--muted);font-size:13.5px}
+.julat{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13.5px}
+.julat label{margin:0;font-weight:500}
+.kadTetapan{background:var(--putih);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:var(--bayang)}
+.kadTetapan h3{margin:0;font-size:16px}
+#aSistem,#aPengguna,#aLog,#aTetapan,#vUtama,#vAdmin{animation:pudar .18s ease-out}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="muat"></div>
 <div id="latarApp" class="hidden"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-rumah" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol>
+  <symbol id="i-urus" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-kunci" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9"/><path d="m17 6 3 3"/><path d="m15 8 2 2"/></symbol>
+  <symbol id="i-keluar" viewBox="0 0 24 24"><path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/></symbol>
+  <symbol id="i-kiri" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-kanan" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-tab" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v6H4V6h6"/></symbol>
+</svg>
 
 <!-- LOG MASUK -->
 <section id="vLogin" class="skrin hidden">
-  <div class="kotak">
-    <img class="logo logoSek" src="logo.png" alt="" onerror="this.onerror=null;this.src=LOGO_GANTI">
-    <h1 id="lgNama">Portal SMK Jalan Damai</h1>
-    <p class="sub">Satu log masuk untuk semua sistem sekolah</p>
+  <aside class="foto"><div class="fotoTeks"><img class="logoSek" src="logo.png" alt=""><div><p class="namaSekolah">SMK Jalan Damai</p><p class="namaPortal">Portal Sistem Sekolah</p></div></div></aside>
+  <div class="panel"><div class="borang">
+    <h1>Log masuk</h1>
+    <p class="sub">Gunakan ID Portal anda untuk membuka semua sistem sekolah.</p>
     <form id="fLogin" autocomplete="on">
       <label for="lgId">ID Portal</label>
       <input id="lgId" autocomplete="username" autocapitalize="off" spellcheck="false" required>
       <label for="lgKl">Kata laluan</label>
-      <input id="lgKl" type="password" autocomplete="current-password" required>
+      <div class="medanKl"><input id="lgKl" type="password" autocomplete="current-password" required><button type="button" data-tunjuk="lgKl">Tunjuk</button></div>
       <button class="btn penuh" id="lgBtn">Log masuk</button>
-      <div class="ralat" id="lgErr"></div>
+      <div class="ralat" id="lgErr" role="alert"></div>
     </form>
-    <a href="#" class="pautan" id="keDaftar">Kali pertama? Daftar menggunakan akaun sistem sedia ada</a>
-  </div>
+    <div class="kakiBorang">Belum ada ID Portal? <a href="#" id="keDaftar">Daftar dengan akaun sistem sedia ada</a></div>
+  </div></div>
 </section>
 
 <!-- DAFTAR KALI PERTAMA -->
 <section id="vDaftar" class="skrin hidden">
-  <div class="kotak lebar">
-    <img class="logo logoSek" src="logo.png" alt="" onerror="this.onerror=null;this.src=LOGO_GANTI">
-    <h1>Daftar Akaun Portal</h1>
-    <p class="sub">Buktikan identiti anda dengan akaun yang anda sudah ada</p>
+  <aside class="foto"><div class="fotoTeks"><img class="logoSek" src="logo.png" alt=""><div><p class="namaSekolah">SMK Jalan Damai</p><p class="namaPortal">Portal Sistem Sekolah</p></div></div></aside>
+  <div class="panel"><div class="borang lebar">
+    <h1>Daftar ID Portal</h1>
+    <p class="sub">Sahkan diri anda dengan akaun yang anda sudah gunakan dalam salah satu sistem sekolah.</p>
     <form id="fDaftar" autocomplete="off">
-      <label for="dSis">Sistem yang anda sudah ada akaun</label>
+      <label for="dSis">Sistem yang anda gunakan</label>
       <select id="dSis" required></select>
       <div class="baris2">
-        <div><label for="dIdSis">ID sistem itu</label><input id="dIdSis" autocapitalize="off" spellcheck="false" required></div>
+        <div><label for="dIdSis">ID dalam sistem itu</label><input id="dIdSis" autocapitalize="off" spellcheck="false" required></div>
         <div><label for="dKlSis">Kata laluan sistem itu</label><input id="dKlSis" type="password" required></div>
       </div>
       <hr>
       <label for="dIdP">ID Portal pilihan anda</label>
       <input id="dIdP" autocapitalize="off" spellcheck="false" required placeholder="cth. cikgu.ahmad">
       <div class="baris2">
-        <div><label for="dKlP">Kata laluan portal baharu</label><input id="dKlP" type="password" autocomplete="new-password" required minlength="8"></div>
+        <div><label for="dKlP">Kata laluan portal</label><input id="dKlP" type="password" autocomplete="new-password" required minlength="8"></div>
         <div><label for="dKlP2">Ulang kata laluan</label><input id="dKlP2" type="password" autocomplete="new-password" required minlength="8"></div>
       </div>
-      <div class="nota">Akaun portal anda dipautkan terus kepada akaun sistem yang anda pilih. Sistem lain boleh dipautkan kemudian daripada halaman utama portal, menggunakan ID dan kata laluan sistem tersebut. Sudah ada akaun portal? <a href="#" class="keLogin">Log masuk</a>, jangan daftar sekali lagi.</div>
-      <button class="btn penuh" id="dBtn">Daftar & log masuk</button>
-      <div class="ralat" id="dErr"></div>
+      <div class="nota">Kata laluan portal sekurang-kurangnya 8 aksara. Sistem lain boleh dipautkan kemudian dari halaman utama.</div>
+      <button class="btn penuh" id="dBtn">Daftar dan log masuk</button>
+      <div class="ralat" id="dErr" role="alert"></div>
     </form>
-    <a href="#" class="pautan keLogin">Kembali ke log masuk</a>
-  </div>
+    <div class="kakiBorang">Sudah ada ID Portal? <a href="#" class="keLogin">Log masuk</a></div>
+  </div></div>
 </section>
 
 <!-- WAJIB TUKAR KATA LALUAN -->
 <section id="vTukar" class="skrin hidden">
-  <div class="kotak">
-    <img class="logo logoSek" src="logo.png" alt="" onerror="this.onerror=null;this.src=LOGO_GANTI">
-    <h1>Tetapkan Kata Laluan Baharu</h1>
-    <p class="sub">Kata laluan anda ditetapkan oleh pentadbir. Sila tukar sebelum meneruskan.</p>
+  <aside class="foto"><div class="fotoTeks"><img class="logoSek" src="logo.png" alt=""><div><p class="namaSekolah">SMK Jalan Damai</p><p class="namaPortal">Portal Sistem Sekolah</p></div></div></aside>
+  <div class="panel"><div class="borang">
+    <h1>Tukar kata laluan</h1>
+    <p class="sub">Kata laluan ini ditetapkan oleh pentadbir. Tetapkan kata laluan anda sendiri untuk meneruskan.</p>
     <form id="fTukar">
       <label for="tLama">Kata laluan semasa</label><input id="tLama" type="password" autocomplete="current-password" required>
-      <label for="tBaru">Kata laluan baharu (min. 8 aksara)</label><input id="tBaru" type="password" autocomplete="new-password" required minlength="8">
+      <label for="tBaru">Kata laluan baharu</label><input id="tBaru" type="password" autocomplete="new-password" required minlength="8">
       <label for="tBaru2">Ulang kata laluan baharu</label><input id="tBaru2" type="password" autocomplete="new-password" required minlength="8">
-      <button class="btn penuh">Simpan</button>
-      <div class="ralat" id="tErr"></div>
+      <div class="nota">Sekurang-kurangnya 8 aksara.</div>
+      <button class="btn penuh">Simpan kata laluan</button>
+      <div class="ralat" id="tErr" role="alert"></div>
     </form>
-    <a href="#" class="pautan" id="tKeluar">Log keluar</a>
-  </div>
+    <div class="kakiBorang"><a href="#" id="tKeluar">Log keluar</a></div>
+  </div></div>
 </section>
 
 <!-- APLIKASI -->
 <div id="vApp" class="hidden">
-  <header class="atas">
-    <img class="logoSek" src="logo.png" alt="" onerror="this.onerror=null;this.src=LOGO_GANTI">
+  <header class="atas"><div class="dalam">
+    <img class="logoSek" src="logo.png" alt="">
     <div class="tajuk"><b id="hNama">Portal SMK Jalan Damai</b><span id="hPengguna"></span></div>
-    <div class="menuAtas">
-      <button class="btn" id="mUtama" title="Utama">&#8962; <span class="label">Utama</span></button>
-      <button class="btn hidden" id="mAdmin" title="Pentadbir">&#9881; <span class="label">Pentadbir</span></button>
-      <button class="btn" id="mKl" title="Tukar kata laluan">&#128273; <span class="label">Kata laluan</span></button>
-      <button class="btn" id="mKeluar" title="Log keluar">&#10162; <span class="label">Keluar</span></button>
-    </div>
-  </header>
+    <nav class="menuAtas" aria-label="Menu utama">
+      <button id="mUtama" class="on"><svg class="i"><use href="#i-rumah"/></svg><span class="label">Utama</span></button>
+      <button id="mAdmin" class="hidden"><svg class="i"><use href="#i-urus"/></svg><span class="label">Pentadbir</span></button>
+      <span class="pemisah"></span>
+      <button id="mKl" title="Tukar kata laluan"><svg class="i"><use href="#i-kunci"/></svg><span class="label">Kata laluan</span></button>
+      <button id="mKeluar" title="Log keluar"><svg class="i"><use href="#i-keluar"/></svg><span class="label">Log keluar</span></button>
+    </nav>
+  </div></header>
   <main>
     <section id="vUtama">
-      <p class="salam" id="salam"></p>
-      <p class="salamSub">Pilih sistem untuk dibuka. Anda hanya melihat sistem yang anda berdaftar.</p>
-      <div id="gridSistem" class="grid"></div>
+      <h1 class="salam" id="salam"></h1>
+      <p class="tarikh" id="tarikh"></p>
+      <div id="gridSistem" class="senarai"></div>
       <div id="seksyenLain" class="hidden">
         <h2 class="seksyen">Sistem lain</h2>
-        <p class="salamSub" style="margin-top:-4px">Jika anda mempunyai akaun dalam sistem di bawah, pautkannya sekali dengan ID dan kata laluan sistem itu.</p>
-        <div id="gridLain" class="grid"></div>
+        <p class="salamSub">Ada akaun dalam sistem ini? Pautkan sekali dengan ID dan kata laluan sistem tersebut.</p>
+        <div id="gridLain" class="senarai"></div>
       </div>
-      <p style="margin-top:22px"><button class="btn sek kecil" id="segarMenu">&#8635; Semak semula akses</button></p>
+      <p class="kakiUtama">Sistem yang anda perlukan tiada dalam senarai? <button id="segarMenu">Semak akses semula</button></p>
     </section>
 
     <section id="vAdmin" class="hidden">
-      <div class="tab" id="tabAdmin">
+      <h1 class="salam" style="margin-bottom:20px">Pentadbir portal</h1>
+      <div class="tab" id="tabAdmin" role="tablist">
         <button data-t="sistem" class="on">Sistem</button>
         <button data-t="pengguna">Pengguna</button>
-        <button data-t="log">Log Aktiviti</button>
-        <button data-t="tetapan">Tetapan Paparan</button>
+        <button data-t="log">Log aktiviti</button>
+        <button data-t="tetapan">Paparan</button>
       </div>
       <div id="aSistem">
-        <div class="alat"><button class="btn kecil" id="tambahSistem">+ Tambah sistem</button></div>
+        <div class="alat"><button class="btn" id="tambahSistem">Tambah sistem</button></div>
         <div class="skrol"><table class="jadual" id="jSistem"></table></div>
       </div>
       <div id="aPengguna" class="hidden">
-        <div class="alat"><input id="cariP" placeholder="Cari nama / ID"><button class="btn kecil" id="tambahPengguna">+ Tambah pengguna</button></div>
+        <div class="alat"><input id="cariP" placeholder="Cari nama atau ID" type="search"><button class="btn" id="tambahPengguna">Tambah pengguna</button></div>
         <div class="skrol"><table class="jadual" id="jPengguna"></table></div>
       </div>
       <div id="aLog" class="hidden"><div class="skrol"><table class="jadual" id="jLog"></table></div></div>
       <div id="aTetapan" class="hidden">
         <div class="kadTetapan">
+          <h3>Nama</h3>
           <div class="baris2">
             <div><label for="tsNama">Nama portal</label><input id="tsNama" maxlength="80"></div>
             <div><label for="tsSek">Nama sekolah</label><input id="tsSek" maxlength="120"></div>
           </div>
-          <button class="btn kecil" id="tsSimpanNama" style="margin-top:12px">Simpan nama</button>
+          <button class="btn kecil" id="tsSimpanNama" style="margin-top:16px">Simpan nama</button>
         </div>
-        <div id="tsGambar"></div>
-        <div class="nota">Gambar dimampatkan secara automatik sebelum dimuat naik (logo maks. 512 piksel, gambar latar maks. 1920 piksel) supaya portal kekal pantas. Gambar disimpan dalam folder Google Drive "Portal SMKJD - Gambar" milik akaun sistem.</div>
+        <div class="kadTetapan">
+          <h3>Logo dan gambar</h3>
+          <div id="tsGambar"></div>
+          <div class="nota">Gambar dikecilkan sebelum dimuat naik (logo hingga 512 piksel, gambar latar hingga 1920 piksel) dan disimpan dalam folder Google Drive "Portal SMKJD - Gambar".</div>
+        </div>
       </div>
     </section>
   </main>
@@ -243,9 +351,9 @@ h2.seksyen{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var
 <!-- PAPARAN SISTEM DALAM PORTAL -->
 <section id="vPaparan" class="hidden">
   <div class="bar">
-    <button class="btn" id="pKembali">&#8592; Portal</button>
+    <button id="pKembali"><svg class="i"><use href="#i-kiri"/></svg>Portal</button>
     <b id="pNama"></b>
-    <button class="btn" id="pTab" title="Buka dalam tab baharu">&#8599; <span class="label">Tab baharu</span></button>
+    <button id="pTab" title="Buka dalam tab baharu"><svg class="i"><use href="#i-tab"/></svg><span class="label">Buka dalam tab baharu</span></button>
   </div>
   <div id="bingkaiWrap">
     <div id="pMuat" class="tutup">
@@ -253,20 +361,20 @@ h2.seksyen{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var
       <div class="nm" id="pMuatNama"></div>
       <div class="pusing"></div>
       <div class="st" id="pMuatSt">Menyemak akses&#8230;</div>
-      <div class="lambat hidden" id="pMuatLambat">Sistem mengambil masa lebih lama daripada biasa (pelayan Google sedang dimulakan). Sila tunggu sebentar.</div>
+      <div class="lambat hidden" id="pMuatLambat">Pelayan sistem sedang dimulakan. Ini biasanya mengambil beberapa saat pada pembukaan pertama hari ini.</div>
     </div>
   </div>
 </section>
 
-<div id="modal" class="hidden"><div class="isi"><h3 id="mTajuk"></h3><div id="mBadan"></div><div class="kaki" id="mKaki"></div></div></div>
-<div id="toast"></div>
+<div id="modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="mTajuk"><div class="isi"><h3 id="mTajuk"></h3><div id="mBadan"></div><div class="kaki" id="mKaki"></div></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 /* =====================================================================
    KONFIGURASI -- tukar URL ini kepada URL /exec backend portal (Portal_Code_GS)
    ===================================================================== */
 const PORTAL_API = 'https://script.google.com/macros/s/AKfycbxJuHntahTVeEcZ1gKbI-sGISZMLl88uIEXSC9Em1hODtUgPw7ZmHiigR6E1uTSnew/exec';
-const VERSI_PORTAL = '1.3';
+const VERSI_PORTAL = '1.4';
 const LOGO_GANTI = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 4 8 12v18c0 15 10 26 24 30 14-4 24-15 24-30V12z" fill="#1e3a8a"/><path d="M32 4v56c14-4 24-15 24-30V12z" fill="#e8b84b"/></svg>');
 
 const $ = s => document.querySelector(s);
@@ -304,19 +412,19 @@ function tunjuk(id) {
   $('#latarApp').classList.toggle('hidden', id !== '#vApp');
   if (id !== '#vApp') tutupPaparan();
 }
-function tamatSesi() { S.token = ''; S.user = null; LS.del('portal_token'); tutupPaparan(); buangSemuaBingkai(); tunjuk('#vLogin'); }
+function tamatSesi() { S.token = ''; S.user = null; S.menu = []; LS.del('portal_token'); LS.del('portal_user'); LS.del('portal_menu'); tutupPaparan(); buangSemuaBingkai(); tunjuk('#vLogin'); }
 function masukSesi(r) {
-  S.token = r.token; S.user = r.user; LS.set('portal_token', r.token);
+  S.token = r.token; S.user = r.user; LS.set('portal_token', r.token); simpanPengguna_();
   if (r.user.mustChange) { tunjuk('#vTukar'); return; }
   bukaApp();
 }
 
 /* ---------- Log masuk / daftar / tukar kata laluan ---------- */
 $('#fLogin').onsubmit = async e => {
-  e.preventDefault(); $('#lgErr').textContent = ''; $('#lgBtn').disabled = true;
+  e.preventDefault(); $('#lgErr').textContent = ''; $('#lgBtn').disabled = true; $('#lgBtn').textContent = 'Sedang log masuk…';
   try { const r = await api('login', { login: $('#lgId').value.trim(), password: $('#lgKl').value }); $('#lgKl').value = ''; masukSesi(r); }
   catch (err) { $('#lgErr').textContent = err.message; }
-  finally { $('#lgBtn').disabled = false; }
+  finally { $('#lgBtn').disabled = false; $('#lgBtn').textContent = 'Log masuk'; }
 };
 $('#keDaftar').onclick = async e => {
   e.preventDefault(); tunjuk('#vDaftar'); $('#dErr').textContent = '';
@@ -348,16 +456,20 @@ $('#fTukar').onsubmit = async e => {
     toast('Kata laluan berjaya ditukar.'); masukSesi(r);
   } catch (err) { $('#tErr').textContent = err.message; }
 };
+document.querySelectorAll('[data-tunjuk]').forEach(b => b.onclick = () => {
+  const i = document.getElementById(b.dataset.tunjuk), lihat = i.type === 'password';
+  i.type = lihat ? 'text' : 'password'; b.textContent = lihat ? 'Sorok' : 'Tunjuk'; i.focus();
+});
 $('#tKeluar').onclick = e => { e.preventDefault(); keluar(); };
 async function keluar() { try { await api('logout', {}, { senyap: true }); } catch (e) {} tamatSesi(); }
 $('#mKeluar').onclick = keluar;
 $('#mKl').onclick = () => bukaModal('Tukar Kata Laluan Portal', `
   <label for="kLama">Kata laluan semasa</label><input id="kLama" type="password" autocomplete="current-password">
-  <label for="kBaru">Kata laluan baharu (min. 8 aksara)</label><input id="kBaru" type="password" autocomplete="new-password">
+  <label for="kBaru">Kata laluan baharu</label><input id="kBaru" type="password" autocomplete="new-password">
   <label for="kBaru2">Ulang kata laluan baharu</label><input id="kBaru2" type="password" autocomplete="new-password">
-  <div class="nota">Menukar kata laluan akan melog keluar akaun portal anda di peranti lain.</div>`, [
+  <div class="nota">Sekurang-kurangnya 8 aksara. Peranti lain yang sedang log masuk akan dilog keluar.</div>`, [
   { t: 'Batal', c: 'sek' },
-  { t: 'Simpan', fn: async () => {
+  { t: 'Simpan kata laluan', fn: async () => {
       if ($('#kBaru').value !== $('#kBaru2').value) throw new Error('Kata laluan baharu tidak sepadan.');
       const r = await api('tukarKataLaluan', { lama: $('#kLama').value, baru: $('#kBaru').value });
       S.token = r.token; LS.set('portal_token', r.token); toast('Kata laluan berjaya ditukar.');
@@ -365,18 +477,24 @@ $('#mKl').onclick = () => bukaModal('Tukar Kata Laluan Portal', `
 
 /* ---------- Utama ---------- */
 function salam() { const j = new Date().getHours(); return j < 12 ? 'Selamat pagi' : j < 15 ? 'Selamat tengah hari' : j < 19 ? 'Selamat petang' : 'Selamat malam'; }
+/** Pengguna & menu terakhir disimpan dalam peranti supaya halaman utama dipaparkan serta-merta semasa dibuka semula. */
+function simpanPengguna_() { if (S.user) LS.set('portal_user', JSON.stringify(S.user)); }
 function bukaApp() {
   tunjuk('#vApp');
   const u = S.user;
-  $('#hPengguna').textContent = u.Nama + ' · ' + u.IDPortal;
+  $('#hPengguna').textContent = u.Nama + ' (' + u.IDPortal + ')';
   $('#salam').textContent = salam() + ', ' + u.Nama;
+  try { $('#tarikh').textContent = new Intl.DateTimeFormat('ms-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()); } catch (e) {}
   $('#mAdmin').classList.toggle('hidden', !u.Pentadbir);
   paparSeksyen('utama');
+  if (S.menu.length) lukisMenu();
   muatMenu(false);
 }
 function paparSeksyen(n) {
   $('#vUtama').classList.toggle('hidden', n !== 'utama');
   $('#vAdmin').classList.toggle('hidden', n !== 'admin');
+  $('#mUtama').classList.toggle('on', n === 'utama'); $('#mAdmin').classList.toggle('on', n === 'admin');
+  window.scrollTo(0, 0);
   if (n === 'admin') tabAdmin('sistem');
 }
 $('#mUtama').onclick = () => { paparSeksyen('utama'); };
@@ -389,24 +507,28 @@ function ikonKad(s) {
 }
 async function muatMenu(segar) {
   const g = $('#gridSistem');
-  if (!S.menu.length) g.innerHTML = '<div class="kosong">Menyemak akses anda ke setiap sistem…</div>';
+  if (!S.menu.length) g.innerHTML = '<div class="rangka"></div><div class="rangka"></div>';
   try {
     S.menu = await api('menu', { segar: !!segar }, { senyap: !segar });
+    LS.set('portal_menu', JSON.stringify(S.menu));
     lukisMenu();
     if (segar) toast('Akses disemak semula.');
-  } catch (e) { g.innerHTML = `<div class="kosong">${esc(e.message)}</div>`; }
+  } catch (e) { if (!S.menu.length) g.innerHTML = `<div class="kosong">${esc(e.message)}</div>`; else if (segar) toast(e.message, 'err'); }
 }
 function lukisMenu() {
   const utama = S.menu.filter(s => s.status === 'BOLEH' || s.status === 'PAUTAN' || s.status === 'RALAT');
   const lain = S.menu.filter(s => s.status === 'BELUM_PAUT');
+  const anak = '<svg class="i anak"><use href="#i-kanan"/></svg>';
   $('#gridSistem').innerHTML = utama.length ? utama.map(s => {
-    const lenc = s.status === 'BOLEH' ? `<span class="lencana">${esc(s.peranan || 'Boleh diakses')}</span>`
-      : s.status === 'PAUTAN' ? '<span class="lencana kuning">Pautan luar</span>'
-      : `<span class="lencana merah">Tidak dapat dihubungi</span>`;
-    return `<button class="kad${s.status === 'RALAT' ? ' tidak' : ''}" data-id="${esc(s.id)}">${ikonKad(s)}<b>${esc(s.nama)}</b>${s.ket ? `<small>${esc(s.ket)}</small>` : ''}${s.status === 'RALAT' ? `<small>${esc(s.ralat || '')}</small>` : ''}${lenc}</button>`;
-  }).join('') : '<div class="kosong">Tiada sistem yang boleh anda akses lagi. Jika anda mempunyai akaun dalam mana-mana sistem di bawah, pautkannya.</div>';
+    const ralat = s.status === 'RALAT';
+    const tanda = s.status === 'BOLEH' ? `<span class="lencana kelabu">${esc(s.peranan || 'Pengguna')}</span>`
+      : s.status === 'PAUTAN' ? '<span class="lencana kelabu">Laman luar</span>'
+      : '<span class="lencana merah">Tidak dapat dibuka</span>';
+    const ket = ralat ? (s.ralat || 'Sistem tidak menjawab. Cuba sebentar lagi.') : (s.ket || '');
+    return `<button class="baris${ralat ? ' tidak' : ''}" data-id="${esc(s.id)}"${ralat ? ' aria-disabled="true"' : ''}>${ikonKad(s)}<span><span class="nm">${esc(s.nama)}</span>${ket ? `<span class="ket">${esc(ket)}</span>` : ''}</span>${tanda}${ralat ? '<span></span>' : anak}</button>`;
+  }).join('') : '<div class="kosong">Belum ada sistem untuk akaun anda. Pautkan akaun sistem yang anda gunakan di bawah, atau hubungi pentadbir.</div>';
   $('#seksyenLain').classList.toggle('hidden', !lain.length);
-  $('#gridLain').innerHTML = lain.map(s => `<button class="kad" data-paut="${esc(s.id)}">${ikonKad(s)}<b>${esc(s.nama)}</b>${s.ket ? `<small>${esc(s.ket)}</small>` : ''}<span class="lencana kuning">Pautkan akaun</span></button>`).join('');
+  $('#gridLain').innerHTML = lain.map(s => `<button class="baris" data-paut="${esc(s.id)}">${ikonKad(s)}<span><span class="nm">${esc(s.nama)}</span>${s.ket ? `<span class="ket">${esc(s.ket)}</span>` : ''}</span><span class="tindak">Pautkan akaun</span>${anak}</button>`).join('');
   $('#gridSistem').querySelectorAll('[data-id]').forEach(b => {
     const cari = () => S.menu.find(x => x.id === b.dataset.id);
     b.onclick = () => bukaSistem(cari());
@@ -734,8 +856,9 @@ function nilaiGelap_(kunci, lalai) {
 }
 function pasangLatarLogin() {
   const a = nilaiGelap_('latarLoginGelap', 45), src = GAMBAR.LOGIN || LATAR_LALAI;
-  document.querySelectorAll('.skrin').forEach(el => {
-    el.style.background = `linear-gradient(rgba(15,29,77,${a}),rgba(15,29,77,${a})), url("${src}") center/cover no-repeat fixed, #1e3a8a`;
+  document.querySelectorAll('.skrin .foto').forEach(el => {
+    el.style.backgroundImage = `url("${src}")`;
+    el.style.setProperty('--gelap', String(Math.min(.92, a + .3)));   // gelap di bahagian bawah supaya nama sekolah jelas
   });
 }
 function pasangLatarApp() {
@@ -746,9 +869,11 @@ function pasangLatarApp() {
 }
 function pasangJenama() {
   const nama = (S.info && S.info.nama) || 'Portal SMK Jalan Damai';
-  $('#lgNama').textContent = nama; $('#hNama').textContent = nama; document.title = nama;
-  const sek = S.info && S.info.sekolah;
-  document.querySelectorAll('.skrin .sub').forEach((el, i) => { if (i === 0) el.textContent = sek ? sek + ' · Satu log masuk untuk semua sistem sekolah' : 'Satu log masuk untuk semua sistem sekolah'; });
+  $('#hNama').textContent = nama; document.title = nama;
+  const sek = (S.info && S.info.sekolah) || 'SMK Jalan Damai';
+  document.querySelectorAll('.namaSekolah').forEach(el => { el.textContent = sek; });
+  const label = nama.toLowerCase().includes(sek.toLowerCase()) ? 'Portal sistem sekolah' : nama;
+  document.querySelectorAll('.namaPortal').forEach(el => { el.textContent = label; });
 }
 async function muatPaparan() {
   pasangJenama();
@@ -855,12 +980,26 @@ async function bukaDariTabBaharu_() {
   ['LOGO', 'LOGIN', 'APP'].forEach(j => { GAMBAR[j] = LS.get(JENIS_GAMBAR[j].ls) || ''; });
   pasangLogo(); pasangLatarLogin();
   if (await bukaDariTabBaharu_()) return;
-  try { S.info = await api('info', {}, { senyap: true }); await muatPaparan(); }
-  catch (e) { $('#lgErr').textContent = e.message; }
+  // Buka segera: jika ada sesi dan salinan pengguna dalam peranti, papar halaman utama tanpa menunggu pelayan.
+  let pantas = false;
   if (S.token) {
-    try { S.user = await api('saya'); if (S.user.mustChange) tunjuk('#vTukar'); else bukaApp(); return; }
-    catch (e) { /* sesi tamat: papar log masuk */ }
+    try { S.user = JSON.parse(LS.get('portal_user') || 'null'); S.menu = JSON.parse(LS.get('portal_menu') || '[]') || []; } catch (e) { S.user = null; S.menu = []; }
+    if (S.user && !S.user.mustChange) { bukaApp(); pantas = true; }
   }
+  const pInfo = api('info', {}, { senyap: true }).then(i => { S.info = i; return muatPaparan(); }).catch(e => { if (!pantas) $('#lgErr').textContent = e.message; });
+  if (S.token) {
+    try {
+      const u = await api('saya', {}, { senyap: true });
+      S.user = u; simpanPengguna_();
+      if (u.mustChange) { tunjuk('#vTukar'); return; }
+      if (pantas) { $('#hPengguna').textContent = u.Nama + ' (' + u.IDPortal + ')'; $('#mAdmin').classList.toggle('hidden', !u.Pentadbir); }
+      else bukaApp();
+      return;
+    } catch (e) {
+      if (pantas && e.code !== 'AUTH') return;     // gangguan rangkaian: kekalkan paparan dari peranti
+    }
+  }
+  await pInfo;
   tunjuk('#vLogin');
 })();
 </script>
