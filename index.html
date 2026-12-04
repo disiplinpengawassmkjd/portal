@@ -219,6 +219,11 @@ main > .kosong,#aSistem .kosong{background:var(--putih);border:1px dashed #cfd5d
 .jadual small{color:var(--muted)}
 #modal .jadual{border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .alat{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.smSegerak{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.smChip{font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--putih);color:var(--muted)}
+.smChip.ok{border-color:#86efac;color:#166534;background:#f0fdf4}.smChip.gagal{border-color:#fca5a5;color:#991b1b;background:#fef2f2}
+.smPukal{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:var(--putih)}
+.smPukal.hidden{display:none}
 .alat input{max-width:300px}
 .alat .btn{height:44px}
 .atauGaris{display:flex;align-items:center;gap:12px;margin:14px 0 12px;color:var(--muted);font-size:13px}.atauGaris::before,.atauGaris::after{content:'';flex:1;height:1px;background:var(--line)}
@@ -288,7 +293,7 @@ main > .kosong,#aSistem .kosong{background:var(--putih);border:1px dashed #cfd5d
 .julat label{margin:0;font-weight:500}
 .kadTetapan{background:var(--putih);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:var(--bayang)}
 .kadTetapan h3{margin:0;font-size:16px}
-#aSistem,#aPengguna,#aLog,#aTetapan,#aUmum,#aPantau,#aStat,#aSelamat,#vUtama,#vAdmin{animation:pudar .18s ease-out}
+#aSistem,#aPengguna,#aLog,#aTetapan,#aUmum,#aPantau,#aStat,#aSelamat,#aIntegrasi,#vUtama,#vAdmin{animation:pudar .18s ease-out}
 /* Log masuk: pilihan, kod pengesahan */
 .pilihan{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-size:14px;flex-wrap:wrap}
 label.kotakSemak{display:inline-flex;align-items:center;gap:8px;margin:0;font-weight:500;color:var(--ink);cursor:pointer}
@@ -417,6 +422,7 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
 <div id="latarApp" class="hidden"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-rumah" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol>
+  <symbol id="i-murid" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M15 5.2a3 3 0 0 1 0 5.6"/><path d="M17.5 14.3c1.7.6 2.8 2.2 3 4.7"/></symbol>
   <symbol id="i-urus" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
   <symbol id="i-kunci" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9"/><path d="m17 6 3 3"/><path d="m15 8 2 2"/></symbol>
   <symbol id="i-keluar" viewBox="0 0 24 24"><path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/></symbol>
@@ -505,6 +511,7 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
     <div class="tajuk"><b id="hNama">Portal SMK Jalan Damai</b><span id="hPengguna"></span></div>
     <nav class="menuAtas" aria-label="Menu utama">
       <button id="mUtama" class="on"><svg class="i"><use href="#i-rumah"/></svg><span class="label">Utama</span></button>
+      <button id="mMurid" class="hidden"><svg class="i"><use href="#i-murid"/></svg><span class="label">Senarai murid</span></button>
       <button id="mAdmin" class="hidden"><svg class="i"><use href="#i-urus"/></svg><span class="label">Pentadbir</span></button>
       <span class="pemisah"></span>
       <button id="mBahasa" class="tukarBahasa" title="Bahasa">EN</button>
@@ -536,6 +543,12 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
       <p class="kakiUtama" style="margin-top:6px"><button id="keBaharu">Apa yang baharu</button><span id="versiKaki"></span></p>
     </section>
 
+    <section id="vMurid" class="hidden">
+      <h1 class="salam" style="margin-bottom:4px">Senarai murid</h1>
+      <p class="salamSub" style="margin-bottom:18px">Satu senarai murid dan kelas untuk semua sistem sekolah. Perubahan di sini dihantar ke setiap sistem secara automatik.</p>
+      <div id="smIsi"><div class="kosong">Memuatkan…</div></div>
+    </section>
+
     <section id="vAdmin" class="hidden">
       <h1 class="salam" style="margin-bottom:20px">Pentadbir portal</h1>
       <div id="adminNotis"></div>
@@ -546,6 +559,7 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
         <button data-t="stat">Statistik</button>
         <button data-t="pantau">Pemantauan</button>
         <button data-t="selamat">Keselamatan</button>
+        <button data-t="integrasi">Integrasi</button>
         <button data-t="log">Log aktiviti</button>
         <button data-t="tetapan">Paparan</button>
       </div>
@@ -569,6 +583,7 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
       <div id="aPantau" class="hidden"></div>
       <div id="aStat" class="hidden"></div>
       <div id="aSelamat" class="hidden"></div>
+      <div id="aIntegrasi" class="hidden"></div>
       <div id="aLog" class="hidden">
         <div class="alat"><label for="logTahun" style="margin:0">Tahun</label><select id="logTahun" style="max-width:160px"><option value="">Semasa</option></select></div><div class="skrol"><table class="jadual" id="jLog"></table></div></div>
       <div id="aTetapan" class="hidden">
@@ -648,7 +663,7 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
    KONFIGURASI -- tukar URL ini kepada URL /exec backend portal (Portal_Code_GS)
    ===================================================================== */
 const PORTAL_API = 'https://script.google.com/macros/s/AKfycbxJuHntahTVeEcZ1gKbI-sGISZMLl88uIEXSC9Em1hODtUgPw7ZmHiigR6E1uTSnew/exec';
-const VERSI_PORTAL = '2.1';
+const VERSI_PORTAL = '2.4';
 const LOGO_GANTI = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 4 8 12v18c0 15 10 26 24 30 14-4 24-15 24-30V12z" fill="#1e3a8a"/><path d="M32 4v56c14-4 24-15 24-30V12z" fill="#e8b84b"/></svg>');
 
 const $ = s => document.querySelector(s);
@@ -1097,6 +1112,19 @@ function mampatGambarSegi(fail, saiz) {
    Tambah entri baharu di ATAS setiap kali portal dikemas kini (versi mesti sama dengan VERSI_PORTAL).
    admin: true = dipaparkan kepada pentadbir sahaja. Pengguna melihatnya sekali selepas kemas kini (semua peranti). */
 const APA_BAHARU = [
+  { versi: '2.4', tarikh: 'Disember 2026', perkara: [
+    { t: 'Padanan murid antara sistem kini dibuat di satu tempat. Padanan yang hanya sepadan pada nama (kelas berbeza) tidak lagi digunakan secara automatik sehingga disahkan.', en: 'Student matching across systems now happens in one place; name-only matches are no longer used until confirmed.' },
+    { t: 'Dalam SPP, **Peti Masuk** menghimpunkan amaran kesalahan pengawas, perubahan kelas dan cadangan nombor daftar pengawas untuk disemak.', en: 'SPP now has an **Inbox** for prefect offence alerts, class changes and suggested student numbers.' },
+    { t: 'Kenaikan kelas dibuat melalui Senarai murid sahaja; kad kenaikan kelas dalam tab Integrasi dibuang. Cadangan kelas baharu kini mengenali Peralihan, Tingkatan 6 dan nama kelas bernombor.', admin: true }] },
+  { versi: '2.3', tarikh: 'Disember 2026', perkara: [
+    { t: '**Senarai murid** dalam portal: satu senarai murid dan kelas untuk semua sistem. Tambah murid, pindah kelas, arkib, import dan kenaikan kelas dibuat sekali di sini.', en: '**Student list** in the portal: one list of students and classes for every system.' },
+    { t: 'Peranan baharu **Pengurus Data**: guru yang dilantik pentadbir boleh mengurus senarai murid.', admin: true },
+    { t: 'Dalam SPP, pengawas baharu boleh dipilih terus daripada senarai murid sekolah.', en: 'In SPP, new prefects can be picked straight from the school student list.' }] },
+  { versi: '2.2', tarikh: 'Disember 2026', perkara: [
+    { t: '**Sistem bersepadu**: pengawas dipadankan dengan nombor daftar murid, jadi maklumat pengawas dan rekod disiplin dapat disemak bersama.', en: '**Integrated systems**: prefects are matched to student numbers so prefect and discipline data work together.' },
+    { t: 'Dalam SPP, **rekod disiplin pemohon pengawas** dipaparkan dalam senarai permohonan, dan kesalahan pengawas dalam Sistem Perekodan dimaklumkan kepada guru pengawas.', en: 'In SPP, **prefect applicants\' discipline records** appear in the application list, and prefect offences from the offence system are flagged to prefect teachers.' },
+    { t: 'Dalam Sistem Perekodan, murid yang ialah pengawas ditanda dengan lencana **Pengawas**.', en: 'In the offence system, students who are prefects show a **Prefect** badge.' },
+    { t: 'Tab **Integrasi**: padanan pengawas, kenaikan kelas serentak untuk semua sistem, dan laporan jejak akses data murid.', admin: true }] },
   { versi: '2.1', tarikh: 'Disember 2026', perkara: [
     { t: '**Profil murid** di halaman utama (guru): cari murid atau pengawas dan lihat maklumat daripada SPP dan Sistem Perekodan dalam satu skrin.', en: '**Student profile** on the home page (teachers): search and see SPP and offence-record information on one screen.' },
     { t: 'Sistem dibuka lebih cepat pada waktu sekolah kerana pelayan dikekalkan sedia.', en: 'Systems open faster during school hours because servers are kept ready.' },
@@ -1371,6 +1399,7 @@ function bukaApp() {
   $('#salam').textContent = t(salam()) + ', ' + u.Nama;
   tarikhHariIni();
   $('#mAdmin').classList.toggle('hidden', !u.Pentadbir);
+  $('#mMurid').classList.toggle('hidden', !u.pengurusData || !!u.latihan);
   $('#amaranTotp').classList.toggle('hidden', !(u.Pentadbir && !u.totp && !SS_get('portal_totp_nanti')));
   $('#bannerLatihan').classList.toggle('hidden', !u.latihan);
   $('#seksyenMurid').classList.toggle('hidden', u.Jenis === 'M' || !!u.latihan);
@@ -1394,14 +1423,17 @@ function lukisPengumuman(L) {
 function paparSeksyen(n) {
   $('#vUtama').classList.toggle('hidden', n !== 'utama');
   $('#vAdmin').classList.toggle('hidden', n !== 'admin');
-  $('#mUtama').classList.toggle('on', n === 'utama'); $('#mAdmin').classList.toggle('on', n === 'admin');
+  $('#vMurid').classList.toggle('hidden', n !== 'murid');
+  $('#mUtama').classList.toggle('on', n === 'utama'); $('#mAdmin').classList.toggle('on', n === 'admin'); $('#mMurid').classList.toggle('on', n === 'murid');
   window.scrollTo(0, 0);
+  if (n === 'murid') muatSM();
   if (n === 'admin') {
     tabAdmin('sistem');
   }
 }
 $('#mUtama').onclick = () => { paparSeksyen('utama'); };
 $('#mAdmin').onclick = () => paparSeksyen('admin');
+$('#mMurid').onclick = () => paparSeksyen('murid');
 $('#segarMenu').onclick = () => muatMenu(true);
 
 /* Logo sistem: disimpan dalam peranti mengikut versi, jadi hanya dimuat turun sekali selepas pentadbir menukarnya. */
@@ -1672,8 +1704,259 @@ function tabAdmin(t) {
   $('#aPantau').classList.toggle('hidden', t !== 'pantau');
   $('#aStat').classList.toggle('hidden', t !== 'stat');
   $('#aSelamat').classList.toggle('hidden', t !== 'selamat');
+  $('#aIntegrasi').classList.toggle('hidden', t !== 'integrasi');
+  if (t === 'integrasi') { muatIntegrasi(); return; }
   if (t === 'sistem') { muatSistem(); muatNotisAdmin(); } else if (t === 'pengguna') muatPengguna(); else if (t === 'log') muatLog(); else if (t === 'umum') muatUmum(); else if (t === 'pantau') muatPantau();
   else if (t === 'stat') muatStat(); else if (t === 'selamat') muatSelamat(); else lukisTetapan();
+}
+
+/* ===================== LOGIK MURID (BLOK TULEN) =====================
+ * Keputusan tanpa DOM dan tanpa rangkaian, supaya boleh diuji dengan Node (ujian/logik_murid.js).
+ *   bacaSenarai(teks)  -> {L:[{no, nama, kelas}], salah:[nombor baris]}  (tab, koma atau koma bertitik; tajuk & BOM diabaikan)
+ *   cadangNaik(kelas)  -> kelas tahun depan, '__TAMAT__' (tamat persekolahan) atau '' (tiada cadangan)
+ *   tapisMurid(L, q, kelas) -> baris [no, nama, kelas, ...] yang sepadan dengan carian dan kelas
+ * ==================================================================== */
+const LogikMurid = (() => {
+  function pecah(b) {
+    const pem = b.includes('\t') ? '\t' : (b.split(';').length > b.split(',').length ? ';' : ',');
+    if (pem === '\t') return b.split('\t');
+    const out = []; let cur = '', q = false;
+    for (let i = 0; i < b.length; i++) {
+      const c = b[i];
+      if (q) { if (c === '"' && b[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
+      else if (c === '"') q = true; else if (c === pem) { out.push(cur); cur = ''; } else cur += c;
+    }
+    out.push(cur); return out;
+  }
+  function bacaSenarai(teks) {
+    const L = [], salah = [];
+    String(teks || '').replace(/^﻿/, '').split(/\r?\n/).forEach((b, i) => {
+      if (!b.trim()) return;
+      const k = pecah(b).map(x => x.trim());
+      if (i === 0 && /daftar|^no\b|^nombor/i.test(k[0])) return;
+      if (k.length < 3 || !k[0] || !k[2]) { salah.push(i + 1); return; }
+      L.push({ no: k[0], nama: k[1].replace(/\s+/g, ' '), kelas: k[2].replace(/\s+/g, ' ') });
+    });
+    return { L, salah };
+  }
+  function cadangNaik(kelas) {
+    const k = String(kelas || '').trim().replace(/\s+/g, ' ');
+    let m = /^peralihan\s+(.+)$/i.exec(k); if (m) return '1 ' + m[1];
+    if (/^6\s*atas\b/i.test(k)) return '__TAMAT__';
+    m = /^6\s*rendah\b\s*(.*)$/i.exec(k); if (m) return ('6 Atas ' + m[1]).trim();
+    m = /^((?:t(?:ingkatan)?\.?\s*)?)([1-5])(\s+.+)$/i.exec(k); if (!m) return '';
+    const t = Number(m[2]); return t >= 5 ? '__TAMAT__' : m[1] + (t + 1) + m[3];
+  }
+  function tapisMurid(L, q, kelas) {
+    q = String(q || '').trim().toLowerCase();
+    return (L || []).filter(m => (!kelas || m[2] === kelas) && (!q || (m[0] + ' ' + m[1]).toLowerCase().includes(q)));
+  }
+  return { bacaSenarai, cadangNaik, tapisMurid };
+})();
+/* =================== TAMAT LOGIK MURID (BLOK TULEN) =================== */
+
+/* ---------- Senarai murid induk (2.3) ---------- */
+let SM = null, SM_TAB = 'murid', SM_PILIH = new Set();
+const smKolum = { no: 0, nama: 1, kelas: 2, status: 3, sebab: 4, tarikh: 5 };
+async function muatSM() {
+  try { SM = await api('induk'); lukisSM(); } catch (e) { $('#smIsi').innerHTML = `<div class="kosong">${esc(e.message)}</div>`; }
+}
+async function ubahSM(tindakan, data, mesej) {
+  const r = await api(tindakan, data);
+  SM = r; SM_PILIH.clear(); lukisSM();
+  const g = (r.hasil && r.hasil.segerak && r.hasil.segerak.gagal) || [];
+  toast(g.length ? mesej + ' Tidak dapat dihantar ke: ' + g.join(', ') + '. Portal akan mencuba semula setiap jam.' : mesej, g.length ? 'err' : '');
+  return r;
+}
+function lukisSM() {
+  const el = $('#smIsi');
+  if (!SM.aktif) { lukisMulaSM(); return; }
+  const aktif = SM.murid.filter(m => m[3] === 'AKTIF'), arkib = SM.murid.filter(m => m[3] === 'ARKIB');
+  const sis = SM.sistem.map(x => x.tidakDisokong ? `<span class="smChip" title="${esc(x.ralat)}">${esc(x.nama)}: tidak menggunakan senarai murid</span>`
+    : `<span class="smChip ${x.ok && x.versi >= SM.versi ? 'ok' : 'gagal'}" title="${esc(x.ralat || (x.masa ? 'Dihantar ' + x.masa : ''))}">${esc(x.nama)}: ${x.ok && x.versi >= SM.versi ? 'terkini' : x.ralat ? 'gagal dihantar' : 'menunggu'}</span>`).join('');
+  el.innerHTML = `<div class="angka"><div><b>${aktif.length}</b><span>murid aktif</span></div><div><b>${SM.kelas.length}</b><span>kelas</span></div><div><b>${arkib.length}</b><span>murid arkib</span></div></div>
+    <div class="smSegerak">${sis}<button class="btn sek kecil" id="smSegerak">Hantar semula</button></div>
+    <div class="tab" role="tablist" style="margin:16px 0 14px"><button data-sm="murid" class="${SM_TAB === 'murid' ? 'on' : ''}">Murid</button><button data-sm="kelas" class="${SM_TAB === 'kelas' ? 'on' : ''}">Kelas</button><button data-sm="arkib" class="${SM_TAB === 'arkib' ? 'on' : ''}">Arkib</button></div>
+    <div id="smBadan"></div>`;
+  el.querySelectorAll('[data-sm]').forEach(b => b.onclick = () => { SM_TAB = b.dataset.sm; SM_PILIH.clear(); lukisSM(); });
+  $('#smSegerak').onclick = async () => { $('#smSegerak').disabled = true; try { SM = await api('segerakInduk'); lukisSM(); toast('Senarai dihantar semula.'); } catch (e) { toast(e.message, 'err'); $('#smSegerak').disabled = false; } };
+  if (SM_TAB === 'murid') lukisMuridSM(aktif); else if (SM_TAB === 'kelas') lukisKelasSM(); else lukisArkibSM(arkib);
+}
+function pilihanKelas(sel, kosong) { return (kosong ? `<option value="">${esc(kosong)}</option>` : '') + SM.kelas.map(k => `<option value="${esc(k.kelas)}"${k.kelas === sel ? ' selected' : ''}>${esc(k.kelas)}</option>`).join(''); }
+function jadualSM(L, opt) {
+  const tot = L.length; L = L.slice(0, 400);
+  return `<p style="margin:0 0 6px;font-size:13.5px;color:var(--muted)">${tot} murid${tot > 400 ? ' (400 pertama dipaparkan; gunakan carian atau kelas)' : ''}</p>
+    <div class="skrol"><table class="jadual"><tr><th style="width:36px"><input type="checkbox" id="smSemua" aria-label="Pilih semua yang dipaparkan" style="width:auto;height:auto"></th><th>No. daftar</th><th>Nama</th><th>${opt.arkib ? 'Kelas terakhir' : 'Kelas'}</th>${opt.arkib ? '<th>Sebab</th><th>Tarikh</th>' : ''}<th></th></tr>
+    ${L.map(m => `<tr><td><input type="checkbox" data-pilih="${esc(m[0])}" ${SM_PILIH.has(m[0]) ? 'checked' : ''} aria-label="Pilih ${esc(m[1])}" style="width:auto;height:auto"></td><td>${esc(m[0])}</td><td>${esc(m[1])}</td><td>${esc(m[2])}</td>${opt.arkib ? `<td><small>${esc(m[4])}</small></td><td><small>${esc(String(m[5]).slice(0, 10))}</small></td>` : ''}<td style="text-align:right"><button class="btn sek kecil" data-sunting="${esc(m[0])}">Sunting</button></td></tr>`).join('') || `<tr><td colspan="${opt.arkib ? 7 : 5}" class="kosong">Tiada murid.</td></tr>`}</table></div>`;
+}
+function pasangPilihSM(L, kemas) {
+  const kotak = $('#smBadan');
+  kotak.querySelectorAll('[data-pilih]').forEach(c => c.onchange = () => { c.checked ? SM_PILIH.add(c.dataset.pilih) : SM_PILIH.delete(c.dataset.pilih); kemas(); });
+  const semua = $('#smSemua'); if (semua) semua.onchange = () => { L.slice(0, 400).forEach(m => semua.checked ? SM_PILIH.add(m[0]) : SM_PILIH.delete(m[0])); kotak.querySelectorAll('[data-pilih]').forEach(c => c.checked = semua.checked); kemas(); };
+  kotak.querySelectorAll('[data-sunting]').forEach(b => b.onclick = () => borangMuridSM(SM.murid.find(m => m[0] === b.dataset.sunting)));
+}
+function lukisMuridSM(aktif) {
+  $('#smBadan').innerHTML = `<div class="alat"><input id="smCari" type="search" placeholder="Cari nama atau nombor daftar" aria-label="Cari murid"><select id="smKelas" style="max-width:200px" aria-label="Kelas">${pilihanKelas('', 'Semua kelas')}</select>
+      <button class="btn kecil" id="smTambah">Tambah murid</button><button class="btn sek kecil" id="smImport">Import</button><button class="btn sek kecil" id="smCsv">Muat turun (CSV)</button></div>
+    <div class="smPukal hidden" id="smPukal"><b id="smBil"></b><button class="btn sek kecil" id="smPindah">Pindah kelas</button><button class="btn sek kecil" id="smArkib">Arkibkan</button><button class="btn sek kecil" id="smPadam">Padam</button><button class="btn sek kecil" id="smNyah">Nyahpilih</button></div>
+    <div id="smJadual"></div>`;
+  const tapis = () => LogikMurid.tapisMurid(aktif, $('#smCari').value, $('#smKelas').value);
+  const kemas = () => { const n = SM_PILIH.size; $('#smPukal').classList.toggle('hidden', !n); $('#smBil').textContent = n + ' murid dipilih'; };
+  const lukis = () => { const L = tapis(); $('#smJadual').innerHTML = jadualSM(L, {}); pasangPilihSM(L, kemas); kemas(); };
+  $('#smCari').oninput = lukis; $('#smKelas').onchange = lukis; lukis();
+  $('#smTambah').onclick = () => borangMuridSM(null);
+  $('#smImport').onclick = importSM;
+  $('#smCsv').onclick = () => muatTurunCsv('senarai-murid.csv', [['NoDaftar', 'NamaPenuh', 'Kelas']].concat(tapis().map(m => [m[0], m[1], m[2]])));
+  $('#smNyah').onclick = () => { SM_PILIH.clear(); lukis(); };
+  $('#smPindah').onclick = () => bukaModal('Pindah kelas', `<p>${SM_PILIH.size} murid dipilih.</p><label for="smKe">Kelas baharu</label><input id="smKe" list="smDlKelas" autocomplete="off"><datalist id="smDlKelas">${SM.kelas.map(k => `<option value="${esc(k.kelas)}">`).join('')}</datalist>`,
+    [{ t: 'Batal', c: 'sek' }, { t: 'Pindah', fn: () => ubahSM('pindahKelasInduk', { nos: [...SM_PILIH], Kelas: $('#smKe').value }, 'Murid dipindahkan.') }]);
+  $('#smArkib').onclick = () => bukaModal('Arkibkan murid', `<p>${SM_PILIH.size} murid dipilih. Murid arkib tidak lagi muncul dalam senarai aktif setiap sistem, tetapi rekod mereka kekal dan boleh dipulihkan.</p><label for="smSebab">Sebab</label><select id="smSebab"><option>Berpindah sekolah</option><option>Tamat persekolahan</option><option>Berhenti sekolah</option><option>Lain-lain</option></select>`,
+    [{ t: 'Batal', c: 'sek' }, { t: 'Arkibkan', fn: () => ubahSM('arkibMuridInduk', { nos: [...SM_PILIH], sebab: $('#smSebab').value }, 'Murid diarkibkan.') }]);
+  $('#smPadam').onclick = padamSM;
+}
+async function padamSM() {
+  if (!(await tanya(`Padam ${SM_PILIH.size} murid daripada senarai? Gunakan Arkibkan bagi murid yang berpindah atau tamat. Rekod lama dalam setiap sistem tidak dipadam.`, 'Padam'))) return;
+  try { await ubahSM('padamMuridInduk', { nos: [...SM_PILIH] }, 'Murid dipadam.'); } catch (e) { toast(e.message, 'err'); }
+}
+function lukisArkibSM(arkib) {
+  $('#smBadan').innerHTML = `<div class="alat"><input id="smCari" type="search" placeholder="Cari nama atau nombor daftar" aria-label="Cari murid arkib"></div>
+    <div class="smPukal hidden" id="smPukal"><b id="smBil"></b><button class="btn sek kecil" id="smPulih">Pulihkan</button><button class="btn sek kecil" id="smPadam">Padam</button></div><div id="smJadual"></div>`;
+  const kemas = () => { const n = SM_PILIH.size; $('#smPukal').classList.toggle('hidden', !n); $('#smBil').textContent = n + ' murid dipilih'; };
+  const lukis = () => { const L = LogikMurid.tapisMurid(arkib, $('#smCari').value, ''); $('#smJadual').innerHTML = jadualSM(L, { arkib: true }); pasangPilihSM(L, kemas); kemas(); };
+  $('#smCari').oninput = lukis; lukis();
+  $('#smPulih').onclick = () => bukaModal('Pulihkan murid', `<p>${SM_PILIH.size} murid dipilih.</p><label for="smKe">Kelas (kosongkan untuk kelas terakhir)</label><select id="smKe">${pilihanKelas('', 'Kelas terakhir')}</select>`,
+    [{ t: 'Batal', c: 'sek' }, { t: 'Pulihkan', fn: () => ubahSM('pulihMuridInduk', { nos: [...SM_PILIH], Kelas: $('#smKe').value }, 'Murid dipulihkan.') }]);
+  $('#smPadam').onclick = padamSM;
+}
+function borangMuridSM(m) {
+  const arkib = m && m[3] === 'ARKIB';
+  bukaModal(m ? 'Sunting murid' : 'Tambah murid', `<label for="smNo">Nombor daftar</label><input id="smNo" value="${esc(m ? m[0] : '')}" autocomplete="off">
+    ${m ? '<div class="nota" style="margin:4px 0 8px">Menukar nombor daftar turut memindahkan rekod lama murid ini dalam setiap sistem ke nombor baharu.</div>' : ''}
+    <label for="smNama">Nama penuh</label><input id="smNama" value="${esc(m ? m[1] : '')}" autocomplete="off">
+    <label for="smKls">Kelas${arkib ? ' terakhir' : ''}</label><input id="smKls" list="smDlKelas2" value="${esc(m ? m[2] : '')}" autocomplete="off" ${arkib ? 'disabled' : ''}><datalist id="smDlKelas2">${SM.kelas.map(k => `<option value="${esc(k.kelas)}">`).join('')}</datalist>`,
+    [{ t: 'Batal', c: 'sek' }, { t: 'Simpan', fn: () => ubahSM('simpanMuridInduk', { asal: m ? m[0] : '', NoDaftar: $('#smNo').value, NamaPenuh: $('#smNama').value, Kelas: arkib ? m[2] : $('#smKls').value }, 'Murid disimpan.') }]);
+}
+function lukisKelasSM() {
+  $('#smBadan').innerHTML = `<div class="alat"><input id="smKelasBaru" placeholder="Nama kelas baharu, cth. 1 Amanah" aria-label="Nama kelas baharu"><button class="btn kecil" id="smTambahKelas">Tambah kelas</button><button class="btn sek kecil" id="smNaik">Kenaikan kelas hujung tahun</button></div>
+    <div class="skrol"><table class="jadual"><tr><th>Kelas</th><th style="text-align:right">Bil. murid</th><th></th></tr>
+    ${SM.kelas.map(k => `<tr><td>${esc(k.kelas)}</td><td style="text-align:right">${k.bil}</td><td style="text-align:right;white-space:nowrap"><button class="btn sek kecil" data-namak="${esc(k.kelas)}">Tukar nama</button> <button class="btn sek kecil" data-padamk="${esc(k.kelas)}"${k.bil ? ' disabled title="Pindahkan atau arkibkan murid dahulu"' : ''}>Padam</button></td></tr>`).join('') || '<tr><td colspan="3" class="kosong">Belum ada kelas.</td></tr>'}</table></div>
+    ${SM.pentadbir ? `<div class="kadTetapan" style="margin-top:18px"><h3>Lepaskan senarai induk</h3><p style="margin:4px 0 12px;color:var(--muted);font-size:14px">Setiap sistem kembali mengurus senarai murid sendiri. Senarai dalam portal disimpan tetapi tidak lagi dihantar.</p><button class="btn sek kecil" id="smLepas">Lepaskan</button></div>` : ''}`;
+  $('#smTambahKelas').onclick = () => ubahSM('tambahKelasInduk', { nama: $('#smKelasBaru').value }, 'Kelas ditambah.').catch(e => toast(e.message, 'err'));
+  $('#smBadan').querySelectorAll('[data-namak]').forEach(b => b.onclick = () => bukaModal('Tukar nama kelas', `<p>Kelas semasa: <b>${esc(b.dataset.namak)}</b>. Semua murid dalam kelas ini, dan label kelas pada rekod aktif dalam setiap sistem, turut dikemas kini.</p><label for="smNamaK">Nama baharu</label><input id="smNamaK" value="${esc(b.dataset.namak)}">`,
+    [{ t: 'Batal', c: 'sek' }, { t: 'Simpan', fn: () => ubahSM('namaKelasInduk', { lama: b.dataset.namak, baru: $('#smNamaK').value }, 'Nama kelas ditukar.') }]));
+  $('#smBadan').querySelectorAll('[data-padamk]').forEach(b => b.onclick = async () => { if (await tanya(`Padam kelas ${esc(b.dataset.padamk)}?`, 'Padam')) ubahSM('padamKelasInduk', { nama: b.dataset.padamk }, 'Kelas dipadam.').catch(e => toast(e.message, 'err')); });
+  $('#smNaik').onclick = kenaikanSM;
+  const lp = $('#smLepas'); if (lp) lp.onclick = async () => { if (!(await tanya('Lepaskan senarai induk? Setiap sistem akan kembali mengurus senarai murid sendiri.', 'Lepaskan'))) return;
+    try { const r = await api('lepasInduk'); const g = r.sistem.filter(x => !x.ok); toast(g.length ? 'Tidak dapat dihantar ke: ' + g.map(x => x.nama).join(', ') : 'Senarai induk dilepaskan.', g.length ? 'err' : ''); muatSM(); } catch (e) { toast(e.message, 'err'); } };
+}
+function kenaikanSM() {
+  const K = SM.kelas.filter(k => k.bil);
+  bukaModal('Kenaikan kelas hujung tahun', `<p style="margin-top:0">Pilih kelas baharu bagi setiap kelas. Biarkan kosong jika tidak berubah. Pilih <b>Tamat persekolahan</b> untuk mengarkibkan murid kelas itu.</p>
+    <datalist id="smDlNaik"><option value="Tamat persekolahan">${SM.kelas.map(k => `<option value="${esc(k.kelas)}">`).join('')}</datalist>
+    <div class="skrol" style="max-height:50vh;overflow:auto"><table class="jadual"><tr><th>Kelas sekarang</th><th style="text-align:right">Murid</th><th>Kelas baharu</th></tr>
+    ${K.map((k, i) => `<tr><td>${esc(k.kelas)}</td><td style="text-align:right">${k.bil}</td><td><input data-naik="${i}" list="smDlNaik" value="${esc(cadangNaik(k.kelas))}" autocomplete="off" aria-label="Kelas baharu bagi ${esc(k.kelas)}"></td></tr>`).join('')}</table></div>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:10px"><input type="checkbox" id="smNaikPadam" checked style="width:auto;height:auto"> Padam kelas yang kosong selepas kenaikan</label>
+    <p id="smNaikHasil" style="font-size:14px;margin:10px 0 0"></p>`,
+    [{ t: 'Batal', c: 'sek' },
+     { t: 'Semak', c: 'sek', fn: async () => { const r = await api('kenaikanInduk', { peta: petaNaik(K), uji: true }); $('#smNaikHasil').innerHTML = `<b>${r.hasil ? r.hasil.naik : r.naik}</b> murid naik kelas, <b>${r.hasil ? r.hasil.tamat : r.tamat}</b> tamat persekolahan. Tekan Terapkan untuk meneruskan.`; return false; } },
+     { t: 'Terapkan', fn: async () => { if (!(await tanyaSegera('Terapkan kenaikan kelas kepada semua sistem?'))) return false; await ubahSM('kenaikanInduk', { peta: petaNaik(K), padamKosong: $('#smNaikPadam').checked }, 'Kenaikan kelas diterapkan.'); } }]);
+  $('#modal .isi').classList.add('lebar');
+}
+function cadangNaik(k) { const c = LogikMurid.cadangNaik(k); return c === '__TAMAT__' ? 'Tamat persekolahan' : c; }
+function petaNaik(K) { const o = {}; document.querySelectorAll('[data-naik]').forEach(i => { const v = i.value.trim(); if (v) o[K[Number(i.dataset.naik)].kelas] = /^tamat persekolahan$/i.test(v) ? '__TAMAT__' : v; }); return o; }
+function importSM() {
+  bukaModal('Import murid', `<p style="margin-top:0">Tampal senarai (satu baris seorang: nombor daftar, nama, kelas; dipisahkan dengan tab atau koma) atau pilih fail CSV. Murid baharu ditambah; murid sedia ada dikemas kini nama dan kelasnya.</p>
+    <textarea id="smImpTeks" rows="8" placeholder="12345, AHMAD BIN ALI, 1 Amanah"></textarea>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px"><input type="file" id="smImpFail" accept=".csv,.txt" style="max-width:260px"><label style="margin:0;display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="smImpKemas" checked style="width:auto;height:auto"> Kemas kini murid sedia ada</label></div>
+    <div id="smImpHasil" style="font-size:14px;margin-top:10px"></div>`,
+    [{ t: 'Batal', c: 'sek' },
+     { t: 'Semak', c: 'sek', fn: async () => { const r = await jalanImport(true); const h = r.hasil || r;
+         $('#smImpHasil').innerHTML = `<b>${h.baharu}</b> murid baharu, <b>${h.kemas}</b> dikemas kini, ${h.sama} tidak berubah${h.arkib ? `, <span style="color:var(--merah)">${h.arkib} ada dalam arkib (diabaikan; pulihkan dahulu)</span>` : ''}.${h.ralat.length ? `<br><span style="color:var(--merah)">${h.ralat.map(esc).join('<br>')}</span>` : ''}`; return false; } },
+     { t: 'Import', fn: async () => { await jalanImport(false); } }]);
+  $('#modal .isi').classList.add('lebar');
+  $('#smImpFail').onchange = () => { const f = $('#smImpFail').files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { $('#smImpTeks').value = String(r.result); }; r.readAsText(f); };
+}
+async function jalanImport(uji) {
+  const { L, salah } = LogikMurid.bacaSenarai($('#smImpTeks').value);
+  if (!L.length) throw new Error('Tiada baris yang sah. Setiap baris perlu nombor daftar, nama dan kelas.');
+  if (salah.length) toast(salah.length + ' baris tidak lengkap diabaikan (baris ' + salah.slice(0, 8).join(', ') + ').', 'err');
+  if (uji) return api('importInduk', { senarai: L, uji: true, kemasKini: $('#smImpKemas').checked });
+  return ubahSM('importInduk', { senarai: L, kemasKini: $('#smImpKemas').checked }, 'Import selesai.');
+}
+function lukisMulaSM() {
+  const el = $('#smIsi');
+  if (!SM.pentadbir) { el.innerHTML = '<div class="kosong">Senarai murid belum dimulakan. Minta pentadbir portal memulakannya.</div>'; return; }
+  el.innerHTML = `<div class="kadTetapan"><h3>Mulakan senarai murid</h3>
+    <p style="margin:4px 0 12px;color:var(--muted);font-size:14px">Salin senarai murid, murid arkib dan kelas daripada satu sistem sebagai permulaan. Selepas ini, senarai murid diurus di sini sahaja dan pengurusan senarai nama dalam setiap sistem menjadi baca sahaja.</p>
+    <label for="smSumber">Ambil daripada</label><select id="smSumber" style="max-width:360px">${SM.sistem.map(x => `<option value="${esc(x.id)}"${/perekodan|kesalahan|disiplin/i.test(x.nama) ? ' selected' : ''}>${esc(x.nama)}</option>`).join('')}</select>
+    <div id="smMulaHasil" style="font-size:14px;margin:10px 0"></div>
+    <div style="display:flex;gap:8px"><button class="btn sek kecil" id="smMulaUji">Semak</button><button class="btn kecil" id="smMula" disabled>Mulakan</button></div></div>`;
+  $('#smMulaUji').onclick = async () => { $('#smMulaUji').disabled = true;
+    try { const r = await api('mulaInduk', { sistem: $('#smSumber').value, uji: true });
+      $('#smMulaHasil').innerHTML = `${esc(r.sistem)}: <b>${r.aktif}</b> murid aktif, <b>${r.arkib}</b> murid arkib, <b>${r.kelas}</b> kelas${r.diabaikan ? `, ${r.diabaikan} baris diabaikan (nombor kosong atau berulang)` : ''}.${r.adaSedia ? ' <span style="color:var(--merah)">Senarai lama dalam portal akan diganti.</span>' : ''}`;
+      $('#smMula').disabled = false; } catch (e) { toast(e.message, 'err'); } finally { $('#smMulaUji').disabled = false; } };
+  $('#smMula').onclick = async () => { if (!(await tanya('Mulakan senarai murid induk? Pengurusan senarai nama dalam setiap sistem akan dikunci dan diurus di sini.', 'Mulakan'))) return;
+    try { const r = await api('mulaInduk', { sistem: $('#smSumber').value }); toast(`Senarai murid dimulakan: ${r.aktif} murid aktif.`); muatSM(); } catch (e) { toast(e.message, 'err'); } };
+}
+
+/* ---------- Integrasi antara sistem (2.2) ---------- */
+let INT = null, PADAN = null;
+const KAEDAH = { SPP: 'No. daftar dalam SPP', SPP_TIADA: 'No. daftar dalam SPP tiada dalam senarai murid', CADANGAN: 'Cadangan (nama + kelas), menunggu pengesahan Admin SPP', PERLU_DISAHKAN: 'Nama sahaja sepadan: perlu disahkan dalam SPP', '': 'Tiada padanan' };
+async function muatIntegrasi(padanan) {
+  const el = $('#aIntegrasi');
+  if (!INT) el.innerHTML = '<div class="kosong">Memuatkan…</div>';
+  try { INT = await api('integrasi', { padanan: !!padanan }); if (INT.padanan) PADAN = INT.padanan; lukisIntegrasi(); }
+  catch (e) { el.innerHTML = `<div class="kosong">${esc(e.message)}</div>`; }
+}
+function lukisIntegrasi() {
+  const m = INT, pil = (nama, sel) => `<select id="${nama}"><option value="">Teka ikut nama sistem</option>${m.sistem.map(x => `<option value="${esc(x.id)}"${sel && sel.id === x.id ? ' selected' : ''}>${esc(x.nama)}</option>`).join('')}</select>`;
+  const t = m.terakhir, kotak = 'margin:4px 0 12px;color:var(--muted);font-size:14px';
+  $('#aIntegrasi').innerHTML = `
+    <div class="kadTetapan"><h3>Sistem yang disepadukan</h3><p style="${kotak}">Integrasi menghubungkan senarai pengawas dengan rekod disiplin murid. Portal menjalankannya setiap jam bersama pemantauan.</p>
+      <div class="baris2"><div><label for="inSpp">Sumber pengawas</label>${pil('inSpp', m.spp)}</div><div><label for="inDm">Sumber rekod disiplin</label>${pil('inDm', m.dm)}</div></div>
+      <p style="margin:12px 0;font-size:14px">${m.spp && m.dm ? `Digunakan: <b>${esc(m.spp.nama)}</b> dan <b>${esc(m.dm.nama)}</b>` : '<span style="color:var(--merah)">Sistem belum dikenal pasti. Pilih kedua-duanya.</span>'}</p>
+      <p style="margin:0 0 12px;font-size:14px">Jalan terakhir: <b>${t ? esc(t.masa) : 'belum pernah'}</b>${t ? (t.ok ? ` · ${t.padan}/${t.pengawas} pengawas dipadankan · ${t.lencana} lencana · ${t.amaran} amaran baharu` : ` · <span style="color:var(--merah)">${esc(t.sebab)}</span>`) : ''}<br>
+        Selaras status pengawas: <b>${esc(m.selarasPengawas || 'belum pernah')}</b></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn kecil" id="inSimpan">Simpan pilihan</button><button class="btn sek kecil" id="inJalan">Jalankan sekarang</button></div></div>
+    <div class="kadTetapan"><h3>Padanan pengawas dengan nombor daftar</h3><p style="${kotak}">Setiap pengawas dalam ${esc(m.spp ? m.spp.nama : 'SPP')} dipadankan dengan murid dalam ${esc(m.dm ? m.dm.nama : 'Sistem Perekodan')}: ID yang sama, kemudian nama dan kelas. Padanan nama sahaja perlu disemak. Pilihan anda tidak diubah oleh padanan automatik.</p>
+      <div id="inPadan">${PADAN ? '' : '<button class="btn sek kecil" id="inMuatPadan">Semak padanan</button>'}</div></div>
+    <div class="kadTetapan"><h3>Kenaikan kelas</h3><p style="${kotak}">Kenaikan kelas, pindah kelas dan import murid dibuat dalam <b>Senarai murid</b>, dan dihantar ke setiap sistem secara automatik.</p><button class="btn sek kecil" id="inKeSM">Buka Senarai murid</button></div>
+    <div class="kadTetapan"><h3>Jejak akses data murid</h3><p style="${kotak}">Siapa melihat atau mencetak profil murid dan pengawas, dalam portal dan setiap sistem.</p>
+      <div class="alat" style="margin-bottom:8px"><select id="inJejakHari" style="max-width:160px"><option value="7">7 hari</option><option value="30" selected>30 hari</option><option value="90">90 hari</option><option value="365">Setahun</option></select>
+        <input id="inJejakCari" type="search" placeholder="Tapis nama, murid atau sistem"><button class="btn sek kecil" id="inJejak">Papar</button><button class="btn sek kecil hidden" id="inJejakCsv">Muat turun (CSV)</button></div>
+      <div id="inJejakHasil"></div></div>`;
+  const b = (id, fn) => { const x = $('#' + id); if (x) x.onclick = async () => { x.disabled = true; try { await fn(); } catch (e) { toast(e.message, 'err'); } finally { x.disabled = false; } }; };
+  b('inSimpan', async () => { INT = await api('tetapIntegrasi', { spp: $('#inSpp').value, dm: $('#inDm').value }); PADAN = null; toast('Pilihan disimpan.'); lukisIntegrasi(); });
+  b('inJalan', async () => { const r = await api('jalankanIntegrasi'); toast(r.ok ? 'Integrasi selesai: ' + r.padan + ' pengawas dipadankan.' : r.sebab, r.ok ? '' : 'err'); muatIntegrasi(); });
+  b('inMuatPadan', () => muatIntegrasi(true));
+  if (PADAN) lukisPadanan();
+  pasangJejak();
+  const keSM = $('#inKeSM'); if (keSM) keSM.onclick = () => paparSeksyen('murid');
+}
+function lukisPadanan() {
+  const bil = { ok: PADAN.filter(r => r.Kaedah === 'SPP').length, cad: PADAN.filter(r => r.Kaedah === 'CADANGAN' || r.Kaedah === 'PERLU_DISAHKAN').length, tiada: PADAN.filter(r => !r.Kaedah || r.Kaedah === 'SPP_TIADA').length };
+  $('#inPadan').innerHTML = `<div class="angka" style="margin:0 0 10px"><div><b>${bil.ok}</b><span>disahkan dalam SPP</span></div><div><b>${bil.cad}</b><span>menunggu pengesahan</span></div><div><b>${bil.tiada}</b><span>tiada padanan</span></div></div>
+    <p style="margin:0 0 10px;font-size:14px;color:var(--muted)">Senarai rujukan: ${esc(INT.sumberMurid || '')}. Cadangan dihantar ke Peti Masuk SPP setiap jam; Admin SPP mengesahkannya, atau menetapkan No. daftar dalam borang pengawas.</p>
+    <div class="alat"><select id="inPadanTapis" style="max-width:220px" aria-label="Tapis"><option value="">Semua pengawas</option><option value="semak" selected>Belum disahkan</option></select><button class="btn sek kecil" id="inMuatPadan2">Muat semula</button></div>
+    <div class="skrol"><table class="jadual" id="inJPadan"></table></div>`;
+  const lukis = () => {
+    const f = $('#inPadanTapis').value, L = PADAN.filter(r => !f || r.Kaedah !== 'SPP');
+    $('#inJPadan').innerHTML = `<tr><th>Pengawas</th><th>Murid</th><th>Status</th></tr>` + (L.length ? L.map(r => `<tr><td><b>${esc(r.Nama)}</b><br><small>${esc(r.kelas || '')} · ID ${esc(r.IDPengawas)}${r.status && r.status !== 'Aktif' ? ' · ' + esc(r.status) : ''}</small></td>
+      <td>${r.calon ? `${esc(r.calon)}${r.muridNama ? `<br><small>${esc(r.muridNama)} (${esc(r.muridKelas)})</small>` : ''}` : '<small>-</small>'}</td><td><small>${esc(KAEDAH[r.Kaedah] || r.Kaedah)}</small></td></tr>`).join('') : '<tr><td colspan="3" class="kosong">Semua pengawas telah disahkan.</td></tr>');
+  };
+  $('#inPadanTapis').onchange = lukis; $('#inMuatPadan2').onclick = () => muatIntegrasi(true); lukis();
+}
+let JEJAK = [];
+function pasangJejak() {
+  const lukis = () => {
+    const q = $('#inJejakCari').value.trim().toLowerCase(), L = JEJAK.filter(x => !q || [x.sistem, x.pengguna, x.tindakan, x.butiran].join(' ').toLowerCase().includes(q));
+    $('#inJejakHasil').innerHTML = L.length ? `<p style="margin:0 0 6px;font-size:13.5px;color:var(--muted)">${L.length} catatan</p><div class="skrol" style="max-height:420px"><table class="jadual"><tr><th>Masa</th><th>Sistem</th><th>Pengguna</th><th>Tindakan</th><th>Butiran</th></tr>${L.slice(0, 500).map(x => `<tr><td><small>${esc(x.masa)}</small></td><td>${esc(x.sistem)}</td><td>${esc(x.pengguna)}</td><td><small>${esc(x.tindakan)}</small></td><td><small>${esc(x.butiran)}</small></td></tr>`).join('')}</table></div>` : '<div class="kosong">Tiada catatan.</div>';
+    $('#inJejakCsv').onclick = () => muatTurunCsv('jejak-akses-murid.csv', [['Masa', 'Sistem', 'Pengguna', 'Tindakan', 'Butiran']].concat(L.map(x => [x.masa, x.sistem, x.pengguna, x.tindakan, x.butiran])));
+  };
+  $('#inJejak').onclick = async () => { const b = $('#inJejak'); b.disabled = true; $('#inJejakHasil').innerHTML = '<div class="kosong">Memuatkan…</div>';
+    try { const r = await api('jejakAkses', { hari: $('#inJejakHari').value }); JEJAK = r.senarai; lukis(); $('#inJejakCsv').classList.remove('hidden');
+      if (r.ralat.length) toast('Tidak lengkap: ' + r.ralat.join('; '), 'err'); } catch (e) { $('#inJejakHasil').innerHTML = `<div class="kosong">${esc(e.message)}</div>`; } finally { b.disabled = false; } };
+  $('#inJejakCari').oninput = () => { if (JEJAK.length) lukis(); };
 }
 
 /* ---------- Sistem ---------- */
@@ -2068,12 +2351,13 @@ function borangPengguna(u) {
       <div><label for="uAktif">Status</label><select id="uAktif"><option value="YA">Aktif</option><option value="TIDAK" ${u.Aktif === 'TIDAK' ? 'selected' : ''}>Tidak aktif</option></select></div>
       <div><label for="uAdmin">Pentadbir portal</label><select id="uAdmin"><option value="TIDAK">Tidak</option><option value="YA" ${u.Pentadbir === 'YA' ? 'selected' : ''}>Ya</option></select></div>
     </div>
+    ${u.Jenis === 'M' ? '' : `<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:10px"><input type="checkbox" id="uPengurus" ${u.PengurusData ? 'checked' : ''} style="width:auto;height:auto"> Pengurus Data: boleh mengurus Senarai murid (murid, kelas, kenaikan kelas, import)</label>`}
     <label for="uTamat">Akaun tamat pada (pilihan)</label><input id="uTamat" type="date" value="${esc(u.Tamat || '')}">
     <label for="uKl">${baru ? 'Kata laluan sementara' : 'Tetapkan semula kata laluan (kosongkan jika tidak)'}</label><input id="uKl" type="text" autocomplete="off">
     <div class="nota">Kata laluan yang ditetapkan oleh pentadbir wajib ditukar oleh pengguna pada log masuk seterusnya. Menyahaktifkan akaun menutup akses ke SEMUA sistem melalui portal serta-merta (log masuk terus ke setiap sistem tidak terjejas).</div>`, [
     { t: 'Batal', c: 'sek' },
     { t: 'Simpan', fn: async () => {
-        PG = await api('simpanPengguna', { IDPortal: u.IDPortal || '', Nama: $('#uNama').value, Login: $('#uLogin').value, Jenis: $('#uJenis').value, Aktif: $('#uAktif').value, Pentadbir: $('#uAdmin').value, KataLaluan: $('#uKl').value, Tamat: $('#uTamat').value });
+        PG = await api('simpanPengguna', { IDPortal: u.IDPortal || '', Nama: $('#uNama').value, Login: $('#uLogin').value, Jenis: $('#uJenis').value, Aktif: $('#uAktif').value, Pentadbir: $('#uAdmin').value, PengurusData: $('#uPengurus') && $('#uPengurus').checked ? 'YA' : 'TIDAK', KataLaluan: $('#uKl').value, Tamat: $('#uTamat').value });
         lukisPengguna(); toast('Pengguna disimpan.');
     } }]);
 }
