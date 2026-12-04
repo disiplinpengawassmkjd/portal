@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="ms" data-panel="SEDERHANA">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -68,6 +68,23 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0 4px}
 .skrin .panel{display:flex;align-items:center;justify-content:center;padding:48px 32px}
 .skrin .borang{width:100%;max-width:380px}
 .skrin .borang.lebar{max-width:520px}
+/* Saiz panel log masuk (Tetapan > Paparan): skrin log masuk & tukar kata laluan; pendaftaran kekal lebar */
+@media(min-width:881px){
+  html[data-panel="SEDERHANA"] #vLogin,html[data-panel="SEDERHANA"] #vTukar{grid-template-columns:minmax(0,1fr) clamp(380px,34vw,460px)}
+  html[data-panel="SEDERHANA"] #vLogin .borang,html[data-panel="SEDERHANA"] #vTukar .borang{max-width:340px}
+  html[data-panel="KECIL"] #vLogin,html[data-panel="KECIL"] #vTukar{grid-template-columns:minmax(0,1fr) clamp(340px,27vw,390px)}
+  html[data-panel="KECIL"] #vLogin .borang,html[data-panel="KECIL"] #vTukar .borang{max-width:300px}
+  html[data-panel="KECIL"] .skrin .panel{padding:40px 24px}
+  html[data-panel="KECIL"] #vLogin h1,html[data-panel="KECIL"] #vTukar h1{font-size:23px}
+}
+.pilihPanel{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
+.pilihPanel label{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;margin:0;font-weight:600;font-size:14px}
+.pilihPanel label:has(input:checked){border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}
+.pilihPanel input{position:absolute;opacity:0;pointer-events:none}
+.pilihPanel .mini{display:flex;height:64px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.pilihPanel .mini i{background:linear-gradient(160deg,#3d6aa8,#16305f)}.pilihPanel .mini b{background:#fff;display:flex;align-items:center;justify-content:center}
+.pilihPanel .mini b::after{content:"";width:60%;height:34%;border-radius:3px;background:var(--line2);box-shadow:0 -12px 0 -6px var(--line2)}
+.pilihPanel small{font-weight:400;color:var(--muted)}
 .skrin h1{font-size:26px;font-weight:700;letter-spacing:-.01em;margin:0;color:var(--ink)}
 .skrin .sub{color:var(--muted);font-size:15px;margin:8px 0 8px}
 .pautan{display:inline-block;margin-top:22px;font-size:14px;font-weight:500}
@@ -358,7 +375,8 @@ window.pasangGayaTeks = function (el, x) {
   el.style.fontFamily = x.jenis === 'serif' ? 'Georgia,"Times New Roman",serif' : '';
 };
 try { var _l = localStorage.getItem('portal_logo'); if (_l && /^data:image\//.test(_l)) document.getElementById('splashLogo').src = _l;
-  var _j = JSON.parse(localStorage.getItem('portal_jenama') || 'null'); if (_j) { if (_j.s) document.getElementById('splashSek').textContent = _j.s; if (_j.p) document.getElementById('splashPortal').textContent = _j.p;
+  var _j = JSON.parse(localStorage.getItem('portal_jenama') || 'null'); if (_j && _j.pl) document.documentElement.setAttribute('data-panel', _j.pl);
+  if (_j) { if (_j.s) document.getElementById('splashSek').textContent = _j.s; if (_j.p) document.getElementById('splashPortal').textContent = _j.p;
     if (_j.g) { pasangGayaTeks(document.getElementById('splashSek'), _j.g.sekolah); pasangGayaTeks(document.getElementById('splashPortal'), _j.g.portal); } } } catch (e) {}
 document.getElementById('splashLogo').onerror = function () { this.onerror = null; this.style.visibility = 'hidden'; };
 </script>
@@ -530,6 +548,11 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn kecil" id="tsSimpanGaya">Simpan gaya</button><button class="btn sek kecil" id="tsGayaAsal">Tetapkan semula</button></div>
         </div>
         <div class="kadTetapan">
+          <h3>Saiz panel log masuk</h3>
+          <div class="nota" style="margin-top:0">Lebar panel putih yang memuatkan borang log masuk pada komputer. Panel lebih kecil memberi lebih ruang kepada gambar sekolah. Di telefon, borang sentiasa memenuhi lebar skrin.</div>
+          <div class="pilihPanel" id="tsPanel"></div>
+        </div>
+        <div class="kadTetapan">
           <h3>Album gambar log masuk</h3>
           <div class="nota" style="margin-top:0">Gambar latar skrin log masuk bertukar setiap hari mengikut susunan di bawah, kemudian berulang dari awal. Semua peranti memaparkan gambar yang sama pada hari yang sama. Maksimum 20 gambar.</div>
           <div id="tsAlbum"></div>
@@ -572,7 +595,7 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
    KONFIGURASI -- tukar URL ini kepada URL /exec backend portal (Portal_Code_GS)
    ===================================================================== */
 const PORTAL_API = 'https://script.google.com/macros/s/AKfycbxJuHntahTVeEcZ1gKbI-sGISZMLl88uIEXSC9Em1hODtUgPw7ZmHiigR6E1uTSnew/exec';
-const VERSI_PORTAL = '1.9';
+const VERSI_PORTAL = '1.9.1';
 const LOGO_GANTI = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 4 8 12v18c0 15 10 26 24 30 14-4 24-15 24-30V12z" fill="#1e3a8a"/><path d="M32 4v56c14-4 24-15 24-30V12z" fill="#e8b84b"/></svg>');
 
 const $ = s => document.querySelector(s);
@@ -1019,6 +1042,9 @@ function mampatGambarSegi(fail, saiz) {
    Tambah entri baharu di ATAS setiap kali portal dikemas kini (versi mesti sama dengan VERSI_PORTAL).
    admin: true = dipaparkan kepada pentadbir sahaja. Pengguna melihatnya sekali selepas kemas kini (semua peranti). */
 const APA_BAHARU = [
+  { versi: '1.9.1', tarikh: 'Disember 2026', perkara: [
+    { t: 'Panel log masuk kini lebih kecil, memberi lebih ruang kepada gambar sekolah.', en: 'The sign-in panel is now narrower, giving more room to the school picture.' },
+    { t: '**Saiz panel log masuk** (Kecil, Sederhana, Besar) boleh dipilih dalam Pentadbir > Paparan.', admin: true }] },
   { versi: '1.9', tarikh: 'Disember 2026', perkara: [
     { t: '**Gambar skrin log masuk dimuat lebih cepat**, terutama di telefon, dan gambar hari ini terus dipaparkan tanpa menunggu.', en: '**The sign-in picture loads faster**, especially on phones, and today\'s picture appears straight away.' },
     { t: '**Gambar khas ikut tarikh** dalam album log masuk (contohnya Hari Kemerdekaan, Hari Guru), boleh diulang setiap tahun.', admin: true },
@@ -2274,7 +2300,9 @@ function pasangJenama() {
     document.querySelectorAll('.skrin .namaSekolah').forEach(el => pasangGayaTeks(el, gaya.sekolah));
     document.querySelectorAll('.skrin .namaPortal').forEach(el => pasangGayaTeks(el, gaya.portal));
   }
-  try { SIMPAN.jenama.set(JSON.stringify({ s: sek, p: label, g: gaya })); } catch (e) {}
+  const pl = (S.info && S.info.panelLogin) || 'SEDERHANA';
+  document.documentElement.setAttribute('data-panel', pl);
+  try { SIMPAN.jenama.set(JSON.stringify({ s: sek, p: label, g: gaya, pl })); } catch (e) {}
 }
 async function muatPaparan() {
   pasangJenama();
@@ -2307,7 +2335,7 @@ function mampatGambar(fail, maks, mime) {
 function lukisTetapan() {
   const I = S.info || {};
   $('#tsNama').value = I.nama || ''; $('#tsSek').value = I.sekolah || ''; $('#tsTeksPortal').value = I.teksPortal || '';
-  lukisGaya(); lukisAlbum();
+  lukisGaya(); lukisAlbum(); lukisPanel();
   $('#tsGambar').innerHTML = Object.keys(JENIS_GAMBAR).filter(j => j !== 'LOGIN').map(j => {
     const J = JENIS_GAMBAR[j], ada = !!GAMBAR[j];
     return `<div class="gambarPratonton">
@@ -2389,6 +2417,17 @@ $('#tsSimpanGaya').onclick = async () => {
   catch (e) { toast(e.message, 'err'); }
 };
 $('#tsGayaAsal').onclick = () => { lukisGaya(true); toast('Gaya asal dipaparkan. Tekan Simpan gaya untuk menggunakannya.'); };
+
+/* ---------- Saiz panel log masuk ---------- */
+function lukisPanel() {
+  const kini = (S.info && S.info.panelLogin) || 'SEDERHANA';
+  $('#tsPanel').innerHTML = [['KECIL', 'Kecil', 'Gambar paling luas', 72, 28], ['SEDERHANA', 'Sederhana', 'Seimbang (lalai)', 64, 36], ['BESAR', 'Besar', 'Panel paling luas', 54, 46]].map(([v, t, k, a, b]) =>
+    `<label><input type="radio" name="tsPanel" value="${v}"${v === kini ? ' checked' : ''}><span class="mini"><i style="flex:${a}"></i><b style="flex:${b}"></b></span>${t}<small>${k}</small></label>`).join('');
+  $('#tsPanel').querySelectorAll('input').forEach(r => r.onchange = async () => {
+    try { S.info = await api('simpanTetapan', { PanelLogin: r.value }); pasangJenama(); toast('Saiz panel log masuk disimpan.'); }
+    catch (e) { toast(e.message, 'err'); lukisPanel(); }
+  });
+}
 
 /* ---------- Album gambar log masuk ---------- */
 let ALBUM = null;                 // { senarai: [{id, kecil, dari, hingga, tahunan}], hariIni, jadual: [{tarikh, id}], maks, semakDrive }
