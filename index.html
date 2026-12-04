@@ -671,7 +671,7 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
    KONFIGURASI -- tukar URL ini kepada URL /exec backend portal (Portal_Code_GS)
    ===================================================================== */
 const PORTAL_API = 'https://script.google.com/macros/s/AKfycbxJuHntahTVeEcZ1gKbI-sGISZMLl88uIEXSC9Em1hODtUgPw7ZmHiigR6E1uTSnew/exec';
-const VERSI_PORTAL = '2.6';
+const VERSI_PORTAL = '2.7';
 const LOGO_GANTI = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 4 8 12v18c0 15 10 26 24 30 14-4 24-15 24-30V12z" fill="#1e3a8a"/><path d="M32 4v56c14-4 24-15 24-30V12z" fill="#e8b84b"/></svg>');
 
 const $ = s => document.querySelector(s);
@@ -1120,6 +1120,8 @@ function mampatGambarSegi(fail, saiz) {
    Tambah entri baharu di ATAS setiap kali portal dikemas kini (versi mesti sama dengan VERSI_PORTAL).
    admin: true = dipaparkan kepada pentadbir sahaja. Pengguna melihatnya sekali selepas kemas kini (semua peranti). */
 const APA_BAHARU = [
+  { versi: '2.7', tarikh: 'Disember 2026', perkara: [
+    { t: 'Senarai murid: **Templat Excel** (kosong atau dengan senarai semasa) dan import terus fail **.xlsx**. Nombor daftar dengan sifar di hadapan dikekalkan.', admin: true }] },
   { versi: '2.6', tarikh: 'Disember 2026', perkara: [
     { t: 'Carian **Profil murid** di halaman utama dibuang. Sejarah murid masih boleh dilihat dalam Senarai murid > Sunting.', en: 'The **Student profile** search on the home page has been removed.' }] },
   { versi: '2.5', tarikh: 'Disember 2026', perkara: [
@@ -1710,6 +1712,8 @@ function tabAdmin(t) {
  *   cadangNaik(kelas)  -> kelas tahun depan, '__TAMAT__' (tamat persekolahan) atau '' (tiada cadangan)
  *   tapisMurid(L, q, kelas) -> baris [no, nama, kelas, ...] yang sepadan dengan carian dan kelas
  *   kumpulanPendua(L)  -> [[baris, baris, ...]] murid yang namanya sama tetapi nombor daftar berlainan (kemungkinan pendua)
+ *   nilaiSel(v)        -> teks bagi satu sel Excel (ExcelJS: nombor, teks kaya, formula, pautan, tarikh)
+ *   barisKeTeks(rows)  -> baris Excel [[sel, sel, sel]] sebagai teks berpisah tab untuk bacaSenarai
  * ==================================================================== */
 const LogikMurid = (() => {
   function pecah(b) {
@@ -1751,7 +1755,23 @@ const LogikMurid = (() => {
     (L || []).forEach(m => { const k = String(m[1] || '').trim().toLowerCase().replace(/\s+/g, ' '); if (!k) return; if (!ikut.has(k)) ikut.set(k, []); ikut.get(k).push(m); });
     return [...ikut.values()].filter(g => new Set(g.map(m => String(m[0]).trim().toLowerCase())).size > 1);
   }
-  return { bacaSenarai, cadangNaik, tapisMurid, kumpulanPendua };
+  function nilaiSel(v) {
+    if (v == null) return '';
+    if (typeof v === 'number') return Number.isInteger(v) ? v.toLocaleString('fullwide', { useGrouping: false }) : String(v);
+    if (v instanceof Date) return v.toISOString().slice(0, 10);
+    if (typeof v === 'object') {
+      if (Array.isArray(v.richText)) return v.richText.map(x => x.text || '').join('');
+      if (v.text !== undefined) return nilaiSel(v.text);
+      if (v.result !== undefined) return nilaiSel(v.result);
+      if (v.error) return '';
+    }
+    return String(v);
+  }
+  function barisKeTeks(rows) {
+    return (rows || []).map(r => (r || []).map(v => nilaiSel(v).replace(/[\t\r\n]+/g, ' ').trim()).join('\t'))
+      .filter(l => l.replace(/\t/g, '').trim()).join('\n');
+  }
+  return { bacaSenarai, cadangNaik, tapisMurid, kumpulanPendua, nilaiSel, barisKeTeks };
 })();
 /* =================== TAMAT LOGIK MURID (BLOK TULEN) =================== */
 
@@ -1797,7 +1817,7 @@ function pasangPilihSM(L, kemas) {
 }
 function lukisMuridSM(aktif) {
   $('#smBadan').innerHTML = `<div class="alat"><input id="smCari" type="search" placeholder="Cari nama atau nombor daftar" aria-label="Cari murid"><select id="smKelas" style="max-width:200px" aria-label="Kelas">${pilihanKelas('', 'Semua kelas')}</select>
-      <button class="btn kecil" id="smTambah">Tambah murid</button><button class="btn sek kecil" id="smImport">Import</button><button class="btn sek kecil" id="smPendua">Semak pendua</button><button class="btn sek kecil" id="smCsv">Muat turun (CSV)</button></div>
+      <button class="btn kecil" id="smTambah">Tambah murid</button><button class="btn sek kecil" id="smImport">Import</button><button class="btn sek kecil" id="smTemplat">Templat Excel</button><button class="btn sek kecil" id="smPendua">Semak pendua</button><button class="btn sek kecil" id="smCsv">Muat turun (CSV)</button></div>
     <div class="smPukal hidden" id="smPukal"><b id="smBil"></b><button class="btn sek kecil" id="smPindah">Pindah kelas</button><button class="btn sek kecil" id="smArkib">Arkibkan</button><button class="btn sek kecil" id="smPadam">Padam</button><button class="btn sek kecil" id="smNyah">Nyahpilih</button></div>
     <div id="smJadual"></div>`;
   const tapis = () => LogikMurid.tapisMurid(aktif, $('#smCari').value, $('#smKelas').value);
@@ -1806,6 +1826,10 @@ function lukisMuridSM(aktif) {
   $('#smCari').oninput = lukis; $('#smKelas').onchange = lukis; lukis();
   $('#smTambah').onclick = () => borangMuridSM(null);
   $('#smImport').onclick = importSM;
+  $('#smTemplat').onclick = () => bukaModal('Templat Excel', `<p style="margin-top:0">Isi templat dalam Excel, simpan, kemudian pilih fail itu dalam <b>Import</b>. Lajur nombor daftar disimpan sebagai teks supaya sifar di hadapan tidak hilang, dan lajur Kelas ada senarai pilihan kelas sedia ada (kelas baharu masih boleh ditaip).</p>`,
+    [{ t: 'Batal', c: 'sek' },
+     { t: 'Templat kosong', c: 'sek', fn: () => templatExcelSM(false) },
+     { t: `Dengan senarai semasa (${aktif.length} murid)`, fn: () => templatExcelSM(true) }]);
   $('#smPendua').onclick = () => {
     const K = LogikMurid.kumpulanPendua(SM.murid);
     bukaModal('Kemungkinan murid pendua', K.length ? `<p style="margin-top:0">${K.length} nama didaftarkan dengan lebih daripada satu nombor daftar. Murid yang berlainan boleh mempunyai nama yang sama; semak kelas sebelum mengarkib atau memadam.</p>
@@ -1859,6 +1883,59 @@ function lukisKelasSM() {
   const lp = $('#smLepas'); if (lp) lp.onclick = async () => { if (!(await tanya('Lepaskan senarai induk? Setiap sistem akan kembali mengurus senarai murid sendiri.', 'Lepaskan'))) return;
     try { const r = await api('lepasInduk'); const g = r.sistem.filter(x => !x.ok); toast(g.length ? 'Tidak dapat dihantar ke: ' + g.map(x => x.nama).join(', ') : 'Senarai induk dilepaskan.', g.length ? 'err' : ''); muatSM(); } catch (e) { toast(e.message, 'err'); } };
 }
+/* ---------- Templat & import Excel (138) ----------
+ * ExcelJS dimuatkan dari CDN hanya apabila diperlukan. Templat: helaian Murid (NoDaftar sebagai teks, Kelas dengan senarai
+ * pilihan daripada helaian Kelas), helaian Kelas dan helaian Panduan. Import .xlsx ditukar kepada teks berpisah tab dan
+ * melalui LogikMurid.bacaSenarai, sama seperti CSV. */
+const URL_EXCELJS = ['https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'];
+let _excelJS = null;
+function muatExcelJS() {
+  if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
+  if (!_excelJS) _excelJS = (async () => {
+    for (const u of URL_EXCELJS) {
+      try { await new Promise((ok, gagal) => { const sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = gagal; document.head.appendChild(sc); }); if (window.ExcelJS) return window.ExcelJS; }
+      catch (e) { /* cuba CDN seterusnya */ }
+    }
+    _excelJS = null; throw new Error('Pustaka Excel tidak dapat dimuatkan. Semak sambungan internet dan cuba lagi.');
+  })();
+  return _excelJS;
+}
+async function templatExcelSM(isi) {
+  const X = await muatExcelJS(), wb = new X.Workbook(), navy = 'FF16305F';
+  wb.creator = 'Portal SMKJD'; wb.created = new Date();
+  const L = isi ? SM.murid.filter(m => m[3] === 'AKTIF') : [], K = SM.kelas.map(k => k.kelas), baris = Math.max(L.length + 500, 1000);
+  const ws = wb.addWorksheet('Murid', { views: [{ state: 'frozen', ySplit: 1 }] });
+  ws.columns = [{ header: 'NoDaftar', key: 'no', width: 16 }, { header: 'NamaPenuh', key: 'nama', width: 46 }, { header: 'Kelas', key: 'kelas', width: 18 }];
+  const tajuk = ws.getRow(1); tajuk.font = { bold: true, color: { argb: 'FFFFFFFF' } }; tajuk.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: navy } };
+  L.forEach(m => ws.addRow({ no: String(m[0]), nama: m[1], kelas: m[2] }));
+  for (let r = 2; r <= baris + 1; r++) ws.getCell('A' + r).numFmt = '@';
+  const wk = wb.addWorksheet('Kelas'); wk.columns = [{ header: 'Kelas', key: 'k', width: 22 }]; wk.getRow(1).font = { bold: true };
+  K.forEach(k => wk.addRow({ k }));
+  if (K.length) ws.dataValidations.add('C2:C' + (baris + 1), { type: 'list', allowBlank: true, formulae: ['Kelas!$A$2:$A$' + (K.length + 1)],
+    showErrorMessage: true, errorStyle: 'warning', errorTitle: 'Kelas baharu', error: 'Kelas ini belum wujud dalam senarai. Tekan Yes untuk menggunakannya; ia akan ditambah semasa import.' });
+  const wp = wb.addWorksheet('Panduan'); wp.getColumn(1).width = 100;
+  ['Panduan templat Senarai murid (Portal SMKJD)', '',
+   '1. Isi helaian Murid: satu baris seorang murid. NoDaftar, NamaPenuh dan Kelas wajib diisi.',
+   '2. Lajur NoDaftar ialah teks: sifar di hadapan (contoh 012345) dikekalkan. Jangan tukar format lajur ini.',
+   '3. Pilih kelas daripada senarai dalam lajur Kelas, atau taip kelas baharu (ia akan ditambah semasa import).',
+   '4. Murid sedia ada (nombor daftar yang sama) dikemas kini nama dan kelasnya; murid dalam arkib tidak diubah.',
+   '5. Simpan sebagai .xlsx. Dalam portal: Senarai murid > Import > pilih fail ini > Semak > Import.',
+   '', 'Dimuat turun: ' + new Date().toLocaleString('ms-MY') + (isi ? ' (' + L.length + ' murid aktif)' : ' (templat kosong)')]
+    .forEach((t, i) => { const c = wp.getCell('A' + (i + 1)); c.value = t; if (i === 0) c.font = { bold: true, size: 13 }; });
+  const buf = await wb.xlsx.writeBuffer(), url = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  const a = document.createElement('a'); a.href = url; a.download = isi ? 'senarai-murid.xlsx' : 'templat-senarai-murid.xlsx'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  toast('Templat dimuat turun.');
+}
+async function bacaExcelSM(fail) {
+  const X = await muatExcelJS(), wb = new X.Workbook();
+  await wb.xlsx.load(await fail.arrayBuffer());
+  const ws = wb.getWorksheet('Murid') || wb.worksheets[0];
+  if (!ws) throw new Error('Fail Excel tidak mempunyai helaian.');
+  const rows = [], nombor = [];
+  ws.eachRow({ includeEmpty: false }, (row, n) => { const v = [1, 2, 3].map(c => row.getCell(c).value); rows.push(v); if (n > 1 && typeof v[0] === 'number') nombor.push(n); });
+  return { teks: LogikMurid.barisKeTeks(rows), nombor };
+}
 /* 140: sejarah murid (Senarai murid > Sunting, dan profil murid) */
 const MEDAN_SEJARAH = { TAMBAH: 'Ditambah', NO: 'Nombor daftar', NAMA: 'Nama', KELAS: 'Kelas', STATUS: 'Status', PADAM: 'Dipadam' };
 function htmlSejarah(L) {
@@ -1887,9 +1964,9 @@ function kenaikanSM() {
 function cadangNaik(k) { const c = LogikMurid.cadangNaik(k); return c === '__TAMAT__' ? 'Tamat persekolahan' : c; }
 function petaNaik(K) { const o = {}; document.querySelectorAll('[data-naik]').forEach(i => { const v = i.value.trim(); if (v) o[K[Number(i.dataset.naik)].kelas] = /^tamat persekolahan$/i.test(v) ? '__TAMAT__' : v; }); return o; }
 function importSM() {
-  bukaModal('Import murid', `<p style="margin-top:0">Tampal senarai (satu baris seorang: nombor daftar, nama, kelas; dipisahkan dengan tab atau koma) atau pilih fail CSV. Murid baharu ditambah; murid sedia ada dikemas kini nama dan kelasnya.</p>
+  bukaModal('Import murid', `<p style="margin-top:0">Tampal senarai (satu baris seorang: nombor daftar, nama, kelas; dipisahkan dengan tab atau koma) atau pilih fail Excel (.xlsx, gunakan butang Templat Excel) atau CSV. Murid baharu ditambah; murid sedia ada dikemas kini nama dan kelasnya.</p>
     <textarea id="smImpTeks" rows="8" placeholder="12345, AHMAD BIN ALI, 1 Amanah"></textarea>
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px"><input type="file" id="smImpFail" accept=".csv,.txt" style="max-width:260px"><label style="margin:0;display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="smImpKemas" checked style="width:auto;height:auto"> Kemas kini murid sedia ada</label><label style="margin:0;display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="smImpLangkau" style="width:auto;height:auto"> Langkau murid yang mungkin pendua</label></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px"><input type="file" id="smImpFail" accept=".xlsx,.csv,.txt" style="max-width:260px"><label style="margin:0;display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="smImpKemas" checked style="width:auto;height:auto"> Kemas kini murid sedia ada</label><label style="margin:0;display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="smImpLangkau" style="width:auto;height:auto"> Langkau murid yang mungkin pendua</label></div>
     <div id="smImpHasil" style="font-size:14px;margin-top:10px"></div>`,
     [{ t: 'Batal', c: 'sek' },
      { t: 'Semak', c: 'sek', fn: async () => { const r = await jalanImport(true); const h = r.hasil || r;
@@ -1897,7 +1974,17 @@ function importSM() {
            + ((h.pendua || []).length ? `<details open style="margin-top:8px"><summary><b>${h.bilPendua} kemungkinan pendua</b>: nama sama sudah didaftarkan dengan nombor lain</summary><small>${h.pendua.map(x => `${esc(x.no)} ${esc(x.nama)} (${esc(x.kelas)}) ↔ ${x.sama.map(y => `${esc(y.no)} (${esc(y.kelas)}${y.status === 'ARKIB' ? ', arkib' : ''})`).join(', ')}`).join('<br>')}</small></details>` : ''); return false; } },
      { t: 'Import', fn: async () => { await jalanImport(false); } }]);
   $('#modal .isi').classList.add('lebar');
-  $('#smImpFail').onchange = () => { const f = $('#smImpFail').files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { $('#smImpTeks').value = String(r.result); }; r.readAsText(f); };
+  $('#smImpFail').onchange = async () => {
+    const f = $('#smImpFail').files[0]; if (!f) return;
+    if (/\.xls$/i.test(f.name)) { toast('Format .xls lama tidak disokong. Simpan semula dalam Excel sebagai .xlsx.', 'err'); return; }
+    if (/\.xlsx$/i.test(f.name)) {
+      $('#smImpHasil').innerHTML = 'Membaca fail Excel…';
+      try { const r = await bacaExcelSM(f); $('#smImpTeks').value = r.teks; $('#smImpHasil').innerHTML = r.nombor.length ? `<span style="color:var(--merah)">${r.nombor.length} nombor daftar disimpan sebagai nombor dalam Excel (contoh baris ${r.nombor.slice(0, 5).join(', ')}). Sifar di hadapan mungkin telah hilang; semak sebelum import, atau gunakan Templat Excel.</span>` : 'Fail dibaca. Tekan Semak.'; }
+      catch (e) { $('#smImpHasil').innerHTML = ''; toast('Fail Excel tidak dapat dibaca: ' + e.message, 'err'); }
+      return;
+    }
+    const r = new FileReader(); r.onload = () => { $('#smImpTeks').value = String(r.result); $('#smImpHasil').innerHTML = ''; }; r.readAsText(f);
+  };
 }
 async function jalanImport(uji) {
   const { L, salah } = LogikMurid.bacaSenarai($('#smImpTeks').value);
