@@ -355,11 +355,6 @@ label.kotakSemak input{width:18px;height:18px;margin:0;accent-color:var(--navy)}
 .bintang:hover{color:var(--emas)}
 .baris{grid-template-columns:44px minmax(0,1fr) auto 26px 20px}
 .carta{display:grid;gap:6px}
-.cariMurid{display:flex;gap:8px;margin:4px 0 12px}.cariMurid input{flex:1;margin:0}.cariMurid .btn{height:44px}
-.profilSis{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:12px;background:var(--putih)}
-.profilSis h4{margin:0 0 8px;font-size:15px;display:flex;gap:8px;align-items:center}
-.profilSis .angka{margin:10px 0}.profilSis .angka div{padding:10px 12px}.profilSis .angka b{font-size:20px}
-.profilSis ul{margin:6px 0 0;padding-left:18px;font-size:14px}.profilSis li{margin:3px 0}
 .kuotaBar{height:8px;border-radius:5px;background:var(--line2);overflow:hidden;margin:6px 0 2px}.kuotaBar i{display:block;height:100%;background:var(--navy)}.kuotaBar i.amaran{background:var(--merah)}
 .trend{display:inline-flex;align-items:flex-end;gap:2px;height:26px;vertical-align:middle}.trend i{width:7px;background:var(--navy);border-radius:2px 2px 0 0;min-height:2px;opacity:.85}.trend i:last-child{background:var(--emas);opacity:1}
 .jamCarta{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;align-items:end;height:110px;margin-top:12px}
@@ -540,12 +535,6 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
       <div id="amaranTotp" class="amaran hidden"><span>Disyorkan: aktifkan pengesahan 2 langkah untuk melindungi akaun pentadbir anda.</span><span style="display:flex;gap:8px"><button class="btn kecil" id="keTotp">Aktifkan sekarang</button><button class="btn sek kecil" id="totpNanti">Nanti</button></span></div>
       <div id="pengumuman"></div>
       <div id="gridSistem" class="senarai"></div>
-      <div id="seksyenMurid" class="hidden">
-        <h2 class="seksyen">Profil murid</h2>
-        <p class="salamSub">Cari murid atau pengawas untuk melihat maklumat daripada semua sistem dalam satu skrin. Akses direkod dalam setiap sistem.</p>
-        <form id="fCariMurid" class="cariMurid" autocomplete="off"><input id="qMurid" type="search" placeholder="Nama atau nombor daftar (sekurang-kurangnya 3 aksara)" aria-label="Cari murid" maxlength="60"><button class="btn kecil" id="btnCariMurid">Cari</button></form>
-        <div id="hasilMurid" class="senarai"></div>
-      </div>
       <div id="seksyenLain" class="hidden">
         <h2 class="seksyen">Sistem lain</h2>
         <p class="salamSub">Ada akaun dalam sistem ini? Pautkan sekali dengan ID dan kata laluan sistem tersebut.</p>
@@ -682,7 +671,7 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
    KONFIGURASI -- tukar URL ini kepada URL /exec backend portal (Portal_Code_GS)
    ===================================================================== */
 const PORTAL_API = 'https://script.google.com/macros/s/AKfycbxJuHntahTVeEcZ1gKbI-sGISZMLl88uIEXSC9Em1hODtUgPw7ZmHiigR6E1uTSnew/exec';
-const VERSI_PORTAL = '2.5';
+const VERSI_PORTAL = '2.6';
 const LOGO_GANTI = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 4 8 12v18c0 15 10 26 24 30 14-4 24-15 24-30V12z" fill="#1e3a8a"/><path d="M32 4v56c14-4 24-15 24-30V12z" fill="#e8b84b"/></svg>');
 
 const $ = s => document.querySelector(s);
@@ -1131,6 +1120,8 @@ function mampatGambarSegi(fail, saiz) {
    Tambah entri baharu di ATAS setiap kali portal dikemas kini (versi mesti sama dengan VERSI_PORTAL).
    admin: true = dipaparkan kepada pentadbir sahaja. Pengguna melihatnya sekali selepas kemas kini (semua peranti). */
 const APA_BAHARU = [
+  { versi: '2.6', tarikh: 'Disember 2026', perkara: [
+    { t: 'Carian **Profil murid** di halaman utama dibuang. Sejarah murid masih boleh dilihat dalam Senarai murid > Sunting.', en: 'The **Student profile** search on the home page has been removed.' }] },
   { versi: '2.5', tarikh: 'Disember 2026', perkara: [
     { t: 'Bar portal di atas sistem boleh dipilih: **penuh**, **nipis** atau **sorok automatik** (Tetapan > Paparan, atau bagi setiap sistem).', admin: true },
     { t: 'Senarai murid: **Semak pendua** menyenaraikan nama yang didaftar dengan lebih daripada satu nombor daftar; import memaparkan kemungkinan pendua sebelum diterapkan.', admin: true },
@@ -1425,7 +1416,6 @@ function bukaApp() {
   $('#mMurid').classList.toggle('hidden', !u.pengurusData || !!u.latihan);
   $('#amaranTotp').classList.toggle('hidden', !(u.Pentadbir && !u.totp && !SS_get('portal_totp_nanti')));
   $('#bannerLatihan').classList.toggle('hidden', !u.latihan);
-  $('#seksyenMurid').classList.toggle('hidden', u.Jenis === 'M' || !!u.latihan);
   pasangAvatar(); terjemah(); setRehat(); mulaNotif();
   paparSeksyen('utama');
   if (S.menu.length) lukisMenu();
@@ -1529,39 +1519,6 @@ function lukisMenu() {
   });
   $('#gridLain').querySelectorAll('[data-paut]').forEach(b => b.onclick = () => pautkan(S.menu.find(x => x.id === b.dataset.paut)));
   muatLogoSistem(S.menu, lukisMenu);
-}
-
-/* ---------- Profil murid bersepadu (111) ---------- */
-$('#fCariMurid').onsubmit = async e => {
-  e.preventDefault();
-  const q = $('#qMurid').value.trim(), el = $('#hasilMurid');
-  if (q.length < 3) { el.innerHTML = '<div class="kosong">Taip sekurang-kurangnya 3 aksara.</div>'; return; }
-  el.innerHTML = '<div class="rangka"></div>';
-  try {
-    const r = await api('cariMurid', { q }, { senyap: true });
-    const gagal = r.sistem.filter(x => !x.ok);
-    el.innerHTML = (r.hasil.length ? r.hasil.map((m, i) => `<button class="baris" data-m="${i}"><span class="ikon" style="background:var(--navy)">${esc((m.nama || '?').trim().charAt(0))}</span><span><span class="nm">${esc(m.nama)}</span><span class="ket">${esc([m.no, m.kelas].filter(Boolean).join(' · '))}${m.sumber.map(x => ` · ${esc(x.sistem)}: ${esc(x.ket)}`).join('')}</span></span><svg class="i anak"><use href="#i-kanan"/></svg></button>`).join('')
-      : '<div class="kosong">Tiada murid ditemui.</div>')
-      + (gagal.length ? `<div class="nota">${gagal.map(x => `<b>${esc(x.nama)}:</b> ${esc(x.ralat)}`).join('<br>')}</div>` : '');
-    el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => bukaProfilMurid(r.hasil[Number(b.dataset.m)]));
-  } catch (x) { el.innerHTML = `<div class="kosong">${esc(x.message)}</div>`; }
-};
-async function bukaProfilMurid(m) {
-  bukaModal(m.nama, '<div class="rangka"></div><div class="rangka"></div>', [{ t: 'Tutup', c: 'sek' }]); $('#modal .isi').classList.add('lebar');
-  try {
-    const r = await api('profilMurid', { no: m.no, nama: m.nama }, { senyap: true });
-    const kad = r.sistem.map(x => {
-      if (!x.ok) return `<div class="profilSis"><h4>${esc(x.nama)}</h4><p style="margin:0;font-size:14px;color:var(--muted)">${esc(x.ralat)}</p></div>`;
-      const p = x.profil;
-      if (!p) return `<div class="profilSis"><h4>${esc(x.nama)}</h4><p style="margin:0;font-size:14px;color:var(--muted)">Tiada rekod bagi murid ini.</p></div>`;
-      return `<div class="profilSis"><h4>${esc(x.nama)}<span class="lencana ${/aktif/i.test(p.status || '') ? '' : 'kuning'}" style="font-size:12px">${esc(p.status || '')}</span></h4>
-        <div style="font-size:14px">${esc([p.no, p.kelas, p.jawatan].filter(Boolean).join(' · '))}</div>
-        <div class="angka">${(p.ringkasan || []).map(a => `<div><b>${esc(String(a.nilai))}</b><span>${esc(a.label)}</span></div>`).join('')}</div>
-        ${(p.terkini || []).length ? `<b style="font-size:13.5px">Terkini</b><ul>${p.terkini.map(k => `<li><small>${esc(k.tarikh)}</small> ${esc(k.perkara)}${k.ket ? ` <small style="color:var(--muted)">(${esc(k.ket)})</small>` : ''}</li>`).join('')}</ul>` : '<p style="margin:0;font-size:14px;color:var(--muted)">Tiada rekod terkini.</p>'}</div>`;
-    }).join('');
-    const sej = (r.sejarah || []).length ? `<div class="profilSis"><h4>Sejarah dalam senarai murid</h4>${htmlSejarah(r.sejarah)}</div>` : '';
-    const isi = $('#mBadan'); if (isi && $('#mTajuk').textContent === m.nama) isi.innerHTML = kad + sej + '<p style="margin:12px 0 0;font-size:12.5px;color:var(--muted)">Maklumat sulit. Paparan ini direkod dalam log setiap sistem.</p>';
-  } catch (x) { toast(x.message, 'err'); }
 }
 
 /* ---------- Buka sistem ---------- */
