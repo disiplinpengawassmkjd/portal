@@ -229,7 +229,8 @@ main > .kosong,#aSistem .kosong{background:var(--putih);border:1px dashed #cfd5d
 .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 0}
 .album .kp{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--putih);display:flex;flex-direction:column}
 .album .kp.kini{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}
-.album .kpG{aspect-ratio:16/10;background:var(--line2) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12.5px}
+.album .kpG{aspect-ratio:16/10;background:var(--line2) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12.5px;cursor:grab;touch-action:none;user-select:none}
+.album .kp.diseret{opacity:.55;outline:2px dashed var(--navy);outline-offset:2px}.album .kp.diseret .kpG{cursor:grabbing}
 .album .kpK{padding:8px 10px;font-size:13px;display:flex;flex-direction:column;gap:6px}
 .album .kpK .bt{display:flex;gap:4px}.album .kpK .bt .btn{height:30px;padding:0 9px;font-size:13px}
 .prGaya{position:relative;border-radius:10px;overflow:hidden;min-height:170px;background:#16305f center/cover no-repeat;margin:12px 0 4px}
@@ -571,7 +572,7 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
    KONFIGURASI -- tukar URL ini kepada URL /exec backend portal (Portal_Code_GS)
    ===================================================================== */
 const PORTAL_API = 'https://script.google.com/macros/s/AKfycbxJuHntahTVeEcZ1gKbI-sGISZMLl88uIEXSC9Em1hODtUgPw7ZmHiigR6E1uTSnew/exec';
-const VERSI_PORTAL = '1.8.1';
+const VERSI_PORTAL = '1.9';
 const LOGO_GANTI = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 4 8 12v18c0 15 10 26 24 30 14-4 24-15 24-30V12z" fill="#1e3a8a"/><path d="M32 4v56c14-4 24-15 24-30V12z" fill="#e8b84b"/></svg>');
 
 const $ = s => document.querySelector(s);
@@ -585,7 +586,7 @@ const KUNCI_SIMPAN = {
   token: 'portal_token', ingat: 'portal_ingat', pengguna: 'portal_user', menu: 'portal_menu', umum: 'portal_umum',
   avatar: 'portal_avatar', notif: 'portal_notif', notifLihat: 'portal_notif_lihat', bahasa: 'portal_bahasa', jenama: 'portal_jenama',
   logoSistem: 'portal_logo_sistem',
-  logoSekolah: 'portal_logo', logoSekolahId: 'portal_logo_id', latarLogin: 'portal_bgL', latarLoginId: 'portal_bgL_id', latarApp: 'portal_bgA', latarAppId: 'portal_bgA_id'
+  logoSekolah: 'portal_logo', logoSekolahId: 'portal_logo_id', latarLogin: 'portal_bgL', latarLoginId: 'portal_bgL_id', latarLoginEsok: 'portal_bgL_esok', latarApp: 'portal_bgA', latarAppId: 'portal_bgA_id'
 };
 const KUNCI_LUAR = ['portal_gerbang', 'portal_gerbang_js'];      // milik pemuat gerbang dalam SPP & Sistem Perekodan
 const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
@@ -1018,6 +1019,11 @@ function mampatGambarSegi(fail, saiz) {
    Tambah entri baharu di ATAS setiap kali portal dikemas kini (versi mesti sama dengan VERSI_PORTAL).
    admin: true = dipaparkan kepada pentadbir sahaja. Pengguna melihatnya sekali selepas kemas kini (semua peranti). */
 const APA_BAHARU = [
+  { versi: '1.9', tarikh: 'Disember 2026', perkara: [
+    { t: '**Gambar skrin log masuk dimuat lebih cepat**, terutama di telefon, dan gambar hari ini terus dipaparkan tanpa menunggu.', en: '**The sign-in picture loads faster**, especially on phones, and today\'s picture appears straight away.' },
+    { t: '**Gambar khas ikut tarikh** dalam album log masuk (contohnya Hari Kemerdekaan, Hari Guru), boleh diulang setiap tahun.', admin: true },
+    { t: '**Susun album dengan seret dan lepas.**', admin: true },
+    { t: '**Semakan Google Drive** dalam tab Pemantauan dan setiap pagi: folder gambar dan fail album yang hilang dikesan, dengan emel kepada pentadbir.', admin: true }] },
   { versi: '1.8.1', tarikh: 'Disember 2026', perkara: [
     { t: 'Gambar album kini disimpan walaupun folder Google Sheet portal tidak boleh ditulis (folder baharu dicipta dalam My Drive), dan mesej ralat menyatakan punca sebenar.', admin: true },
     { t: 'Halaman utama dikemas kini serta-merta selepas sistem atau pautan luar ditambah atau diubah.', admin: true }] },
@@ -2011,6 +2017,12 @@ function lukisPantau(m) {
       <button class="btn sek kecil" id="ptSemak" style="margin-top:12px">Semak sekarang</button></div>
     <div class="kadTetapan"><h3>Sandaran data portal</h3><p style="margin:4px 0 12px;color:var(--muted);font-size:14px">Salinan helaian portal dibuat setiap Jumaat dalam folder Google Drive "Portal SMKJD - Sandaran". Lapan salinan terkini disimpan.</p>
       <p style="margin:0 0 12px;font-size:14px">Sandaran terakhir: <b>${esc(m.sandaranTerakhir || 'belum pernah')}</b></p><button class="btn sek kecil" id="ptSandar">Buat sandaran sekarang</button></div>
+    <div class="kadTetapan"><h3>Google Drive</h3><p style="margin:4px 0 12px;color:var(--muted);font-size:14px">Setiap pagi portal menyemak folder gambar boleh ditulis, dan fail album, logo dan gambar latar masih wujud. Gambar album yang dipadam atau dialih dalam Drive dikeluarkan daripada album, dan pentadbir dimaklumkan melalui emel.</p>
+      ${m.drive ? `<p style="margin:0 0 8px;font-size:14px">Semakan terakhir: <b>${esc(m.drive.masa)}</b> · ${m.drive.ok ? '<span class="statusTitik" style="color:var(--hijau)">Tiada masalah</span>' : '<span class="statusTitik gagal">Ada masalah</span>'}</p>
+        ${m.drive.masalah && m.drive.masalah.length ? `<ul style="margin:0 0 12px;padding-left:20px;font-size:14px">${m.drive.masalah.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+        ${m.drive.folder ? `<p style="margin:0 0 12px;font-size:14px">Folder gambar: <a href="${esc(m.drive.folder.url)}" target="_blank" rel="noopener">${esc(m.drive.folder.nama)}</a></p>` : ''}`
+        : '<p style="margin:0 0 12px;font-size:14px">Belum pernah disemak.</p>'}
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sek kecil" id="ptDrive">Semak sekarang</button>${m.drive && m.drive.dibuang ? '<button class="btn merah kecil" id="ptDriveBetul">Keluarkan gambar yang hilang daripada album</button>' : ''}</div></div>
     <div class="kadTetapan"><h3>Emel makluman</h3>
       <label for="ptEmel">Penerima (pisahkan dengan koma)</label><input id="ptEmel" value="${esc(m.emelMakluman)}" placeholder="${esc((m.penerima || []).join(', '))}">
       <div class="nota">Jika dikosongkan, emel dihantar kepada pemilik akaun Google portal${m.penerima && m.penerima.length ? ' (' + esc(m.penerima.join(', ')) + ')' : ''}.</div>
@@ -2024,6 +2036,8 @@ function lukisPantau(m) {
   tindak('ptSandar', async () => { const r = await api('sandaranSekarang'); toast('Sandaran dibuat.'); return r; });
   tindak('ptSimpan', async () => { const r = await api('simpanPemantauan', { emelMakluman: $('#ptEmel').value }); toast('Penerima disimpan.'); return r; });
   tindak('ptPasang', () => api('simpanPemantauan', { pasangPencetus: true }));
+  tindak('ptDrive', async () => { const r = await api('semakanDrive'); toast(r.ok ? 'Google Drive: tiada masalah.' : 'Google Drive: ' + r.masalah.length + ' masalah ditemui.', r.ok ? '' : 'err'); ALBUM = null; return api('pemantauan'); });
+  tindak('ptDriveBetul', async () => { await api('semakanDrive', { betulkan: true }); toast('Gambar yang hilang dikeluarkan daripada album.'); ALBUM = null; return api('pemantauan'); });
   // ---- Bahagian versi 1.6 ----
   const ex = document.createElement('div');
   ex.innerHTML = `
@@ -2184,14 +2198,35 @@ const JENIS_GAMBAR = {
 const GAMBAR = {};   // jenis -> data URL semasa
 const gambarSah = v => /^data:image\/[a-z+.-]+;base64,/.test(String(v || ''));
 /** Ambil gambar: guna salinan dalam peranti jika ID sama, jika tidak muat turun daripada pelayan. */
+/** Skrin sempit (telefon): gambar latar log masuk versi 1080 px jika ada. */
+const LOGIN_KECIL = (() => { try { return matchMedia('(max-width: 820px)').matches; } catch (e) { return false; } })();
+function tarikhKLHariIni() { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur' }).format(new Date()); } catch (e) { return ''; } }
+/** Gambar log masuk esok dimuat turun lebih awal dan disimpan dengan tarikhnya; pada hari itu ia terus dipaparkan
+ *  tanpa menunggu pelayan (tiada kelipan gambar semalam). */
+function gambarEsokUntukHariIni() {
+  const e = SIMPAN.latarLoginEsok.json(null);
+  return e && e.tarikh && e.tarikh === tarikhKLHariIni() && gambarSah(e.data) && e.kecil === LOGIN_KECIL ? e : null;
+}
+async function pramuatEsok() {
+  const es = S.info && S.info.latarLoginEsok;
+  if (!es || !es.id) return;
+  const ada = SIMPAN.latarLoginEsok.json(null);
+  if (ada && ada.id === es.id && ada.tarikh === es.tarikh && ada.kecil === LOGIN_KECIL) return;
+  if (es.id === S.info.latarLoginId) { SIMPAN.latarLoginEsok.setJson({ id: es.id, tarikh: es.tarikh, kecil: LOGIN_KECIL, data: GAMBAR.LOGIN || '' }); return; }
+  try {
+    const r = await api('gambar', { jenis: 'LOGIN', esok: true, kecil: LOGIN_KECIL }, { senyap: true });
+    if (r && r.data && r.id === es.id) SIMPAN.latarLoginEsok.setJson({ id: r.id, tarikh: r.tarikh || es.tarikh, kecil: LOGIN_KECIL, data: r.data });
+  } catch (e) { /* cuba lagi pada pembukaan seterusnya */ }
+}
 async function ambilGambar(jenis) {
-  const J = JENIS_GAMBAR[jenis], id = S.info && S.info[J.kunciId];
+  const J = JENIS_GAMBAR[jenis], id0 = S.info && S.info[J.kunciId], id = id0 && jenis === 'LOGIN' && LOGIN_KECIL ? id0 + '~k' : id0;
   if (!id) { GAMBAR[jenis] = ''; SIMPAN[J.ls].del(); SIMPAN[J.ls + 'Id'].del(); return ''; }
   if (SIMPAN[J.ls + 'Id'].get() === id && gambarSah(SIMPAN[J.ls].get())) return (GAMBAR[jenis] = SIMPAN[J.ls].get());
+  if (jenis === 'LOGIN') { const e = gambarEsokUntukHariIni(); if (e && e.id === id0) { GAMBAR.LOGIN = e.data; SIMPAN.latarLogin.set(e.data); SIMPAN.latarLoginId.set(id); return e.data; } }
   try {
-    const r = await api('gambar', { jenis }, { senyap: true });
+    const r = await api('gambar', jenis === 'LOGIN' ? { jenis, kecil: LOGIN_KECIL } : { jenis }, { senyap: true });
     GAMBAR[jenis] = r.data || '';
-    if (r.data) { SIMPAN[J.ls].set(r.data); SIMPAN[J.ls + 'Id'].set(r.id); }
+    if (r.data) { SIMPAN[J.ls].set(r.data); SIMPAN[J.ls + 'Id'].set(r.id && jenis === 'LOGIN' && LOGIN_KECIL ? r.id + '~k' : r.id); }
     return GAMBAR[jenis];
   } catch (e) { return ''; }
 }
@@ -2245,6 +2280,7 @@ async function muatPaparan() {
   pasangJenama();
   await Promise.all(['LOGO', 'LOGIN', 'APP'].map(ambilGambar));
   pasangLogo(); pasangLatarLogin(); pasangLatarApp();
+  setTimeout(pramuatEsok, 1500);
 }
 /** Mampatkan gambar dalam pelayar sebelum dimuat naik. */
 function mampatGambar(fail, maks, mime) {
@@ -2355,13 +2391,73 @@ $('#tsSimpanGaya').onclick = async () => {
 $('#tsGayaAsal').onclick = () => { lukisGaya(true); toast('Gaya asal dipaparkan. Tekan Simpan gaya untuk menggunakannya.'); };
 
 /* ---------- Album gambar log masuk ---------- */
-let ALBUM = null;                 // { senarai: [id], hariIni, maks }
+let ALBUM = null;                 // { senarai: [{id, kecil, dari, hingga, tahunan}], hariIni, jadual: [{tarikh, id}], maks, semakDrive }
 const ALBUM_PR = {};              // id -> data URL (pratonton dalam sesi ini)
-function tarikhLabel(hari) {
-  if (hari === 0) return 'Hari ini';
-  if (hari === 1) return 'Esok';
-  const d = new Date(Date.now() + hari * 86400000);
-  return d.toLocaleDateString(BAHASA === 'en' ? 'en-GB' : 'ms-MY', { weekday: 'short', day: 'numeric', month: 'short' });
+const BULAN = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
+const tarikhPendek = (ymd, tahun) => { const [y, m, d] = ymd.split('-').map(Number); return `${d} ${BULAN[m - 1]}${tahun ? ' ' + y : ''}`; };
+function labelAlbum(x, A) {
+  if (x.dari) {
+    const t = x.dari === x.hingga ? tarikhPendek(x.dari, !x.tahunan) : `${tarikhPendek(x.dari, false)} – ${tarikhPendek(x.hingga, !x.tahunan)}`;
+    const kini = A.hariIni === x.id;
+    return { teks: (kini ? 'Hari ini · ' : '') + t + (x.tahunan ? ' (setiap tahun)' : ''), kelas: kini ? 'lencana' : 'lencana kuning', khas: true };
+  }
+  const i = (A.jadual || []).findIndex(j => j.id === x.id);
+  if (i < 0) return { teks: 'Tiada giliran dalam 60 hari', kelas: 'lencana kelabu' };
+  return { teks: i === 0 ? 'Hari ini' : i === 1 ? 'Esok' : tarikhPendek(A.jadual[i].tarikh, false), kelas: i === 0 ? 'lencana' : 'lencana kelabu' };
+}
+/** Mampatkan dua saiz: 1920 px (komputer) dan 1080 px (telefon). */
+async function mampatDuaSaiz(f) {
+  const besar = await mampatGambar(f, 1920, 'image/jpeg');
+  let kecil = ''; try { kecil = await mampatGambar(f, 1080, 'image/jpeg'); } catch (e) { kecil = ''; }
+  return { besar, kecil };
+}
+function borangTarikhAlbum(x, kemas) {
+  const hariIni = tarikhKLHariIni();
+  bukaModal('Tarikh khas gambar', `
+    <p style="margin:0 0 10px;font-size:14px;color:var(--muted)">Gambar dengan tarikh khas dipaparkan pada tarikh itu sahaja, menggantikan giliran harian. Contoh: Hari Kemerdekaan, Hari Guru, hari sukan.</p>
+    <div class="baris2"><div><label for="atDari">Dari</label><input type="date" id="atDari" value="${esc(x.dari || hariIni)}"></div>
+    <div><label for="atHingga">Hingga</label><input type="date" id="atHingga" value="${esc(x.hingga || x.dari || hariIni)}"></div></div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:500"><input type="checkbox" id="atTahunan" style="width:18px;height:18px;margin:0;flex:none"${x.tahunan ? ' checked' : ''}> Ulang setiap tahun (ikut hari dan bulan)</label>`,
+  [{ t: 'Batal', c: 'sek' },
+   ...(x.dari ? [{ t: 'Buang tarikh', c: 'merah', fn: async () => kemas(await api('tarikhAlbumLogin', { id: x.id, dari: '' }), 'Gambar kembali ke giliran harian.') }] : []),
+   { t: 'Simpan', fn: async () => {
+       const dari = $('#atDari').value, hingga = $('#atHingga').value || dari;
+       if (!dari) throw new Error('Pilih tarikh mula.');
+       await kemas(await api('tarikhAlbumLogin', { id: x.id, dari, hingga, tahunan: $('#atTahunan').checked }), 'Tarikh khas disimpan.');
+   } }]);
+  $('#atDari').onchange = () => { if (!$('#atHingga').value || $('#atHingga').value < $('#atDari').value) $('#atHingga').value = $('#atDari').value; };
+}
+/** Seret & lepas (tetikus dan sentuhan): susun kad dalam grid, simpan apabila dilepaskan.
+ *  Pergerakan dipantau pada document (bukan pada kad) kerana kad dialih dalam DOM semasa diseret. */
+let SERET_BUANG = null;
+function pasangSeret(grid, simpan) {
+  if (SERET_BUANG) SERET_BUANG();
+  let kad = null, mula = null, aktif = false;
+  const turun = e => {
+    const g = e.target.closest('.kpG'); if (!g || !grid.contains(g) || (e.button !== undefined && e.button !== 0)) return;
+    kad = g.closest('.kp'); mula = { x: e.clientX, y: e.clientY }; aktif = false;
+  };
+  const gerak = e => {
+    if (!kad) return;
+    if (!aktif) { if (Math.hypot(e.clientX - mula.x, e.clientY - mula.y) < 6) return; aktif = true; kad.classList.add('diseret'); }
+    e.preventDefault();
+    kad.style.pointerEvents = 'none';
+    const bawah = document.elementFromPoint(e.clientX, e.clientY), sasar = bawah && bawah.closest && bawah.closest('.kp');
+    kad.style.pointerEvents = '';
+    if (!sasar || sasar === kad || sasar.parentNode !== grid) return;
+    const r = sasar.getBoundingClientRect(), selepas = (e.clientX - r.left) > r.width / 2;
+    const rujuk = selepas ? sasar.nextSibling : sasar;
+    if (rujuk !== kad && kad.nextSibling !== rujuk) grid.insertBefore(kad, rujuk);
+  };
+  const naik = () => {
+    if (!kad) return;
+    const jadi = aktif; kad.classList.remove('diseret'); kad = null; aktif = false;
+    if (jadi) simpan([...grid.querySelectorAll('.kp')].map(k => k.dataset.id));
+  };
+  grid.addEventListener('pointerdown', turun);
+  document.addEventListener('pointermove', gerak, { passive: false });
+  document.addEventListener('pointerup', naik); document.addEventListener('pointercancel', naik);
+  SERET_BUANG = () => { document.removeEventListener('pointermove', gerak); document.removeEventListener('pointerup', naik); document.removeEventListener('pointercancel', naik); SERET_BUANG = null; };
 }
 async function lukisAlbum(muatSemula) {
   const el = $('#tsAlbum'); if (!el) return;
@@ -2369,16 +2465,18 @@ async function lukisAlbum(muatSemula) {
     el.innerHTML = '<div class="rangka"></div>';
     try { ALBUM = await api('albumLogin', {}, { senyap: true }); } catch (e) { el.innerHTML = `<div class="nota">${esc(e.message)}</div>`; return; }
   }
-  const A = ALBUM, n = A.senarai.length, I = S.info || {};
-  el.innerHTML = `${n ? `<div class="album">${A.senarai.map((id, i) => {
-      const hari = (i - A.hariIni + n) % n;
-      return `<div class="kp${hari === 0 ? ' kini' : ''}"><div class="kpG" data-pr="${esc(id)}"${ALBUM_PR[id] ? ` style="background-image:url('${ALBUM_PR[id]}')"` : ''}>${ALBUM_PR[id] ? '' : 'Memuatkan…'}</div>
-        <div class="kpK"><div><b>Gambar ${i + 1}</b> · <span class="${hari === 0 ? 'lencana' : 'lencana kelabu'}" style="font-size:12px;padding:2px 8px">${esc(tarikhLabel(hari))}</span></div>
-        <div class="bt"><button class="btn sek" data-ke="${i}" data-arah="-1" ${i === 0 ? 'disabled' : ''} aria-label="Ke kiri">‹</button><button class="btn sek" data-ke="${i}" data-arah="1" ${i === n - 1 ? 'disabled' : ''} aria-label="Ke kanan">›</button><button class="btn merah" data-buangA="${esc(id)}">Buang</button></div></div></div>`;
-    }).join('')}</div>` : '<div class="nota">Tiada gambar dalam album. Gambar lalai (latar.jpg) dipaparkan.</div>'}
+  const A = ALBUM, n = A.senarai.length, I = S.info || {}, sd = A.semakDrive;
+  el.innerHTML = `${sd && !sd.ok ? `<div class="nota" style="border-left-color:var(--merah)"><b>Semakan Google Drive (${esc(sd.masa)}):</b> ${sd.masalah.map(esc).join(' ')}</div>` : ''}
+    ${n ? `<div class="album" id="albumGrid">${A.senarai.map((x, i) => { const L = labelAlbum(x, A); return `<div class="kp${A.hariIni === x.id ? ' kini' : ''}" data-id="${esc(x.id)}">
+        <div class="kpG" title="Seret untuk mengubah susunan" style="${ALBUM_PR[x.id] ? `background-image:url('${ALBUM_PR[x.id]}')` : ''}">${ALBUM_PR[x.id] ? '' : 'Memuatkan…'}</div>
+        <div class="kpK"><div><b>${L.khas ? 'Gambar khas' : 'Gambar ' + (A.senarai.filter((y, j) => !y.dari && j <= i).length)}</b></div>
+          <div><span class="${L.kelas}" style="font-size:12px;padding:2px 8px">${esc(L.teks)}</span></div>
+          <div class="bt"><button class="btn sek" data-tarikh="${esc(x.id)}">${x.dari ? 'Tukar tarikh' : 'Tarikh khas'}</button><button class="btn merah" data-buangA="${esc(x.id)}">Buang</button></div></div></div>`; }).join('')}</div>
+      <div class="nota" style="margin-top:0">Seret gambar untuk mengubah giliran. Gambar tanpa tarikh bergilir setiap hari; gambar khas hanya dipaparkan pada tarikhnya.</div>`
+    : '<div class="nota">Tiada gambar dalam album. Gambar lalai (latar.jpg) dipaparkan.</div>'}
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
       <label class="btn kecil" style="margin:0;text-transform:none;letter-spacing:0;color:#fff;font-size:13px">Tambah gambar<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple id="albumUp" class="hidden"></label>
-      <small style="color:var(--muted)">${n} / ${A.maks} gambar. Boleh pilih beberapa gambar sekali gus.</small>
+      <small style="color:var(--muted)">${n} / ${A.maks} gambar. Boleh pilih beberapa gambar sekali gus. Setiap gambar disimpan dalam dua saiz (komputer dan telefon).</small>
     </div>
     <div class="julat"><label for="g_LOGIN" style="margin:0;white-space:nowrap">Kegelapan lapisan biru</label><input type="range" id="g_LOGIN" min="0" max="90" step="5" value="${Number(I.latarLoginGelap) || 0}"><span id="gv_LOGIN">${Number(I.latarLoginGelap) || 0}%</span></div>`;
   const r = $('#g_LOGIN');
@@ -2396,30 +2494,29 @@ async function lukisAlbum(muatSemula) {
     for (const f of fail) {
       try {
         toast(`Memuat naik gambar ${ok + 1} daripada ${fail.length}…`);
-        const dataUrl = await mampatGambar(f, 1920, 'image/jpeg');
-        const res = await api('tambahAlbumLogin', { dataUrl });
-        ALBUM_PR[res.idBaharu] = dataUrl; ALBUM = res.album; S.info = Object.assign({}, S.info, res); delete S.info.album; delete S.info.idBaharu;
+        const g = await mampatDuaSaiz(f);
+        const res = await api('tambahAlbumLogin', { dataUrl: g.besar, dataUrlKecil: g.kecil });
+        ALBUM_PR[res.idBaharu] = g.kecil || g.besar; ALBUM = res.album; S.info = Object.assign({}, S.info, res); delete S.info.album; delete S.info.idBaharu;
         ok++;
       } catch (x) { toast(f.name + ': ' + x.message, 'err'); break; }
     }
     if (ok) { await ambilGambar('LOGIN'); pasangLatarLogin(); pratontonGaya(); lukisAlbum(); toast(ok + ' gambar ditambah ke album.'); }
   };
-  el.querySelectorAll('[data-ke]').forEach(b => b.onclick = async () => {
-    const i = Number(b.dataset.ke), j = i + Number(b.dataset.arah), ids = [...A.senarai];
-    [ids[i], ids[j]] = [ids[j], ids[i]];
-    try { await kemas(await api('susunAlbumLogin', { ids }), 'Susunan album disimpan.'); } catch (x) { toast(x.message, 'err'); }
+  if (n > 1) pasangSeret($('#albumGrid'), async ids => {
+    if (ids.join() === A.senarai.map(x => x.id).join()) return;
+    try { await kemas(await api('susunAlbumLogin', { ids }), 'Susunan album disimpan.'); } catch (x) { toast(x.message, 'err'); lukisAlbum(); }
   });
+  el.querySelectorAll('[data-tarikh]').forEach(b => b.onclick = () => borangTarikhAlbum(A.senarai.find(x => x.id === b.dataset.tarikh), kemas));
   el.querySelectorAll('[data-buangA]').forEach(b => b.onclick = async () => {
     if (!await tanya('Buang gambar ini daripada album?', 'Buang')) return;
     try { await kemas(await api('buangAlbumLogin', { id: b.dataset.buanga }), 'Gambar dibuang.'); } catch (x) { toast(x.message, 'err'); }
   });
-  // pratonton dimuat satu demi satu
-  for (const d of el.querySelectorAll('[data-pr]')) {
-    const id = d.dataset.pr; if (ALBUM_PR[id]) continue;
-    if (id === I.latarLoginId && GAMBAR.LOGIN) ALBUM_PR[id] = GAMBAR.LOGIN;
-    else { try { ALBUM_PR[id] = (await api('gambarAlbum', { id }, { senyap: true })).data; } catch (x) { d.textContent = 'Gagal dimuatkan'; continue; } }
-    if (!document.body.contains(d)) return;
-    d.style.backgroundImage = `url('${ALBUM_PR[id]}')`; d.textContent = '';
+  // pratonton dimuat satu demi satu (versi telefon: lebih kecil)
+  for (const d of el.querySelectorAll('.kp')) {
+    const id = d.dataset.id, g = d.querySelector('.kpG'); if (ALBUM_PR[id]) continue;
+    try { ALBUM_PR[id] = (await api('gambarAlbum', { id }, { senyap: true })).data; } catch (x) { g.textContent = 'Gagal dimuatkan'; continue; }
+    if (!document.body.contains(g)) return;
+    g.style.backgroundImage = `url('${ALBUM_PR[id]}')`; g.textContent = '';
   }
 }
 $('#tsSimpanNama').onclick = async () => {
@@ -2464,6 +2561,7 @@ async function bukaDariTabBaharu_() {
   try { const jn = SIMPAN.jenama.json(null); if (jn) {
     document.querySelectorAll('.skrin .namaSekolah').forEach(el => { if (jn.s) el.textContent = jn.s; if (jn.g) pasangGayaTeks(el, jn.g.sekolah); });
     document.querySelectorAll('.skrin .namaPortal').forEach(el => { if (jn.p) el.textContent = jn.p; if (jn.g) pasangGayaTeks(el, jn.g.portal); }); } } catch (e) {}
+  try { const e = gambarEsokUntukHariIni(); if (e) { SIMPAN.latarLogin.set(e.data); SIMPAN.latarLoginId.set(e.id + (LOGIN_KECIL ? '~k' : '')); } } catch (e) {}
   ['LOGO', 'LOGIN', 'APP'].forEach(j => { const v = SIMPAN[JENIS_GAMBAR[j].ls].get(); if (gambarSah(v)) GAMBAR[j] = v; else { GAMBAR[j] = ''; if (v) { SIMPAN[JENIS_GAMBAR[j].ls].del(); SIMPAN[JENIS_GAMBAR[j].ls + 'Id'].del(); } } });
   pasangLogo(); pasangLatarLogin();
   if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {}); } catch (e) {} }
