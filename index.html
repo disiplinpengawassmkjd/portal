@@ -196,9 +196,66 @@ html.perisai-on.perisai-kabur body>*:not(#perisai-tutup):not(#perisai-tera){filt
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', mula); else mula();
 })();
 </script>
+<style id="pelayar-akses">
+/* Hormati tetapan peranti "kurangkan gerakan" (animasi, peralihan, tatal licin) */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+<script>
+/* PELAYAR KONGSI: tema ikut portal, label butang ikon, log ralat pelayar.
+   Penyesuai sistem (pilihan): window.__temaPortal('gelap'|'cerah'), window.__hantarRalat({m, s, t, u}). */
+(function () {
+  var d = document, w = window;
+  var dibingkai = false; try { dibingkai = w.top !== w; } catch (e) { dibingkai = true; }
+
+  // ---- Tema ikut portal (hanya apabila dibuka dalam bingkai portal; pilihan sendiri sistem tidak disimpan semula) ----
+  var temaPortal = null;
+  var mh = /[#&]tema=(gelap|cerah)/.exec(location.hash || '');
+  if (dibingkai && mh) temaPortal = mh[1];
+  function terapTema() { if (temaPortal && typeof w.__temaPortal === 'function') { try { w.__temaPortal(temaPortal); } catch (e) {} } }
+  w.addEventListener('message', function (e) {
+    if (e.source !== w.parent || !e.data || (e.data.portalTema !== 'gelap' && e.data.portalTema !== 'cerah')) return;
+    temaPortal = e.data.portalTema; terapTema();
+  });
+
+  // ---- Label untuk butang/pautan ikon sahaja (pembaca skrin) ----
+  function labelIkon(akar) {
+    var L = (akar || d).querySelectorAll('button:not([aria-label]):not([aria-labelledby]),a[href]:not([aria-label]):not([aria-labelledby]),[role="button"]:not([aria-label]):not([aria-labelledby])');
+    for (var i = 0; i < L.length; i++) {
+      var el = L[i]; if ((el.textContent || '').trim()) continue;
+      var t = el.getAttribute('title') || el.getAttribute('data-tip') || '';
+      if (!t) { var im = el.querySelector('img[alt]'); if (im) t = im.getAttribute('alt'); }
+      if (t) el.setAttribute('aria-label', t);
+    }
+  }
+  var tLabel = null;
+  function jadualLabel() { if (tLabel) return; tLabel = setTimeout(function () { tLabel = null; labelIkon(d); }, 400); }
+
+  // ---- Log ralat pelayar: dihantar senyap kepada backend sistem, maksimum 5 setiap pembukaan ----
+  var dihantar = {}, bil = 0;
+  function laporRalat(m, sumber, timbunan) {
+    m = String(m || '').slice(0, 300);
+    if (!m || /^Script error\.?$/i.test(m) || /ResizeObserver loop/i.test(m) || dihantar[m] || bil >= 5) return;
+    if (typeof w.__hantarRalat !== 'function') return;
+    dihantar[m] = 1; bil++;
+    var r = { m: m, s: String(sumber || '').replace(/^.*\//, '').slice(0, 120), t: String(timbunan || '').split('\n').slice(0, 4).join(' | ').slice(0, 600), u: location.pathname.replace(/^.*\//, '') || 'index.html', a: navigator.userAgent.slice(0, 160) };
+    setTimeout(function () { try { w.__hantarRalat(r); } catch (e) {} }, 1500);
+  }
+  w.addEventListener('error', function (e) { if (e && e.message) laporRalat(e.message, (e.filename || '') + ':' + (e.lineno || 0), e.error && e.error.stack); });
+  w.addEventListener('unhandledrejection', function (e) { var x = e && e.reason; laporRalat('Promise: ' + (x && x.message ? x.message : String(x)), '', x && x.stack); });
+
+  function mula() {
+    terapTema(); labelIkon(d);
+    try { new MutationObserver(jadualLabel).observe(d.body, { childList: true, subtree: true }); } catch (e) {}
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', mula); else mula();
+  w.addEventListener('load', function () { terapTema(); setTimeout(terapTema, 1500); });
+})();
+</script>
 <!-- PELAYAR-KONGSI:TAMAT -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#16305f">
+<meta name="theme-color" content="#1e3a8a">
 <meta name="robots" content="noindex">
 <title>Portal SMK Jalan Damai</title>
 <link rel="icon" href="favicon.png">
@@ -206,16 +263,18 @@ html.perisai-on.perisai-kabur body>*:not(#perisai-tutup):not(#perisai-tera){filt
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <link rel="preload" as="image" href="latar.jpg">
 <style>
-/* Token: warna lencana sekolah (biru tua, emas), latar kertas sejuk, satu keluarga huruf (Public Sans). */
+/* Token: sama dengan SPP (rupa induk): biru jenama #1e3a8a, emas #e8b84b; tajuk Fraunces, teks Plus Jakarta Sans. */
 :root{
-  --navy:#16305f;--navy2:#0e1f40;--ink:#1a2233;--muted:#5b6577;--line:#dfe3ea;--line2:#eef1f5;
-  --paper:#f5f6f8;--putih:#fff;--emas:#c99a2e;--merah:#b42318;--merahL:#fdecea;--hijau:#1f7a4d;--hijauL:#e8f4ee;--kuning:#8a5a00;--kuningL:#fdf3dc;
+  --navy:#1e3a8a;--navy2:#172e6e;--ink:#1a2233;--muted:#5b6577;--line:#dfe3ea;--line2:#eef1f5;
+  --paper:#f5f6f8;--putih:#fff;--emas:#e8b84b;--merah:#b42318;--merahL:#fdecea;--hijau:#1f7a4d;--hijauL:#e8f4ee;--kuning:#8a5a00;--kuningL:#fdf3dc;
   --r:8px;--bayang:0 1px 2px rgba(22,48,95,.06),0 4px 16px rgba(22,48,95,.06);
-  --muka:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --muka:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --tajuk:Fraunces,Georgia,"Times New Roman",serif;
 }
+h1,h2.seksyen,.namaSekolah,.namaPortal{font-family:var(--tajuk);font-weight:600;letter-spacing:-.01em}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{font-family:var(--muka);background:var(--paper);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
@@ -254,7 +313,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0 4px}
 
 /* ---------- Skrin log masuk: gambar sekolah + panel borang ---------- */
 .skrin{min-height:100%;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(420px,1fr);background:var(--putih)}
-.skrin .foto{position:relative;background:#16305f center/cover no-repeat;min-height:100vh}
+.skrin .foto{position:relative;background:#1e3a8a center/cover no-repeat;min-height:100vh}
 .skrin .foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,31,64,0) 35%,rgba(14,31,64,var(--gelap,.75)) 100%)}
 .skrin .fotoTeks{position:absolute;left:48px;right:48px;bottom:44px;z-index:1;color:#fff;display:flex;align-items:flex-end;gap:18px}
 .skrin .fotoTeks img{width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(0,0,0,.35))}
@@ -309,7 +368,7 @@ html.kontras{--muted:var(--ink);--line:#7d8796;--line2:#cfd5de}html.kontras a{te
 .pilihPanel input{position:absolute;opacity:0;pointer-events:none}
 .pilihPanel .miniBar{display:flex;flex-direction:column;height:64px;border:1px solid var(--line);border-radius:6px;overflow:hidden;position:relative}.miniBar .b{background:var(--navy)}.miniBar .c{flex:1;background:var(--line2)}.miniBar .p{position:absolute;top:0;left:40%;width:20%;height:6px;background:var(--navy);border-radius:0 0 4px 4px}
 .pilihPanel .mini{display:flex;height:64px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
-.pilihPanel .mini i{background:linear-gradient(160deg,#3d6aa8,#16305f)}.pilihPanel .mini b{background:#fff;display:flex;align-items:center;justify-content:center}
+.pilihPanel .mini i{background:linear-gradient(160deg,#3d6aa8,#1e3a8a)}.pilihPanel .mini b{background:#fff;display:flex;align-items:center;justify-content:center}
 .pilihPanel .mini b::after{content:"";width:60%;height:34%;border-radius:3px;background:var(--line2);box-shadow:0 -12px 0 -6px var(--line2)}
 .pilihPanel small{font-weight:400;color:var(--muted)}
 .skrin h1{font-size:26px;font-weight:700;letter-spacing:-.01em;margin:0;color:var(--ink)}
@@ -368,6 +427,32 @@ h2.seksyen{font-size:16px;font-weight:700;margin:36px 0 4px}
 .rangka:first-child{border-top:0}
 @keyframes kilau{to{background-position:calc(100% + 400px) 0}}
 .kosong{padding:28px 20px;text-align:center;color:var(--muted);font-size:14.5px}
+/* Trend profil murid (221) */
+.trendM{margin:10px 0 6px}.trendLeg{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.trendLeg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}.trendLeg small{margin-left:auto}
+.trendGrid{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:84px}
+.trendK{display:flex;flex-direction:column;align-items:center;gap:3px;height:100%}
+.trendB{flex:1;width:100%;display:flex;gap:2px;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line)}
+.trendB i{display:block;width:40%;max-width:10px;min-height:0;border-radius:2px 2px 0 0}
+.trendK small{font-size:10.5px;color:var(--muted)}.trendKosong{margin:8px 0 0;font-size:13px;color:var(--muted)}
+/* Kad Hari ini (207) */
+.kadHariIni{background:var(--putih);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 18px;box-shadow:var(--bayang)}
+.hiKepala{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.hiKepala h2{margin:0;font-size:18px;font-family:var(--tajuk);font-weight:600}.hiKepala span{color:var(--muted);font-size:13px}
+.hiSistem{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line2)}
+.hiNama{grid-column:1/-1;font-weight:600;font-size:14px;color:var(--navy)}
+.hiSistem ul{margin:0;padding:0;list-style:none;font-size:14px;display:flex;flex-direction:column;gap:3px}
+.hiSistem li b{display:inline-block;min-width:28px;text-align:center;margin-right:6px;padding:0 6px;border-radius:999px;background:var(--kuningL);color:var(--kuning);font-size:12.5px}
+@media(prefers-color-scheme:dark){.hiNama{color:#a9c1ff}}
+/* Tablet pintu pagar dalam Pemantauan (216) */
+.tabMasalah{color:var(--merah);font-weight:600}.tabOk{color:var(--hijau);font-weight:600}
+/* Paparan kosong: ikon peti; paparan memuat: rangka berkilau (206) */
+.kosong:not(.muat)::before{content:"";display:block;width:34px;height:34px;margin:0 auto 10px;opacity:.45;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6577' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-6l-2 3h-4l-2-3H2'/%3E%3Cpath d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/%3E%3C/svg%3E")}
+.kosong.muat{display:grid;gap:10px;padding:22px 20px;text-align:left}
+.kosong.muat i{display:block;height:14px;border-radius:6px;background:linear-gradient(90deg,var(--line2) 25%,var(--line) 50%,var(--line2) 75%);background-size:200% 100%;animation:rangkaKilau 1.2s linear infinite}
+.kosong.muat i:nth-of-type(2){width:82%}.kosong.muat i:nth-of-type(3){width:58%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes rangkaKilau{to{background-position:-200% 0}}
 .senarai > .kosong{border:0}
 main > .kosong,#aSistem .kosong{background:var(--putih);border:1px dashed #cfd5de;border-radius:12px}
 .kakiUtama{margin-top:20px;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -413,7 +498,7 @@ main > .kosong,#aSistem .kosong{background:var(--putih);border:1px dashed #cfd5d
 #bingkaiWrap{flex:1;position:relative;background:var(--paper)}
 #bingkaiWrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;visibility:hidden;transition:opacity .25s}
 #bingkaiWrap iframe.on{opacity:1;visibility:visible}
-#pMuat{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:24px;background:#16305f center/cover no-repeat;transition:opacity .25s}
+#pMuat{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:24px;background:#1e3a8a center/cover no-repeat;transition:opacity .25s}
 #pMuat.tutup{opacity:0;pointer-events:none}
 #pMuat img{width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(0,0,0,.35))}
 #pMuat .nm{font-size:20px;font-weight:700}
@@ -437,7 +522,7 @@ main > .kosong,#aSistem .kosong{background:var(--putih);border:1px dashed #cfd5d
 #modal .jadual{border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .alat{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .smSegerak{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.lencanaP{display:inline-block;margin-left:8px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:#e8eefc;color:#16305f;vertical-align:1px}.lencanaP.belum{background:#fff4e0;color:#8a5a00}
+.lencanaP{display:inline-block;margin-left:8px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:#e8eefc;color:#1e3a8a;vertical-align:1px}.lencanaP.belum{background:#fff4e0;color:#8a5a00}
 .kadProfil{background:var(--putih);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 20px}#profHasil button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line2);padding:9px 4px;font:inherit;cursor:pointer}#profHasil button:hover{background:var(--line2)}
 .profSis{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px}.profSis h4{margin:0 0 8px;font-size:15px}.profRing{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:8px}.profRing div{background:var(--line2);border-radius:8px;padding:8px 10px}.profRing b{display:block;font-size:18px}.profRing span{font-size:12.5px;color:var(--muted)}
 .smChip{font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--putih);color:var(--muted)}
@@ -464,7 +549,7 @@ main > .kosong,#aSistem .kosong{background:var(--putih);border:1px dashed #cfd5d
 #toast div{background:var(--navy2);color:#fff;padding:11px 16px;border-radius:8px;font-size:14px;box-shadow:0 8px 24px rgba(14,31,64,.25);animation:naik .2s ease-out}
 #toast div.err{background:var(--merah)}
 /* Skrin pembukaan: logo sekolah zoom masuk, "bernafas" semasa menunggu pelayan, zoom keluar apabila siap */
-#splash{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(120% 90% at 50% 38%,#24467f 0%,#16305f 48%,#0c1f45 100%);color:#fff;transition:opacity .45s ease .05s,visibility 0s linear .5s}
+#splash{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(120% 90% at 50% 38%,#24467f 0%,#1e3a8a 48%,#0c1f45 100%);color:#fff;transition:opacity .45s ease .05s,visibility 0s linear .5s}
 #splash .sIsi{display:flex;flex-direction:column;align-items:center;text-align:center}
 #splashLogo{width:132px;height:132px;object-fit:contain;filter:drop-shadow(0 14px 30px rgba(0,0,0,.45));animation:logoMasuk .75s cubic-bezier(.2,.85,.25,1) both,logoNafas 2.6s ease-in-out .75s infinite}
 #splash .sNama{margin:22px 0 2px;font-size:calc(20px*var(--skala,1));font-weight:700;letter-spacing:.01em;animation:teksMasuk .6s ease .25s both}
@@ -499,7 +584,7 @@ main > .kosong,#aSistem .kosong{background:var(--putih);border:1px dashed #cfd5d
 .album .kp.diseret{opacity:.55;outline:2px dashed var(--navy);outline-offset:2px}.album .kp.diseret .kpG{cursor:grabbing}
 .album .kpK{padding:8px 10px;font-size:13px;display:flex;flex-direction:column;gap:6px}
 .album .kpK .bt{display:flex;gap:4px}.album .kpK .bt .btn{height:30px;padding:0 9px;font-size:13px}
-.prGaya{position:relative;border-radius:10px;overflow:hidden;min-height:170px;background:#16305f center/cover no-repeat;margin:12px 0 4px}
+.prGaya{position:relative;border-radius:10px;overflow:hidden;min-height:170px;background:#1e3a8a center/cover no-repeat;margin:12px 0 4px}
 .prGaya::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,31,64,0) 20%,rgba(14,31,64,.8) 100%)}
 .prGaya .fotoTeks{position:absolute;left:24px;right:24px;bottom:22px;z-index:1;color:#fff;display:flex;align-items:flex-end;gap:14px}
 .prGaya .fotoTeks img{width:56px;height:56px;object-fit:contain}
@@ -595,6 +680,7 @@ label.kotakSemak input{width:18px;height:18px;margin:0;accent-color:var(--navy)}
   .btn.sek,.btn.merah{background:#1b2436;border-color:#33405a;color:var(--ink)}
   .btn.merah{color:var(--merah)}
   .jadual th{background:#1a2234}
+  .notisLogin button{color:#a9c1ff}
   a,.baris .tindak,.menuAtas button.on,.tab button.on,.kakiUtama button,.salam{color:#a9c1ff}
   .menuAtas button.on{background:#1f2a44}
   .tab button.on{border-bottom-color:#a9c1ff}
@@ -745,6 +831,7 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
       <div id="bannerLatihan" class="amaran hidden"><span>Mod latihan: semua sistem di bawah ialah contoh. Tiada data sebenar digunakan.</span></div>
       <div id="amaranTotp" class="amaran hidden"><span>Disyorkan: aktifkan pengesahan 2 langkah untuk melindungi akaun pentadbir anda.</span><span style="display:flex;gap:8px"><button class="btn kecil" id="keTotp">Aktifkan sekarang</button><button class="btn sek kecil" id="totpNanti">Nanti</button></span></div>
       <div id="pengumuman"></div>
+      <div id="kadHariIni" class="kadHariIni hidden" aria-live="polite"></div>
       <div id="kadProfil" class="kadProfil hidden"><label for="profCari" style="margin:0 0 6px">Profil murid</label><input id="profCari" type="search" placeholder="Taip sekurang-kurangnya 3 huruf nama atau nombor daftar" autocomplete="off" aria-label="Cari profil murid"><div id="profHasil"></div></div>
       <div id="gridSistem" class="senarai"></div>
       <div id="seksyenLain" class="hidden">
@@ -760,7 +847,7 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
     <section id="vMurid" class="hidden">
       <h1 class="salam" style="margin-bottom:4px">Senarai murid</h1>
       <p class="salamSub" style="margin-bottom:18px">Satu senarai murid dan kelas untuk semua sistem sekolah. Perubahan di sini dihantar ke setiap sistem secara automatik.</p>
-      <div id="smIsi"><div class="kosong">Memuatkan…</div></div>
+      <div id="smIsi"><div class="kosong muat" aria-busy="true"><span class="sr">Memuatkan…</span><i></i><i></i><i></i></div></div>
     </section>
 
     <section id="vAdmin" class="hidden">
@@ -883,7 +970,7 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
    KONFIGURASI -- tukar URL ini kepada URL /exec backend portal (Portal_Code_GS)
    ===================================================================== */
 const PORTAL_API = 'https://script.google.com/macros/s/AKfycbxJuHntahTVeEcZ1gKbI-sGISZMLl88uIEXSC9Em1hODtUgPw7ZmHiigR6E1uTSnew/exec';
-const VERSI_PORTAL = '3.4';
+const VERSI_PORTAL = '3.5';
 const LOGO_GANTI = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 4 8 12v18c0 15 10 26 24 30 14-4 24-15 24-30V12z" fill="#1e3a8a"/><path d="M32 4v56c14-4 24-15 24-30V12z" fill="#e8b84b"/></svg>');
 
 const $ = s => document.querySelector(s);
@@ -1133,7 +1220,7 @@ function bukaLapor(sistem) {
 
 /* ---------- Status sistem (tanpa log masuk) ---------- */
 async function bukaStatus() {
-  bukaModal(t('Status sistem'), `<div class="kosong">${t('Memuatkan…')}</div>`, [{ t: t('Tutup'), c: 'sek' }]);
+  bukaModal(t('Status sistem'), `<div class="kosong muat" aria-busy="true"><span class="sr">${t('Memuatkan…')}</span><i></i><i></i><i></i></div>`, [{ t: t('Tutup'), c: 'sek' }]);
   try {
     const L = await api('statusAwam', {}, { senyap: true });
     $('#mBadan').innerHTML = L.length ? `<table class="jadual" style="border:1px solid var(--line);border-radius:8px">${L.map(x => `<tr><td><b>${esc(x.nama)}</b></td><td>${x.ok === null ? `<span class="statusTitik tiada" style="color:var(--muted)">${t('Belum disemak')}</span>` : x.ok ? `<span class="statusTitik" style="color:var(--hijau)">${t('Berfungsi')}</span>` : `<span class="statusTitik gagal">${t('Gagal dihubungi')}</span>`}</td><td><small>${esc(String(x.masa || '').slice(0, 16))}</small></td></tr>`).join('')}</table><p style="font-size:13px;color:var(--muted);margin:10px 0 0">Disemak secara automatik setiap jam.</p>` : '<div class="kosong">Tiada sistem.</div>';
@@ -1159,7 +1246,7 @@ function tunjuk(id) {
   $('#latarApp').classList.toggle('hidden', id !== '#vApp');
   if (id !== '#vApp') tutupPaparan();
 }
-function tamatSesi() { S.token = ''; S.user = null; S.menu = []; SIMPAN.token.del(); SIMPAN.pengguna.del(); SIMPAN.menu.del(); SIMPAN.umum.del(); SIMPAN.avatar.del(); clearTimeout(pemasaRehat); clearInterval(pemasaNotif); tutupPaparan(); buangSemuaBingkai(); tunjuk('#vLogin'); }
+function tamatSesi() { if (CACHE_CARI) CACHE_CARI.clear(); S.token = ''; S.user = null; S.menu = []; SIMPAN.token.del(); SIMPAN.pengguna.del(); SIMPAN.menu.del(); SIMPAN.umum.del(); SIMPAN.avatar.del(); clearTimeout(pemasaRehat); clearInterval(pemasaNotif); tutupPaparan(); buangSemuaBingkai(); tunjuk('#vLogin'); }
 function masukSesi(r) {
   S.token = r.token; S.user = r.user; SIMPAN.token.set(r.token); simpanPengguna_(); S.autoBuka = true; notisLogin('');
   if (r.user.mustChange) { tunjuk('#vTukar'); return; }
@@ -1326,7 +1413,7 @@ function bukaBantuan() {
 
 /** Akaun saya: profil, kata laluan, PIN, pengesahan 2 langkah, peranti dan notifikasi. */
 async function bukaAkaun() {
-  bukaModal(t('Akaun saya'), `<div class="kosong">${t('Memuatkan…')}</div>`, [{ t: t('Tutup'), c: 'sek' }]);
+  bukaModal(t('Akaun saya'), `<div class="kosong muat" aria-busy="true"><span class="sr">${t('Memuatkan…')}</span><i></i><i></i><i></i></div>`, [{ t: t('Tutup'), c: 'sek' }]);
   let a;
   try { a = await api('akaunSaya', {}, { senyap: true }); } catch (e) { $('#mBadan').innerHTML = `<div class="ralat">${esc(e.message)}</div>`; return; }
   const u = a.user; S.user = Object.assign(S.user || {}, u); simpanPengguna_();
@@ -1415,6 +1502,13 @@ function mampatGambarSegi(fail, saiz) {
    Tambah entri baharu di ATAS setiap kali portal dikemas kini (versi mesti sama dengan VERSI_PORTAL).
    admin: true = dipaparkan kepada pentadbir sahaja. Pengguna melihatnya sekali selepas kemas kini (semua peranti). */
 const APA_BAHARU = [
+  { versi: '3.5', tarikh: 'Disember 2026', perkara: [
+    { t: 'Kad **Hari ini** di halaman utama: tugasan setiap sistem yang anda ada akses (rekod menunggu, murid lewat, Peti Masuk SPP).', en: '**Today** card with tasks from each system you can access.' },
+    { t: 'Rupa baharu yang sama dengan SPP: warna jenama, fon tajuk dan teks.', en: 'New look matching SPP.' },
+    { t: 'SPP dan Sistem Perekodan mengikut mod gelap atau cerah portal apabila dibuka di sini.', en: 'Systems follow the portal light/dark mode.' },
+    { t: 'Profil murid memaparkan trend 12 bulan. Laporan tahunan kini berkulit sekolah dan boleh dimuat turun sebagai Word.', en: '12-month trend in student profile; themed annual report with Word download.' },
+    { t: 'Pemantauan: status **tablet pintu pagar** (segerak, bateri, versi) dan emel amaran pada waktu persekolahan.', admin: true, en: 'Monitoring: gate tablet status and alerts.' },
+    { t: 'Ralat pelayar daripada semua sistem direkod dalam log (RALAT PELAYAR).', admin: true, en: 'Browser errors are logged.' }] },
   { versi: '3.4', tarikh: 'Disember 2026', perkara: [
     { t: 'Pentadbir > Sistem > **Uji** kini melaporkan versi blok Penerima SSO setiap sistem, dan memberi amaran jika sistem membawa blok lama atau log masuk portal versi lama.', admin: true, en: 'Admin > Systems > Test now reports each system\'s SSO receiver block version.' }] },
   { versi: '3.3', tarikh: 'Disember 2026', perkara: [
@@ -1826,20 +1920,42 @@ function pasangKadProfil() {
     clearTimeout(_profT); const q = $('#profCari').value.trim(), siri = ++_profSiri;
     if (q.length < 3) { $('#profHasil').innerHTML = ''; return; }
     _profT = setTimeout(async () => {
-      try { const r = await api('cariMurid', { q }); if (siri !== _profSiri) return;
+      try { const r = await cariMuridCache(q); if (siri !== _profSiri) return;
         $('#profHasil').innerHTML = r.murid.length ? r.murid.map(m => `<button data-no="${esc(m.no)}"><b>${esc(m.nama)}</b>${m.pengawas ? `<span class="lencanaP">${esc(m.pengawas)}</span>` : ''}<br><small>${esc(m.no)} · ${esc(m.kelas)}</small></button>`).join('') : '<p style="margin:8px 0 0;font-size:14px;color:var(--muted)">Tiada murid sepadan.</p>';
         $('#profHasil').querySelectorAll('[data-no]').forEach(b => b.onclick = () => bukaProfilMurid(b.dataset.no));
       } catch (e) { if (siri === _profSiri) $('#profHasil').innerHTML = `<p style="margin:8px 0 0;font-size:14px;color:var(--merah)">${esc(e.message)}</p>`; }
     }, 400);
   };
 }
+/* Cache carian murid (215): dalam memori sahaja, 5 minit, maks 50 carian; dibuang apabila log keluar.
+   Profil murid TIDAK disimpan, supaya setiap paparan profil terus direkod dalam log akses sistem. */
+var CACHE_CARI = new Map();   // var: tamatSesi boleh dipanggil sebelum baris ini dijalankan
+async function cariMuridCache(q) {
+  const k = (S.user && S.user.IDPortal || '') + '|' + q.toLowerCase(), e = CACHE_CARI.get(k);
+  if (e && Date.now() - e.t < 300000) return e.r;
+  const r = await api('cariMurid', { q });
+  CACHE_CARI.set(k, { t: Date.now(), r }); if (CACHE_CARI.size > 50) CACHE_CARI.delete(CACHE_CARI.keys().next().value);
+  return r;
+}
+/* Trend 12 bulan dalam profil murid (221): carta lajur kecil bagi setiap siri (cth. kesalahan, lewat). */
+function trendMurid(t) {
+  if (!t || !Array.isArray(t.bulan) || !Array.isArray(t.siri) || !t.siri.length || t.bulan.length > 24) return '';
+  const BL = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
+  const mx = Math.max(1, ...t.siri.flatMap(x => (x.nilai || []).map(Number)));
+  const warna = ['var(--navy)', 'var(--emas)', 'var(--merah)'];
+  const jumlah = t.siri.reduce((a, x) => a + (x.nilai || []).reduce((b, n) => b + (Number(n) || 0), 0), 0);
+  if (!jumlah) return '<p class="trendKosong">Tiada rekod dalam 12 bulan lepas.</p>';
+  return `<div class="trendM" role="img" aria-label="Trend 12 bulan: ${esc(t.siri.map(x => x.label + ' ' + (x.nilai || []).reduce((b, n) => b + (Number(n) || 0), 0)).join(', '))}">
+    <div class="trendLeg">${t.siri.map((x, i) => `<span><i style="background:${warna[i % 3]}"></i>${esc(x.label)}</span>`).join('')}<small>12 bulan lepas</small></div>
+    <div class="trendGrid">${t.bulan.map((b, j) => `<div class="trendK" title="${esc(b)}: ${esc(t.siri.map(x => x.label + ' ' + ((x.nilai || [])[j] || 0)).join(', '))}"><div class="trendB">${t.siri.map((x, i) => `<i style="height:${Math.round(((x.nilai || [])[j] || 0) / mx * 100)}%;background:${warna[i % 3]}"></i>`).join('')}</div><small>${BL[Number(String(b).slice(5, 7)) - 1] || ''}</small></div>`).join('')}</div></div>`;
+}
 async function bukaProfilMurid(no, segar) {
-  bukaModal('Profil murid', '<div class="kosong">Memuatkan…</div>', [{ t: 'Tutup', c: 'sek' }]);
+  bukaModal('Profil murid', '<div class="kosong muat" aria-busy="true"><span class="sr">Memuatkan…</span><i></i><i></i><i></i></div>', [{ t: 'Tutup', c: 'sek' }]);
   $('#modal .isi').classList.add('lebar');
   try {
     const p = await api('profilMurid', { no, segar: !!segar });
     const sis = p.sistem.map(x => `<div class="profSis"><h4>${esc(x.nama)}</h4>${x.ralat ? `<p style="margin:0;font-size:14px;color:var(--muted)">${esc(x.ralat)}</p>` : !x.profil ? '<p style="margin:0;font-size:14px;color:var(--muted)">Tiada rekod murid ini dalam sistem.</p>'
-      : `${x.profil.jawatan || x.profil.status ? `<p style="margin:0 0 8px;font-size:14px">${[x.profil.jawatan, x.profil.status].filter(Boolean).map(esc).join(' · ')}</p>` : ''}<div class="profRing">${(x.profil.ringkasan || []).map(r => `<div><b>${esc(String(r.nilai))}</b><span>${esc(r.label)}</span></div>`).join('')}</div>
+      : `${x.profil.jawatan || x.profil.status ? `<p style="margin:0 0 8px;font-size:14px">${[x.profil.jawatan, x.profil.status].filter(Boolean).map(esc).join(' · ')}</p>` : ''}<div class="profRing">${(x.profil.ringkasan || []).map(r => `<div><b>${esc(String(r.nilai))}</b><span>${esc(r.label)}</span></div>`).join('')}</div>${trendMurid(x.profil.trend)}
         ${(x.profil.terkini || []).length ? `<small><b>Terkini</b><br>${x.profil.terkini.map(t => `${esc(t.tarikh)}: ${esc(t.perkara)}${t.ket ? ` <span style="color:var(--muted)">(${esc(String(t.ket).slice(0, 80))})</span>` : ''}`).join('<br>')}</small>` : ''}`}</div>`).join('');
     $('#mBadan').innerHTML = `<p style="margin:0;font-size:17px"><b>${esc(p.nama)}</b>${p.pengawas ? `<span class="lencanaP${p.pengawas.sah ? '' : ' belum'}">${esc(p.pengawas.j)}</span>` : ''}</p><p style="margin:2px 0 0;font-size:14px;color:var(--muted)">${esc(p.no)} · ${esc(p.kelas)}</p>${sis || '<p>Tiada sistem untuk ditanya.</p>'}
       <p style="margin:12px 0 0;font-size:12.5px;color:var(--muted)">Dimuatkan ${esc(p.masa)}. Akses anda direkodkan dalam log setiap sistem. <button class="btn sek kecil" id="profSegar">Muat semula</button></p>`;
@@ -1870,7 +1986,18 @@ function lukisMenu() {
     b.addEventListener('pointerdown', () => pratiket(cari()), { passive: true });
   });
   $('#gridLain').querySelectorAll('[data-paut]').forEach(b => b.onclick = () => pautkan(S.menu.find(x => x.id === b.dataset.paut)));
+  lukisHariIni();
   muatLogoSistem(S.menu, lukisMenu);
+}
+/* Kad "Hari ini" (207): tugasan setiap sistem yang pengguna ada akses, ikut kebenaran dalam sistem itu. */
+function lukisHariIni() {
+  const el = $('#kadHariIni'); if (!el) return;
+  const L = (S.menu || []).filter(s => s.status === 'BOLEH' && ((s.tugas && s.tugas.length) || s.bil));
+  el.classList.toggle('hidden', !L.length);
+  if (!L.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="hiKepala"><h2>${t('Hari ini')}</h2><span>${esc(new Date().toLocaleDateString('ms-MY', { weekday: 'long', day: 'numeric', month: 'long' }))}</span></div>` +
+    L.map(s => `<div class="hiSistem"><div class="hiNama">${esc(s.nama)}</div><ul>${(s.tugas && s.tugas.length ? s.tugas : [{ label: s.bilLabel || 'Tugasan menunggu', bil: s.bil }]).map(x => `<li><b>${esc(x.bil)}</b> ${esc(x.label)}</li>`).join('')}</ul><button class="btn sek kecil" data-hi="${esc(s.id)}">${t('Buka')}</button></div>`).join('');
+  el.querySelectorAll('[data-hi]').forEach(b => b.onclick = () => bukaSistem(S.menu.find(x => x.id === b.dataset.hi)));
 }
 
 /* ---------- Buka sistem ---------- */
@@ -1932,7 +2059,12 @@ window.addEventListener('message', e => {
     if (semasa) { tutupPaparan(); toast('Sesi ' + (s ? s.nama : 'sistem') + ' telah tamat. Buka semula untuk menyambung.'); muatMenu(false); }
   }
 });
-function denganPortal(url) { return url + (url.indexOf('#') >= 0 ? '&' : '#') + 'portal=' + encodeURIComponent(URL_PORTAL); }
+function denganPortal(url) { return url + (url.indexOf('#') >= 0 ? '&' : '#') + 'portal=' + encodeURIComponent(URL_PORTAL) + '&tema=' + temaPortal(); }
+/* Tema portal (ikut tetapan peranti) dihantar kepada sistem dalam bingkai: semasa dibuka (#tema=) dan apabila berubah. */
+const mqGelapPortal = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+function temaPortal() { return mqGelapPortal && mqGelapPortal.matches ? 'gelap' : 'cerah'; }
+function hantarTema(f) { try { f.contentWindow.postMessage({ portalTema: temaPortal() }, '*'); } catch (e) { /* bingkai belum sedia */ } }
+if (mqGelapPortal) { try { mqGelapPortal.addEventListener('change', () => document.querySelectorAll('#bingkaiWrap iframe').forEach(hantarTema)); } catch (e) { /* pelayar lama */ } }
 async function bukaSistem(s, keTab) {
   if (!s || s.status === 'RALAT') return;
   if (s.status === 'PAUTAN') { window.open(s.url, '_blank', 'noopener'); api('catatBuka', { sistemId: s.id }, { senyap: true }).catch(() => {}); return; }
@@ -1968,6 +2100,7 @@ async function bukaSistem(s, keTab) {
   el.title = s.nama; el.setAttribute('allow', 'camera; clipboard-read; clipboard-write; fullscreen');
   const b = BINGKAI[s.id] = { el, masa: Date.now(), sedia: false, isyarat: false };
   el.addEventListener('load', () => {
+    hantarTema(el);
     if (b.sedia || b.isyarat) return;
     // Sistem lama (tanpa isyarat): papar sebaik dimuatkan, beri 2.5 saat untuk isyarat 'mula' tiba dahulu
     b.t1 = setTimeout(() => { if (!b.isyarat) dedahBingkai(s.id); }, 2500);
@@ -1979,7 +2112,7 @@ async function bukaSistem(s, keTab) {
 function bukaDemo(s) {
   const el = document.createElement('iframe'); el.title = s.nama;
   const b = BINGKAI[s.id] = { el, masa: Date.now(), sedia: false };
-  el.srcdoc = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1a2233}header{background:${esc(s.warna || '#16305f')};color:#fff;padding:16px 20px;font-weight:700}main{padding:20px;max-width:760px;margin:0 auto}.k{background:#fff;border:1px solid #dfe3ea;border-radius:10px;padding:16px;margin:0 0 12px}.n{display:inline-block;background:#fdf3dc;color:#8a5a00;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}p{color:#5b6577}</style>
+  el.srcdoc = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1a2233}header{background:${esc(s.warna || '#1e3a8a')};color:#fff;padding:16px 20px;font-weight:700}main{padding:20px;max-width:760px;margin:0 auto}.k{background:#fff;border:1px solid #dfe3ea;border-radius:10px;padding:16px;margin:0 0 12px}.n{display:inline-block;background:#fdf3dc;color:#8a5a00;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}p{color:#5b6577}</style>
     <header>${esc(s.nama)}</header><main><div class="k"><b>Mod latihan</b><p>Ini paparan contoh. Dalam akaun sebenar, sistem dibuka di sini dan anda terus log masuk tanpa menaip kata laluan sekali lagi.</p></div>
     <div class="k"><b>Tugasan hari ini</b><p>Contoh: 2 permohonan menunggu keputusan <span class="n">Contoh</span></p></div><div class="k"><b>Kembali ke portal</b><p>Tekan butang Portal di bar atas.</p></div></main>`;
   $('#bingkaiWrap').appendChild(el);
@@ -2194,19 +2327,38 @@ async function janaLaporanTahunan(tahun) {
     <div class="dua"><div><h3>Pengawas aktif mengikut jawatan</h3>${bar(P.ikutJawatan || [])}</div><div><h3>Kesalahan pengawas mengikut jenis</h3>${bar(P.ikutJenis || [])}<p class="kecil">${n(P.pengawasTerlibat)} pengawas terlibat · ${n(P.mata)} mata demerit · ${n(P.tunjukSebab)} surat tunjuk sebab${P.sumberKesalahan === 'arkib' ? ' · daripada fail arkib tahunan' : ''}</p></div></div>
     <h3>Kesalahan pengawas mengikut bulan</h3>${bar(P.trend || [], bulan)}
     ${(P.permohonan || []).length ? `<h3>Permohonan pengawas</h3>${bar(P.permohonan)}` : ''}`;
-  w.document.open(); w.document.write(`<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><title>Laporan Tahunan ${esc(r.tahun)} - ${esc(r.sekolah)}</title><style>
-    @page{size:A4;margin:16mm}body{font-family:Calibri,Carlito,Arial,sans-serif;color:#1f2937;font-size:10.5pt;margin:0 auto;max-width:900px;padding:20px}
-    h1{color:#1f3b87;font-size:20pt;margin:0}h2{color:#1f3b87;font-size:14pt;border-bottom:2px solid #e3b23c;padding-bottom:4px;margin:22px 0 10px;break-after:avoid}h3{font-size:11pt;color:#1f3b87;margin:14px 0 6px;break-after:avoid}
-    .sub{color:#6b7280;margin:4px 0 0}.kadBaris{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.kad{border:1px solid #d5dbe5;border-radius:8px;padding:10px}.kad b{display:block;font-size:18pt;color:#1f3b87}.kad span{font-size:9pt;color:#6b7280}
-    table{border-collapse:collapse;width:100%;break-inside:avoid}.j th{background:#1f3b87;color:#fff;text-align:left;padding:4px 6px;font-size:9.5pt}.j td{border:1px solid #d5dbe5;padding:4px 6px}
-    .bar td{padding:2px 4px;font-size:9.5pt}.bar .l{width:40%}.bar .b{background:#f1f4f9}.bar .b i{display:block;height:11px;background:#1f3b87;border-radius:2px}.bar .n{width:46px;text-align:right}
+  // 222: laporan bertema sekolah (kulit dengan logo, warna dan fon jenama), Cetak/Simpan PDF dan Muat turun Word (.doc)
+  const logo = (typeof GAMBAR !== 'undefined' && GAMBAR.LOGO) || new URL('logo.png', location.href).href;
+  w.document.open(); w.document.write(`<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><title>Laporan Tahunan ${esc(r.tahun)} - ${esc(r.sekolah)}</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;600&display=swap"><style>
+    @page{size:A4;margin:16mm}body{font-family:'Plus Jakarta Sans',Calibri,Carlito,Arial,sans-serif;color:#1f2937;font-size:10.5pt;margin:0 auto;max-width:900px;padding:20px}
+    h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600}
+    .kulit{min-height:250mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:3px solid #1e3a8a;border-radius:6px;padding:30px;margin-bottom:24px;break-after:page;background:linear-gradient(180deg,#fff 70%,#eff6ff)}
+    .kulit img{width:120px;height:120px;object-fit:contain;margin-bottom:18px}.kulit .garis{width:120px;height:4px;background:#e8b84b;margin:16px auto}
+    .kulit h1{font-size:26pt;line-height:1.2}.kulit .tahun{font-family:Fraunces,Georgia,serif;font-size:44pt;color:#e8b84b;margin:6px 0}.kulit .sek{font-size:13pt;font-weight:600;color:#1e3a8a;text-transform:uppercase;letter-spacing:.06em}.kulit .tarikh{margin-top:26px;font-size:9.5pt;color:#6b7280}
+    .alat{position:fixed;top:12px;right:12px;display:flex;gap:8px}.alat button{padding:8px 14px;border:0;border-radius:6px;background:#1e3a8a;color:#fff;font:inherit;cursor:pointer}.alat button.sek2{background:#e8b84b;color:#1e293b}
+    @media print{.alat{display:none}.kulit{border:0}}
+    h1{color:#1e3a8a;font-size:20pt;margin:0}h2{color:#1e3a8a;font-size:14pt;border-bottom:2px solid #e8b84b;padding-bottom:4px;margin:22px 0 10px;break-after:avoid}h3{font-size:11pt;color:#1e3a8a;margin:14px 0 6px;break-after:avoid}
+    .sub{color:#6b7280;margin:4px 0 0}.kadBaris{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.kad{border:1px solid #d5dbe5;border-radius:8px;padding:10px}.kad b{display:block;font-size:18pt;color:#1e3a8a}.kad span{font-size:9pt;color:#6b7280}
+    table{border-collapse:collapse;width:100%;break-inside:avoid}.j th{background:#1e3a8a;color:#fff;text-align:left;padding:4px 6px;font-size:9.5pt}.j td{border:1px solid #d5dbe5;padding:4px 6px}
+    .bar td{padding:2px 4px;font-size:9.5pt}.bar .l{width:40%}.bar .b{background:#f1f4f9}.bar .b i{display:block;height:11px;background:#1e3a8a;border-radius:2px}.bar .n{width:46px;text-align:right}
     .dua{display:grid;grid-template-columns:1fr 1fr;gap:18px}.ralat{color:#b42318}.kecil{font-size:9pt;color:#6b7280;margin:6px 0 0}.kaki{margin-top:24px;border-top:1px solid #d5dbe5;padding-top:6px;font-size:8.5pt;color:#6b7280}
-    .cetak{position:fixed;top:12px;right:12px;padding:8px 14px;border:0;border-radius:6px;background:#1f3b87;color:#fff;font:inherit;cursor:pointer}@media print{.cetak{display:none}body{padding:0}}
-  </style></head><body><button class="cetak" onclick="print()">Cetak / Simpan PDF</button>
+    @media print{body{padding:0}}
+  </style></head><body><div class="alat"><button onclick="print()">Cetak / Simpan PDF</button><button class="sek2" onclick="muatWord()">Muat turun Word</button></div>
+  <section class="kulit"><img src="${esc(logo)}" alt=""><div class="sek">${esc(r.sekolah)}</div><div class="garis"></div><h1>Laporan Tahunan<br>Disiplin dan Pengawas</h1><div class="tahun">${esc(r.tahun)}</div>${D.dari ? `<div>${esc(D.dari)} hingga ${esc(D.hingga)}</div>` : ''}<div class="tarikh">Dijana ${esc(r.dijana)} · Dokumen dalaman sekolah</div></section>
   <h1>Laporan Tahunan Disiplin dan Pengawas ${esc(r.tahun)}</h1><p class="sub">${esc(r.sekolah)}${D.dari ? ' · ' + esc(D.dari) + ' hingga ' + esc(D.hingga) : ''}</p>
   <h2>Bahagian A: Disiplin murid (${esc(r.dmNama || 'Sistem Perekodan')})</h2>${dm}
   <h2>Bahagian B: Pengawas (${esc(r.sppNama || 'SPP')})</h2>${spp}
-  <p class="kaki">Dijana oleh ${esc(r.oleh)} melalui Portal SMKJD pada ${esc(r.dijana)}. Laporan ini tidak mengandungi nama murid. Dokumen dalaman sekolah.</p></body></html>`); w.document.close();
+  <p class="kaki">Dijana oleh ${esc(r.oleh)} melalui Portal SMKJD pada ${esc(r.dijana)}. Laporan ini tidak mengandungi nama murid. Dokumen dalaman sekolah.</p>
+</body></html>`); w.document.close();
+  // Muat turun Word (.doc): dipasang daripada portal (skrip sebaris dalam tetingkap yang ditulis tidak dijalankan oleh sesetengah pelayar).
+  w.muatWord = () => {
+    const d = w.document.documentElement.cloneNode(true); const al = d.querySelector('.alat'); if (al) al.remove();
+    const html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
+      d.innerHTML.replace(/<head>/i, '<head><meta charset="utf-8"><!' + '--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]--' + '>'   /* dipecah: elak '<!--' dalam blok skrip HTML */) + '</html>';
+    const u = URL.createObjectURL(new Blob(['\ufeff', html], { type: 'application/msword' })), l = w.document.createElement('a');
+    l.href = u; l.download = 'Laporan_Tahunan_' + String(r.tahun).replace(/[^0-9]/g, '') + '.doc'; w.document.body.appendChild(l); l.click(); setTimeout(() => { URL.revokeObjectURL(u); l.remove(); }, 1500);
+  };
 }
 /* 167: permohonan akses dan pembetulan data */
 let PD = null;
@@ -2234,7 +2386,7 @@ function borangPermohonanData(x) {
         toast('Permohonan disimpan.'); muatPermohonanData(r); } catch (e) { toast(e.message, 'err'); return false; } } }]);
 }
 async function bukaSimpananMurid() {
-  bukaModal('Tempoh simpanan data murid', '<div class="kosong">Memuatkan…</div>', [{ t: 'Tutup', c: 'sek' }]);
+  bukaModal('Tempoh simpanan data murid', '<div class="kosong muat" aria-busy="true"><span class="sr">Memuatkan…</span><i></i><i></i><i></i></div>', [{ t: 'Tutup', c: 'sek' }]);
   try {
     const r = await api('simpananMuridInduk');
     $('#mBadan').innerHTML = `<p style="margin-top:0">Murid berikut telah diarkib melebihi <b>${r.tahun} tahun</b>. <b>Nyahnamakan</b> akan:</p>
@@ -2483,7 +2635,7 @@ let INT = null, PADAN = null;
 const KAEDAH = { SPP: 'No. daftar dalam SPP', SPP_TIADA: 'No. daftar dalam SPP tiada dalam senarai murid', CADANGAN: 'Cadangan (nama + kelas), menunggu pengesahan Admin SPP', PERLU_DISAHKAN: 'Nama sahaja sepadan: perlu disahkan dalam SPP', '': 'Tiada padanan' };
 async function muatIntegrasi(padanan) {
   const el = $('#aIntegrasi');
-  if (!INT) el.innerHTML = '<div class="kosong">Memuatkan…</div>';
+  if (!INT) el.innerHTML = '<div class="kosong muat" aria-busy="true"><span class="sr">Memuatkan…</span><i></i><i></i><i></i></div>';
   try { INT = await api('integrasi', { padanan: !!padanan }); if (INT.padanan) PADAN = INT.padanan; lukisIntegrasi(); }
   catch (e) { el.innerHTML = `<div class="kosong">${esc(e.message)}</div>`; }
 }
@@ -2532,7 +2684,7 @@ function pasangJejak() {
     $('#inJejakHasil').innerHTML = L.length ? `<p style="margin:0 0 6px;font-size:13.5px;color:var(--muted)">${L.length} catatan</p><div class="skrol" style="max-height:420px"><table class="jadual"><tr><th>Masa</th><th>Sistem</th><th>Pengguna</th><th>Tindakan</th><th>Butiran</th></tr>${L.slice(0, 500).map(x => `<tr><td><small>${esc(x.masa)}</small></td><td>${esc(x.sistem)}</td><td>${esc(x.pengguna)}</td><td><small>${esc(x.tindakan)}</small></td><td><small>${esc(x.butiran)}</small></td></tr>`).join('')}</table></div>` : '<div class="kosong">Tiada catatan.</div>';
     $('#inJejakCsv').onclick = () => muatTurunCsv('jejak-akses-murid.csv', [['Masa', 'Sistem', 'Pengguna', 'Tindakan', 'Butiran']].concat(L.map(x => [x.masa, x.sistem, x.pengguna, x.tindakan, x.butiran])));
   };
-  $('#inJejak').onclick = async () => { const b = $('#inJejak'); b.disabled = true; $('#inJejakHasil').innerHTML = '<div class="kosong">Memuatkan…</div>';
+  $('#inJejak').onclick = async () => { const b = $('#inJejak'); b.disabled = true; $('#inJejakHasil').innerHTML = '<div class="kosong muat" aria-busy="true"><span class="sr">Memuatkan…</span><i></i><i></i><i></i></div>';
     try { const r = await api('jejakAkses', { hari: $('#inJejakHari').value }); JEJAK = r.senarai; lukis(); $('#inJejakCsv').classList.remove('hidden');
       if (r.ralat.length) toast('Tidak lengkap: ' + r.ralat.join('; '), 'err'); } catch (e) { $('#inJejakHasil').innerHTML = `<div class="kosong">${esc(e.message)}</div>`; } finally { b.disabled = false; } };
   $('#inJejakCari').oninput = () => { if (JEJAK.length) lukis(); };
@@ -2888,7 +3040,7 @@ function muatTurunCsv(nama, baris) {
 function peringatanFail() { toast('Fail ini mengandungi data peribadi. Jangan kongsi, dan padam daripada peranti selepas digunakan.'); }
 $('#semakanAksesP').onclick = () => bukaSemakanAkses();
 async function bukaSemakanAkses() {
-  bukaModal('Semakan akses pengguna', '<div class="kosong">Memuatkan…</div>', [{ t: 'Tutup', c: 'sek' }]); $('#modal .isi').classList.add('lebar');
+  bukaModal('Semakan akses pengguna', '<div class="kosong muat" aria-busy="true"><span class="sr">Memuatkan…</span><i></i><i></i><i></i></div>', [{ t: 'Tutup', c: 'sek' }]); $('#modal .isi').classList.add('lebar');
   try {
     const r = await api('semakanAkses', {});
     const L = r.pengguna;
@@ -3038,7 +3190,7 @@ function kadKuota(K) {
       <small style="color:var(--muted)">${x.anggaran ? 'Anggaran: dikira oleh portal sahaja.' : (x.baki !== null && x.baki !== undefined ? 'Baki sebenar: ' + x.baki + ' penerima.' : '')}</small></div>`).join('')}</div>`;
 }
 async function muatPantau() {
-  $('#aPantau').innerHTML = '<div class="kosong">Memuatkan…</div>';
+  $('#aPantau').innerHTML = '<div class="kosong muat" aria-busy="true"><span class="sr">Memuatkan…</span><i></i><i></i><i></i></div>';
   try { lukisPantau(await api('pemantauan')); } catch (e) { $('#aPantau').innerHTML = `<div class="kosong">${esc(e.message)}</div>`; }
 }
 function lukisPantau(m) {
@@ -3124,6 +3276,19 @@ function lukisPantau(m) {
   };
   muatAduan();
   muatLogTerus();
+  muatPeranti();
+}
+/* Tablet pintu pagar (216): status setiap tablet App Pintu Pagar daripada Sistem Perekodan. */
+async function muatPeranti() {
+  let el = $('#ptPeranti');
+  if (!el) { el = document.createElement('div'); el.id = 'ptPeranti'; el.className = 'kadTetapan'; $('#aPantau').insertBefore(el, $('#aPantau').children[1] || null); }
+  el.innerHTML = '<h3>Tablet pintu pagar</h3><div class="kosong muat" aria-busy="true"><span class="sr">Memuatkan…</span><i></i><i></i></div>';
+  try {
+    const r = await api('statusPeranti');
+    const L = r.peranti || [];
+    el.innerHTML = `<h3>Tablet pintu pagar</h3><p style="margin:4px 0 10px;color:var(--muted);font-size:14px">${L.length ? (L.some(x => x.masalah.length) ? `<span class="tabMasalah">${L.filter(x => x.masalah.length).length} tablet perlu diperiksa.</span>` : '<span class="tabOk">Semua tablet baik.</span>') : 'Tiada tablet App Pintu Pagar didaftarkan.'}${r.waktuSekolah ? '' : ' Semakan segerak hanya pada waktu persekolahan.'} Pentadbir menerima emel sekali sehari bagi setiap tablet bermasalah.</p>` +
+      (L.length ? `<table class="jadual" style="border:1px solid var(--line);border-radius:8px"><tr><th>Tablet</th><th>Segerak terakhir</th><th>Bateri</th><th>Belum dihantar</th><th>Versi</th><th>Status</th></tr>${L.map(x => `<tr><td>${esc(x.nama)}<br><small style="color:var(--muted)">${esc(x.sistem)}</small></td><td>${esc(x.segerak || '-')}${x.minit != null ? `<br><small style="color:var(--muted)">${x.minit} minit lalu</small>` : ''}</td><td>${esc(x.bateri ? String(x.bateri).replace('+', '% (dicas)').replace(/^(\d+)$/, '$1%') : '-')}</td><td>${esc(x.belum)}</td><td>${esc(x.versi || '-')}</td><td>${x.masalah.length ? `<span class="tabMasalah">${esc(x.masalah.join(', '))}</span>` : '<span class="tabOk">Baik</span>'}</td></tr>`).join('')}</table>` : '');
+  } catch (e) { el.innerHTML = `<h3>Tablet pintu pagar</h3><div class="kosong">${esc(e.message)}</div>`; }
 }
 async function muatAduan() {
   try {
@@ -3158,7 +3323,7 @@ function kadPenggunaan(G) {
   </div>`;
 }
 async function muatStat() {
-  $('#aStat').innerHTML = '<div class="kosong">Memuatkan…</div>';
+  $('#aStat').innerHTML = '<div class="kosong muat" aria-busy="true"><span class="sr">Memuatkan…</span><i></i><i></i><i></i></div>';
   let r; try { r = await api('statistik'); } catch (e) { $('#aStat').innerHTML = `<div class="kosong">${esc(e.message)}</div>`; return; }
   const J = r.jumlah, maksH = Math.max(1, ...r.logMasukHarian.map(x => x.bil)), maksS = Math.max(1, ...r.bukaSistem.map(x => x.bil));
   setTimeout(() => { const b = $('#ltJana'); if (b) b.onclick = () => janaLaporanTahunan($('#ltTahun').value); }, 0);
@@ -3182,7 +3347,7 @@ async function muatStat() {
 
 /* ---------- Keselamatan: dasar, penyelenggaraan, pentadbir, simpanan data, latihan ---------- */
 async function muatSelamat() {
-  $('#aSelamat').innerHTML = '<div class="kosong">Memuatkan…</div>';
+  $('#aSelamat').innerHTML = '<div class="kosong muat" aria-busy="true"><span class="sr">Memuatkan…</span><i></i><i></i><i></i></div>';
   let d; try { d = await api('dasar'); } catch (e) { $('#aSelamat').innerHTML = `<div class="kosong">${esc(e.message)}</div>`; return; }
   lukisSelamat(d);
 }
@@ -3809,6 +3974,7 @@ async function bukaDariTabBaharu_() {
 </script>
 <script>
 // Perisai: siapa pengguna semasa (null = belum log masuk). Pentadbir dikecualikan daripada tera air, kabur, sekatan cetak dan alat pembangun.
+window.__hantarRalat = function (r) { try { api('ralatPelayar', r, { senyap: true }).catch(() => {}); } catch (e) { /* abaikan */ } };
 window.__perisaiJenama = function () { return { logo: (typeof GAMBAR !== 'undefined' && GAMBAR.LOGO) || 'logo.png', nama: (typeof S !== 'undefined' && S.info && S.info.nama) || 'Portal SMK Jalan Damai' }; };
 window.__perisaiPengguna = function () { return (typeof S !== 'undefined' && S.user && S.token) ? { nama: S.user.Nama || '', id: S.user.IDPortal || S.user.Login || '', admin: !!S.user.Pentadbir } : null; };
 </script>
