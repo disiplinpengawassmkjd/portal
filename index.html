@@ -970,7 +970,7 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
    KONFIGURASI -- tukar URL ini kepada URL /exec backend portal (Portal_Code_GS)
    ===================================================================== */
 const PORTAL_API = 'https://script.google.com/macros/s/AKfycbxJuHntahTVeEcZ1gKbI-sGISZMLl88uIEXSC9Em1hODtUgPw7ZmHiigR6E1uTSnew/exec';
-const VERSI_PORTAL = '3.5';
+const VERSI_PORTAL = '3.6';
 const LOGO_GANTI = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 4 8 12v18c0 15 10 26 24 30 14-4 24-15 24-30V12z" fill="#1e3a8a"/><path d="M32 4v56c14-4 24-15 24-30V12z" fill="#e8b84b"/></svg>');
 
 const $ = s => document.querySelector(s);
@@ -1502,6 +1502,8 @@ function mampatGambarSegi(fail, saiz) {
    Tambah entri baharu di ATAS setiap kali portal dikemas kini (versi mesti sama dengan VERSI_PORTAL).
    admin: true = dipaparkan kepada pentadbir sahaja. Pengguna melihatnya sekali selepas kemas kini (semua peranti). */
 const APA_BAHARU = [
+  { versi: '3.6', tarikh: 'Disember 2026', admin: true, perkara: [
+    { t: 'Senarai murid induk: SPP tidak lagi ditawarkan sebagai sumber kerana ia hanya menyimpan pengawas. Mulakan daripada Sistem Perekodan atau fail Excel.', en: 'Student master list: SPP is no longer offered as a source (prefects only).' } ] },
   { versi: '3.5', tarikh: 'Disember 2026', perkara: [
     { t: 'Kad **Hari ini** di halaman utama: tugasan setiap sistem yang anda ada akses (rekod menunggu, murid lewat, Peti Masuk SPP).', en: '**Today** card with tasks from each system you can access.' },
     { t: 'Rupa baharu yang sama dengan SPP: warna jenama, fon tajuk dan teks.', en: 'New look matching SPP.' },
@@ -2594,11 +2596,13 @@ async function jalanImport(uji) {
 function lukisMulaSM() {
   const el = $('#smIsi');
   if (!SM.pentadbir) { el.innerHTML = '<div class="kosong">Senarai murid belum dimulakan. Minta pentadbir portal memulakannya.</div>'; return; }
+  // 3.6: SPP hanya ada senarai pengawas, jadi tidak boleh menjadi sumber senarai semua murid.
+  const SUMBER = SM.sistem.filter(x => !x.pengawas && !x.tidakDisokong);
   const pil = (v, t, k) => `<label style="margin:0;display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="radio" name="smCara" value="${v}" ${k ? 'checked' : ''} style="width:auto;height:auto;margin-top:3px"><span>${t}</span></label>`;
   el.innerHTML = `<div class="kadTetapan"><h3>Mulakan senarai murid</h3>
     <p style="margin:4px 0 12px;color:var(--muted);font-size:14px">Selepas dimulakan, senarai murid diurus di sini sahaja dan pengurusan senarai nama dalam setiap sistem menjadi baca sahaja.</p>
-    <div style="display:grid;gap:8px;margin-bottom:12px">${pil('sistem', '<b>Salin daripada sistem</b>: murid, murid arkib dan kelas daripada satu sistem yang sudah ada senarai.', SM.sistem.length)}${pil('fail', '<b>Mulakan daripada fail Excel</b>: untuk sekolah yang belum ada senarai murid dalam mana-mana sistem.', !SM.sistem.length)}</div>
-    <div id="smCaraSistem"><label for="smSumber">Ambil daripada</label><select id="smSumber" style="max-width:360px">${SM.sistem.map(x => `<option value="${esc(x.id)}"${/perekodan|kesalahan|disiplin/i.test(x.nama) ? ' selected' : ''}>${esc(x.nama)}</option>`).join('')}</select></div>
+    <div style="display:grid;gap:8px;margin-bottom:12px">${SUMBER.length ? pil('sistem', '<b>Salin daripada sistem</b>: murid, murid arkib dan kelas daripada satu sistem yang sudah ada senarai.', true) : ''}${pil('fail', '<b>Mulakan daripada fail Excel</b>: untuk sekolah yang belum ada senarai murid dalam mana-mana sistem.', !SUMBER.length)}</div>
+    <div id="smCaraSistem"><label for="smSumber">Ambil daripada</label><select id="smSumber" style="max-width:360px">${SUMBER.map(x => `<option value="${esc(x.id)}"${/perekodan|kesalahan|disiplin/i.test(x.nama) ? ' selected' : ''}>${esc(x.nama)}</option>`).join('')}</select></div>
     <div id="smCaraFail" class="hidden"><ol style="margin:0 0 8px;padding-left:20px;font-size:14px"><li><button class="btn sek kecil" id="smMulaTemplat">Muat turun templat kosong</button> dan isi dalam Excel (NoDaftar, NamaPenuh, Kelas).</li><li>Simpan sebagai .xlsx, kemudian pilih fail itu: <input type="file" id="smMulaFail" accept=".xlsx,.csv,.txt" style="max-width:260px"></li><li>Tekan <b>Semak</b>, kemudian <b>Mulakan</b>.</li></ol></div>
     <div id="smMulaHasil" style="font-size:14px;margin:10px 0"></div>
     <div style="display:flex;gap:8px"><button class="btn sek kecil" id="smMulaUji">Semak</button><button class="btn kecil" id="smMula" disabled>Mulakan</button></div></div>`;
