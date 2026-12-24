@@ -2,6 +2,201 @@
 <html lang="ms" data-panel="SEDERHANA">
 <head>
 <meta charset="utf-8">
+<!-- PELAYAR-KONGSI:MULA (jangan sunting di sini: sumber dalam blok_pelayar/, jana dengan bina_pelayar.py) -->
+<!-- CSP dijana daripada manifest pustaka + tambahan sistem. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://*.googleusercontent.com; frame-src 'self' https: blob: data: about:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script>
+/* PUSTAKA LUAR: satu-satunya tempat pustaka JavaScript luar dimuatkan.
+   Interface: PustakaLuar.muat(nama) -> Promise<global pustaka>. Manifest (URL, SRI, global) dijana daripada blok_pelayar/pustaka.json;
+   hos CSP halaman ini dijana daripada manifest yang sama. URL dicuba mengikut turutan (cth. fail tempatan, kemudian CDN). */
+window.PustakaLuar = (function () {
+  var M = {"exceljs": {"nama": "Excel (ExcelJS)", "ada": "ExcelJS", "url": ["exceljs.min.js", "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"], "sri": "sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz"}}, janji = {};
+  function satu(p, u) {
+    return new Promise(function (ok, ko) {
+      var s = document.createElement('script');
+      if (p.sri) { s.integrity = p.sri; s.crossOrigin = 'anonymous'; }   // Subresource Integrity: tolak fail yang diubah
+      s.src = u;
+      s.onload = function () { if (!p.ada || window[p.ada]) ok(p.ada ? window[p.ada] : true); else { s.remove(); ko(new Error('tidak sah')); } };
+      s.onerror = function () { s.remove(); ko(new Error('gagal')); };
+      document.head.appendChild(s);
+    });
+  }
+  function muat(nama) {
+    var p = M[nama];
+    if (!p) return Promise.reject(new Error('Pustaka tidak dikenali: ' + nama));
+    if (p.ada && window[p.ada]) return Promise.resolve(window[p.ada]);
+    if (janji[nama]) return janji[nama];
+    var cuba = function (i) { return satu(p, p.url[i]).catch(function (e) { if (i + 1 < p.url.length) return cuba(i + 1); throw e; }); };
+    janji[nama] = cuba(0).catch(function () {
+      delete janji[nama];
+      throw new Error('Pustaka ' + p.nama + ' gagal dimuatkan. Semak sambungan internet dan cuba lagi.');
+    });
+    return janji[nama];
+  }
+  return { muat: muat, ada: function (nama) { return !!M[nama]; } };
+})();
+</script>
+<style id="halang-salin">
+/* Halang sorot & salin maklumat (kecuali ruang input dan elemen .boleh-salin) */
+html.halang-salin body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.halang-salin input,html.halang-salin textarea,html.halang-salin select,html.halang-salin [contenteditable]:not([contenteditable="false"]),html.halang-salin .boleh-salin,html.halang-salin .boleh-salin *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+html.halang-salin img{-webkit-user-drag:none}
+</style>
+<script>
+(function () {
+  var d = document; d.documentElement.classList.add('halang-salin');
+  function boleh(n) {
+    if (n && n.nodeType === 3) n = n.parentNode;
+    while (n && n !== d) {
+      if (n.nodeType === 1) {
+        var t = n.tagName;
+        if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT' || n.isContentEditable || (n.classList && n.classList.contains('boleh-salin'))) return true;
+      }
+      n = n.parentNode;
+    }
+    return false;
+  }
+  function halangSalin(e) {
+    var a = d.activeElement;
+    if (a && a !== d.body && boleh(a)) return;   // salin daripada ruang input / butang Salin (textarea sementara)
+    var s = window.getSelection ? window.getSelection() : null;
+    if (s && s.anchorNode && boleh(s.anchorNode)) return;
+    e.preventDefault();
+  }
+  d.addEventListener('copy', halangSalin, true);
+  d.addEventListener('cut', halangSalin, true);
+  d.addEventListener('selectstart', function (e) { if (!boleh(e.target)) e.preventDefault(); }, true);
+  d.addEventListener('contextmenu', function (e) { if (!boleh(e.target)) e.preventDefault(); }, true);
+  d.addEventListener('dragstart', function (e) { var t = e.target; if (t && (t.tagName === 'IMG' || t.tagName === 'A') && t.getAttribute('draggable') !== 'true') e.preventDefault(); }, true);
+})();
+</script>
+<style id="perisai-gaya">
+/* PERISAI: tera air, kabur apabila tidak aktif, sekat cetak bukan melalui butang sistem, sekat alat pembangun.
+   Aktif hanya selepas log masuk dan TIDAK bagi pentadbir (window.__perisaiPengguna). */
+#perisai-tera{position:fixed;inset:0;pointer-events:none;z-index:2147483000;background-repeat:repeat;display:none}
+html.perisai-on #perisai-tera.papar{display:block}
+#perisai-tutup{position:fixed;inset:0;z-index:2147483600;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;
+  background:#0b1417;color:#aab4c0;font:400 15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#perisai-tutup b{display:block;color:#ef4444;font-size:22px;font-weight:700;margin-bottom:14px}
+#perisai-tutup .perisai-logo{width:92px;height:92px;object-fit:contain;margin-bottom:14px;filter:drop-shadow(0 6px 16px rgba(0,0,0,.5))}
+#perisai-tutup .perisai-sistem{color:#e6edf3;font-size:17px;font-weight:600;margin-bottom:26px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.12);min-width:min(420px,80vw)}
+#perisai-tutup small{display:block;margin-top:18px;font-size:12.5px;opacity:.65;max-width:460px}
+html.perisai-on.perisai-alat #perisai-tutup{display:flex}
+html.perisai-on.perisai-kabur body>*:not(#perisai-tutup):not(#perisai-tera){filter:blur(14px)!important;transition:filter .08s}
+@media print{
+  #perisai-tera,#perisai-tutup{display:none!important}
+  html.perisai-on:not(.perisai-cetak-ok) body>*:not(#perisai-tiada){display:none!important}   /* :not(#id) menaikkan keutamaan melebihi peraturan #id cetakan sistem */
+  html.perisai-on:not(.perisai-cetak-ok) body::after{content:"Cetakan tidak dibenarkan. Gunakan butang Cetak dalam sistem.";display:block;padding:40px;font:16px sans-serif;text-align:center}
+}
+</style>
+<script>
+(function () {
+  var d = document, h = d.documentElement, w = window;
+  var dibingkai = false; try { dibingkai = w.top !== w; } catch (e) { dibingkai = true; }
+  var sentuh = w.matchMedia && w.matchMedia('(pointer: coarse)').matches;
+  var aktif = false, tera = null, tutup = null, teksTera = '';
+  var disekat = false;   // skrin [Akses Disekat] kekal sehingga halaman dimuat semula
+  function jenama() {
+    if (!tutup) return;
+    var j = {}; try { j = (typeof w.__perisaiJenama === 'function' && w.__perisaiJenama()) || {}; } catch (e) {}
+    var im = tutup.querySelector('.perisai-logo'), nm = tutup.querySelector('.perisai-sistem');
+    if (im) { if (j.logo) { if (im.getAttribute('src') !== j.logo) im.src = j.logo; im.hidden = false; im.onerror = function () { im.hidden = true; }; } else im.hidden = true; }
+    if (nm) nm.textContent = j.nama || d.title || '';
+  }
+  function sekatAkses() { if (!aktif) return; disekat = true; pasangElemen(); jenama(); h.classList.add('perisai-alat'); try { var s = window.getSelection && window.getSelection(); if (s) s.removeAllRanges(); } catch (e) {} }
+
+  function pengguna() { try { return typeof w.__perisaiPengguna === 'function' ? w.__perisaiPengguna() : null; } catch (e) { return null; } }
+  function dua(n) { return (n < 10 ? '0' : '') + n; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  function pasangElemen() {
+    if (!d.body) return;
+    if (!tera || !tera.isConnected) { tera = d.createElement('div'); tera.id = 'perisai-tera'; tera.setAttribute('aria-hidden', 'true'); d.body.appendChild(tera); teksTera = ''; }
+    if (!tutup || !tutup.isConnected) { tutup = d.createElement('div'); tutup.id = 'perisai-tutup'; tutup.setAttribute('role', 'alert'); tutup.innerHTML = '<img class="perisai-logo" alt="" width="92" height="92" hidden><div class="perisai-sistem"></div><b>[Akses Disekat]</b>Cubaan pemeriksaan DevTools atau kod sumber dikesan. Kandungan ditutup.<br>Muat semula halaman untuk meneruskan.<small>Jika paparan ini keluar walaupun anda tidak membuka alat pembangun, tutup panel sisi pelayar (jika ada) dan muat semula halaman.</small>'; d.body.appendChild(tutup); }
+  }
+  function lukisTera(u) {
+    var t = new Date(), masa = dua(t.getDate()) + '/' + dua(t.getMonth() + 1) + '/' + t.getFullYear() + ' ' + dua(t.getHours()) + ':' + dua(t.getMinutes());
+    var teks = [u.nama || '', u.id || '', masa].filter(Boolean).join('  ·  ');
+    if (teks === teksTera) return; teksTera = teks;
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200"><text x="180" y="100" text-anchor="middle" transform="rotate(-24 180 100)" ' +
+      'font-family="Segoe UI,Roboto,Arial,sans-serif" font-size="14" font-weight="600" fill="rgb(100,116,139)" fill-opacity="0.17">' + esc(teks) + '</text></svg>';
+    tera.style.backgroundImage = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
+  }
+  // Bingkai sistem lain (cth. SPP dalam portal) memaparkan tera airnya sendiri: elak tera air berganda.
+  function adaBingkaiBesar() {
+    var f = d.getElementsByTagName('iframe');
+    for (var i = 0; i < f.length; i++) { var r = f[i].getBoundingClientRect(); if (r.width > w.innerWidth * 0.5 && r.height > w.innerHeight * 0.5) return true; }
+    return false;
+  }
+  function kemasKini() {
+    pasangElemen();
+    var u = pengguna();
+    aktif = !!(u && !u.admin);
+    h.classList.toggle('perisai-on', aktif);
+    if (!aktif) { h.classList.remove('perisai-kabur', 'perisai-alat'); return; }
+    if (disekat) { jenama(); h.classList.add('perisai-alat'); }
+    if (tera) { lukisTera(u); tera.classList.toggle('papar', !adaBingkaiBesar()); }
+    semakAlat();
+  }
+
+  // ---- Kabur apabila tetingkap tidak aktif / tab disembunyikan ----
+  function kabur(ya) { h.classList.toggle('perisai-kabur', !!ya && aktif); }
+  d.addEventListener('visibilitychange', function () { kabur(d.visibilityState === 'hidden'); });
+  if (!dibingkai) {
+    w.addEventListener('blur', function () { setTimeout(function () { var a = d.activeElement; if (a && a.tagName === 'IFRAME') return; if (!d.hasFocus()) kabur(true); }, 0); });
+  }
+  w.addEventListener('focus', function () { kabur(false); });
+  d.addEventListener('pointerdown', function () { if (d.visibilityState === 'visible') kabur(false); }, true);
+
+  // ---- Cetak: hanya melalui butang Cetak sistem (window.print dipanggil oleh kod sistem) ----
+  var cetakAsal = w.print;
+  w.print = function () {
+    h.classList.add('perisai-cetak-ok');
+    try { return cetakAsal.apply(w, arguments); } finally { setTimeout(function () { h.classList.remove('perisai-cetak-ok'); }, 1500); }
+  };
+  w.addEventListener('afterprint', function () { h.classList.remove('perisai-cetak-ok'); });
+
+  // ---- Kekunci: cetak (Ctrl+P), simpan (Ctrl+S), sumber (Ctrl+U), alat pembangun (F12, Ctrl+Shift+I/J/C/K), PrintScreen ----
+  d.addEventListener('keydown', function (e) {
+    if (!aktif) return;
+    var k = (e.key || '').toLowerCase(), c = e.ctrlKey || e.metaKey;
+    var alat = k === 'f12' || (c && k === 'u') || (c && (e.shiftKey || e.altKey) && ['i', 'j', 'c', 'k'].indexOf(k) >= 0);
+    var senyap = c && (k === 'p' || k === 's');   // cetak & simpan: disekat tanpa skrin amaran
+    if (alat || senyap) { e.preventDefault(); e.stopPropagation(); }
+    if (alat) sekatAkses();
+  }, true);
+  d.addEventListener('keyup', function (e) {
+    if (!aktif || e.key !== 'PrintScreen') return;
+    try { if (navigator.clipboard) navigator.clipboard.writeText(''); } catch (x) {}
+    kabur(true); setTimeout(function () { kabur(false); }, 1500);
+  }, true);
+
+  // ---- Kesan alat pembangun (komputer sahaja, tetingkap utama sahaja) ----
+  var kiraanAlat = 0;
+  function semakAlat() {
+    if (!aktif || dibingkai || sentuh) return;
+    // Zum pelayar mengecilkan innerWidth DAN innerHeight dengan nisbah yang sama, jadi ia dikecualikan:
+    // anggar zum daripada lebar (z), kemudian kira ruang bar pelayar di atas (ui). Tanpa DevTools, ui sekitar 0-250.
+    // DevTools di sisi -> z terlebih anggar -> ui sangat negatif. DevTools di bawah -> ui terlalu besar.
+    var ow = w.outerWidth, oh = w.outerHeight, iw = w.innerWidth, ih = w.innerHeight;
+    if (!ow || !oh || !iw || !ih) return;
+    var z = ow / iw, ui = oh - ih * z;
+    var buka = ui < -40 || ui > 280;
+    kiraanAlat = buka ? kiraanAlat + 1 : 0;
+    if (kiraanAlat >= 2) sekatAkses();
+  }
+  w.addEventListener('resize', semakAlat);
+
+  // Pasang semula elemen jika dibuang melalui DOM
+  function mula() {
+    kemasKini();
+    try { new MutationObserver(function () { if ((tera && !tera.isConnected) || (tutup && !tutup.isConnected)) kemasKini(); }).observe(d.body, { childList: true }); } catch (e) {}
+    setInterval(kemasKini, 1000);
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', mula); else mula();
+})();
+</script>
+<!-- PELAYAR-KONGSI:TAMAT -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#16305f">
 <meta name="robots" content="noindex">
@@ -417,7 +612,7 @@ label.kotakSemak input{width:18px;height:18px;margin:0;accent-color:var(--navy)}
 </head>
 <body>
 <div id="splash" role="status" aria-label="Memuatkan portal"><div class="sIsi">
-  <img id="splashLogo" src="logo.png" alt="">
+  <img id="splashLogo" src="logo.png" alt="" width="132" height="132">
   <p class="sNama" id="splashSek">SMK Jalan Damai</p><p class="sPortal" id="splashPortal">Portal Sistem Sekolah</p>
   <div class="sBar"><i></i></div><p class="sSt" id="splashSt"></p>
 </div></div>
@@ -455,7 +650,7 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
 
 <!-- LOG MASUK -->
 <section id="vLogin" class="skrin hidden">
-  <aside class="foto"><div class="fotoTeks"><img class="logoSek" src="logo.png" alt=""><div><p class="namaSekolah">SMK Jalan Damai</p><p class="namaPortal">Portal Sistem Sekolah</p></div></div></aside>
+  <aside class="foto"><div class="fotoTeks"><img class="logoSek" src="logo.png" alt="" width="76" height="76"><div><p class="namaSekolah">SMK Jalan Damai</p><p class="namaPortal">Portal Sistem Sekolah</p></div></div></aside>
   <div class="panel"><div class="borang">
     <h1>Log masuk</h1>
     <p class="sub">Satu log masuk untuk semua sistem sekolah anda.</p>
@@ -483,7 +678,7 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
 
 <!-- DAFTAR KALI PERTAMA -->
 <section id="vDaftar" class="skrin hidden">
-  <aside class="foto"><div class="fotoTeks"><img class="logoSek" src="logo.png" alt=""><div><p class="namaSekolah">SMK Jalan Damai</p><p class="namaPortal">Portal Sistem Sekolah</p></div></div></aside>
+  <aside class="foto"><div class="fotoTeks"><img class="logoSek" src="logo.png" alt="" width="76" height="76"><div><p class="namaSekolah">SMK Jalan Damai</p><p class="namaPortal">Portal Sistem Sekolah</p></div></div></aside>
   <div class="panel"><div class="borang lebar">
     <h1>Daftar akaun portal</h1>
     <p class="sub">Sahkan diri anda dengan akaun yang anda sudah gunakan dalam salah satu sistem sekolah.</p>
@@ -511,7 +706,7 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
 
 <!-- WAJIB TUKAR KATA LALUAN -->
 <section id="vTukar" class="skrin hidden">
-  <aside class="foto"><div class="fotoTeks"><img class="logoSek" src="logo.png" alt=""><div><p class="namaSekolah">SMK Jalan Damai</p><p class="namaPortal">Portal Sistem Sekolah</p></div></div></aside>
+  <aside class="foto"><div class="fotoTeks"><img class="logoSek" src="logo.png" alt="" width="76" height="76"><div><p class="namaSekolah">SMK Jalan Damai</p><p class="namaPortal">Portal Sistem Sekolah</p></div></div></aside>
   <div class="panel"><div class="borang">
     <h1>Tukar kata laluan</h1>
     <p class="sub">Kata laluan ini ditetapkan oleh pentadbir. Tetapkan kata laluan anda sendiri untuk meneruskan.</p>
@@ -530,7 +725,7 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
 <!-- APLIKASI -->
 <div id="vApp" class="hidden">
   <header class="atas"><div class="dalam">
-    <img class="logoSek" src="logo.png" alt="">
+    <img class="logoSek" src="logo.png" alt="" width="76" height="76">
     <div class="tajuk"><b id="hNama">Portal SMK Jalan Damai</b><span id="hPengguna"></span></div>
     <nav class="menuAtas" aria-label="Menu utama">
       <button id="mUtama" class="on"><svg class="i"><use href="#i-rumah"/></svg><span class="label">Utama</span></button>
@@ -619,7 +814,7 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
         <div class="kadTetapan">
           <h3>Gaya tulisan skrin log masuk</h3>
           <div class="nota" style="margin-top:0">Tukar rupa nama sekolah dan tulisan di bawahnya. Pratonton dikemas kini serta-merta; tekan Simpan gaya untuk menggunakannya pada skrin log masuk dan skrin pembukaan.</div>
-          <div class="prGaya" id="prGaya"><div class="fotoTeks"><img class="logoSek" src="logo.png" alt=""><div><p class="namaSekolah" id="prSek"></p><p class="namaPortal" id="prPortal"></p></div></div></div>
+          <div class="prGaya" id="prGaya"><div class="fotoTeks"><img class="logoSek" src="logo.png" alt="" width="76" height="76"><div><p class="namaSekolah" id="prSek"></p><p class="namaPortal" id="prPortal"></p></div></div></div>
           <div class="gayaGrid" id="tsGaya"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn kecil" id="tsSimpanGaya">Simpan gaya</button><button class="btn sek kecil" id="tsGayaAsal">Tetapkan semula</button></div>
         </div>
@@ -670,7 +865,7 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
   <button type="button" class="pemegang" id="pPemegang" aria-label="Papar bar portal"><svg class="i" style="width:14px;height:14px;transform:rotate(-90deg)"><use href="#i-kiri"/></svg>Portal</button>
   <div id="bingkaiWrap">
     <div id="pMuat" class="tutup">
-      <img class="logoSek" src="logo.png" alt="">
+      <img class="logoSek" src="logo.png" alt="" width="76" height="76">
       <div class="nm" id="pMuatNama"></div>
       <div class="pusing"></div>
       <div class="st" id="pMuatSt">Menyemak akses&#8230;</div>
@@ -688,7 +883,7 @@ document.getElementById('splashLogo').onerror = function () { this.onerror = nul
    KONFIGURASI -- tukar URL ini kepada URL /exec backend portal (Portal_Code_GS)
    ===================================================================== */
 const PORTAL_API = 'https://script.google.com/macros/s/AKfycbxJuHntahTVeEcZ1gKbI-sGISZMLl88uIEXSC9Em1hODtUgPw7ZmHiigR6E1uTSnew/exec';
-const VERSI_PORTAL = '3.2';
+const VERSI_PORTAL = '3.4';
 const LOGO_GANTI = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 4 8 12v18c0 15 10 26 24 30 14-4 24-15 24-30V12z" fill="#1e3a8a"/><path d="M32 4v56c14-4 24-15 24-30V12z" fill="#e8b84b"/></svg>');
 
 const $ = s => document.querySelector(s);
@@ -1220,6 +1415,12 @@ function mampatGambarSegi(fail, saiz) {
    Tambah entri baharu di ATAS setiap kali portal dikemas kini (versi mesti sama dengan VERSI_PORTAL).
    admin: true = dipaparkan kepada pentadbir sahaja. Pengguna melihatnya sekali selepas kemas kini (semua peranti). */
 const APA_BAHARU = [
+  { versi: '3.4', tarikh: 'Disember 2026', perkara: [
+    { t: 'Pentadbir > Sistem > **Uji** kini melaporkan versi blok Penerima SSO setiap sistem, dan memberi amaran jika sistem membawa blok lama atau log masuk portal versi lama.', admin: true, en: 'Admin > Systems > Test now reports each system\'s SSO receiver block version.' }] },
+  { versi: '3.3', tarikh: 'Disember 2026', perkara: [
+    { t: 'Keselamatan: maklumat dalam portal tidak lagi boleh disorot atau disalin, kecuali dalam ruang isian.', en: 'Security: information can no longer be highlighted or copied, except in input fields.' },
+    { t: 'Keselamatan: tera air nama, ID dan masa pada skrin; skrin dikaburkan apabila anda beralih ke aplikasi lain; cetakan hanya melalui butang Cetak.', en: 'Security: name, ID and time watermark; screen blurs when you switch apps; printing only via the Print button.' },
+    { t: 'Keselamatan: dasar kandungan (CSP) dan semakan integriti pustaka Excel.', admin: true, en: 'Security: content policy (CSP) and integrity check for the Excel library.' }] },
   { versi: '3.2', tarikh: 'Disember 2026', perkara: [
     { t: '**Bantuan** di menu atas: jawapan kepada soalan lazim yang boleh dicari.', en: '**Help** in the top menu.' },
     { t: 'Akaun saya > **Paparan**: saiz tulisan lebih besar dan kontras tinggi.', en: 'My account > **Display**: larger text and high contrast.' },
@@ -1350,7 +1551,7 @@ function semakApaBaharu() {
 function paparKodPemulihan(kod, selepas) {
   const teks = 'Kod pemulihan Portal SMKJD (' + ((S.user && S.user.Login) || '') + ')\nSetiap kod hanya boleh digunakan sekali.\n\n' + kod.join('\n') + '\n';
   bukaModal(t('Kod pemulihan'), `<p style="margin:0 0 10px;font-size:14px">Simpan kod ini di tempat selamat (cetak, atau simpan di luar telefon). Jika telefon anda hilang, masukkan satu kod di ruang kod pengesahan semasa log masuk. Setiap kod hanya boleh digunakan sekali.</p>
-    <div class="rahsia" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;font-size:16px;letter-spacing:.06em">${kod.map(k => `<span>${esc(k)}</span>`).join('')}</div>
+    <div class="rahsia boleh-salin" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;font-size:16px;letter-spacing:.06em">${kod.map(k => `<span>${esc(k)}</span>`).join('')}</div>
     <div class="nota">Kod ini tidak akan dipaparkan lagi. Jika hilang, jana kod baharu dalam Akaun saya.</div>`, [
     { t: t('Muat turun'), c: 'sek', fn: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([teks], { type: 'text/plain' })); a.download = 'kod-pemulihan-portal-smkjd.txt'; a.click(); return false; } },
     { t: t('Salin'), c: 'sek', fn: async () => { try { await navigator.clipboard.writeText(teks); toast('Kod disalin.'); } catch (e) { toast('Salin secara manual.', 'err'); } return false; } },
@@ -1445,7 +1646,7 @@ async function mulaTotp() {
     <p style="margin:0 0 6px;font-size:14px;color:var(--muted)">Pasang aplikasi pengesah (Google Authenticator atau Microsoft Authenticator) di telefon anda, kemudian imbas kod QR ini.</p>
     <div class="nota" style="margin:0 0 6px">Microsoft Authenticator: tekan <b>+</b>, pilih <b>Akaun lain (Google, Facebook, dll.)</b>, kemudian imbas. Jangan pilih "Akaun kerja atau sekolah"; pilihan itu menolak kod QR ini.</div>
     <div class="qr"><div id="qrKotak"><span style="font-size:13px;color:var(--muted)">Memuatkan kod QR…</span></div>
-      <div style="flex:1;min-width:200px"><p style="margin:0 0 6px;font-size:13.5px;color:var(--muted)">Tidak boleh imbas? Masukkan kunci ini secara manual:</p><div class="rahsia">${esc(r.rahsia.replace(/(.{4})/g, '$1 ').trim())}</div></div></div>
+      <div style="flex:1;min-width:200px"><p style="margin:0 0 6px;font-size:13.5px;color:var(--muted)">Tidak boleh imbas? Masukkan kunci ini secara manual:</p><div class="rahsia boleh-salin">${esc(r.rahsia.replace(/(.{4})/g, '$1 ').trim())}</div></div></div>
     <label for="tKod">Kod 6 digit daripada aplikasi</label><input id="tKod" inputmode="numeric" maxlength="6" autocomplete="one-time-code">`, [
     { t: 'Batal', c: 'sek' },
     { t: 'Sahkan dan aktifkan', fn: async () => {
@@ -1585,7 +1786,7 @@ async function muatLogoSistem(senarai, lukis) {
 }
 function ikonKad(s) {
   const logo = logoSah(s);
-  if (logo) return `<div class="ikon logo"><img src="${esc(logo)}" alt=""></div>`;
+  if (logo) return `<div class="ikon logo"><img src="${esc(logo)}" alt="" width="44" height="44"></div>`;
   const huruf = s.ikon || (s.nama || '?').split(/\s+/).filter(w => /^[A-Za-z]/.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase();
   return `<div class="ikon" style="background:${esc(/^#[0-9a-f]{6}$/i.test(s.warna || '') ? s.warna : '#1e3a8a')}">${esc(huruf)}</div>`;
 }
@@ -2140,18 +2341,9 @@ function lukisKelasSM() {
  * ExcelJS dimuatkan dari CDN hanya apabila diperlukan. Templat: helaian Murid (NoDaftar sebagai teks, Kelas dengan senarai
  * pilihan daripada helaian Kelas), helaian Kelas dan helaian Panduan. Import .xlsx ditukar kepada teks berpisah tab dan
  * melalui LogikMurid.bacaSenarai, sama seperti CSV. */
-const URL_EXCELJS = ['exceljs.min.js', 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'];
-let _excelJS = null;
+// Dimuat melalui PustakaLuar (blok Pelayar Kongsi): fail tempatan exceljs.min.js dahulu, kemudian CDN; kedua-duanya disemak SRI.
 function muatExcelJS() {
-  if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
-  if (!_excelJS) _excelJS = (async () => {
-    for (const u of URL_EXCELJS) {
-      try { await new Promise((ok, gagal) => { const sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = gagal; document.head.appendChild(sc); }); if (window.ExcelJS) return window.ExcelJS; }
-      catch (e) { /* cuba CDN seterusnya */ }
-    }
-    _excelJS = null; throw new Error('Pustaka Excel tidak dapat dimuatkan. Semak sambungan internet, atau minta pentadbir memuat naik fail exceljs.min.js bersama portal. Import CSV masih boleh digunakan.');
-  })();
-  return _excelJS;
+  return PustakaLuar.muat('exceljs').catch(() => { throw new Error('Pustaka Excel tidak dapat dimuatkan. Semak sambungan internet, atau minta pentadbir memuat naik fail exceljs.min.js bersama portal. Import CSV masih boleh digunakan.'); });
 }
 async function templatExcelSM(isi) {
   const X = await muatExcelJS(), wb = new X.Workbook(), navy = 'FF16305F';
@@ -2535,7 +2727,7 @@ function paparKunci(nama, kunci, baharu) {
       <li>Bahagian <b>Script Properties</b> &gt; Add script property.</li>
       <li>Property: <code>PORTAL_KUNCI</code> &nbsp; Value: kunci di bawah &gt; Save.</li>
       <li>Kembali ke portal dan tekan <b>Uji</b> untuk memastikan sambungan.</li></ol>
-    <div class="kunci" id="teksKunci">${esc(kunci)}</div>
+    <div class="kunci boleh-salin" id="teksKunci">${esc(kunci)}</div>
     <div class="nota">Jangan kongsi kunci ini. Sesiapa yang memilikinya boleh membuat tiket log masuk untuk sistem tersebut.</div>`, [
     { t: 'Salin kunci', c: 'emas', fn: async () => { try { await navigator.clipboard.writeText(kunci); toast('Kunci disalin.'); } catch (e) { toast('Salin secara manual.', 'err'); } return false; } },
     { t: 'Tutup', c: 'sek' }]);
@@ -2563,7 +2755,7 @@ function lukisReset(L) {
     try {
       const r = await api('prosesReset', { id: b.dataset.rt || b.dataset.rx, tindakan: tetap ? 'TETAP' : 'TOLAK' });
       lukisReset(r.senarai);
-      if (tetap) bukaModal('Kata laluan sementara', `<p style="margin:0 0 10px;font-size:14px">Maklumkan kepada <b>${esc(r.nama)}</b> (ID Portal: ${esc(r.login)}). Pengguna wajib menukarnya selepas log masuk.</p><div class="kunci" style="font-size:18px;text-align:center;letter-spacing:.08em">${esc(r.kataLaluan)}</div>`,
+      if (tetap) bukaModal('Kata laluan sementara', `<p style="margin:0 0 10px;font-size:14px">Maklumkan kepada <b>${esc(r.nama)}</b> (ID Portal: ${esc(r.login)}). Pengguna wajib menukarnya selepas log masuk.</p><div class="kunci boleh-salin" style="font-size:18px;text-align:center;letter-spacing:.08em">${esc(r.kataLaluan)}</div>`,
         [{ t: 'Salin', c: 'sek', fn: async () => { try { await navigator.clipboard.writeText(r.kataLaluan); toast('Disalin.'); } catch (e) {} return false; } }, { t: 'Selesai' }]);
       else toast('Permohonan ditolak.');
     } catch (e) { toast(e.message, 'err'); }
@@ -3547,7 +3739,7 @@ async function bukaDariTabBaharu_() {
   tutupSplash();
   const el = document.createElement('div');
   el.setAttribute('style', `position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:24px;background:linear-gradient(rgba(15,29,77,${lp}),rgba(15,29,77,${lp})),url("${GAMBAR.LOGIN || LATAR_LALAI}") center/cover no-repeat,#1e3a8a`);
-  el.innerHTML = `<img src="${GAMBAR.LOGO || 'logo.png'}" alt="" style="width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))"><div style="font-size:18px;font-weight:800">${esc(nm)}</div><div style="width:34px;height:34px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:pusing .8s linear infinite"></div><div id="tbSt" style="font-size:13.5px;opacity:.9">Membuka ${esc(nm)}…</div>`;
+  el.innerHTML = `<img src="${GAMBAR.LOGO || 'logo.png'}" alt="" width="84" height="84" style="width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))"><div style="font-size:18px;font-weight:800">${esc(nm)}</div><div style="width:34px;height:34px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:pusing .8s linear infinite"></div><div id="tbSt" style="font-size:13.5px;opacity:.9">Membuka ${esc(nm)}…</div>`;
   document.body.appendChild(el);
   document.title = nm;
   try {
@@ -3614,6 +3806,11 @@ async function bukaDariTabBaharu_() {
   await pInfo;
   tunjuk('#vLogin');
 })();
+</script>
+<script>
+// Perisai: siapa pengguna semasa (null = belum log masuk). Pentadbir dikecualikan daripada tera air, kabur, sekatan cetak dan alat pembangun.
+window.__perisaiJenama = function () { return { logo: (typeof GAMBAR !== 'undefined' && GAMBAR.LOGO) || 'logo.png', nama: (typeof S !== 'undefined' && S.info && S.info.nama) || 'Portal SMK Jalan Damai' }; };
+window.__perisaiPengguna = function () { return (typeof S !== 'undefined' && S.user && S.token) ? { nama: S.user.Nama || '', id: S.user.IDPortal || S.user.Login || '', admin: !!S.user.Pentadbir } : null; };
 </script>
 </body>
 </html>
